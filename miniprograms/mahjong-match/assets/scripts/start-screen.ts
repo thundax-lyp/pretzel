@@ -50,6 +50,8 @@ import {
     authorizeFriendRank,
     clearStats,
     openService,
+    openToolShare,
+    supportsToolShare,
     rankContext,
     recordClear,
     shareGame,
@@ -68,6 +70,15 @@ const DEEP_JADE = new Color(5, 35, 26);
 const TRAY_FELT = new Color(22, 79, 58);
 const BRASS = new Color(135, 107, 57);
 const RAIL = new Color(75, 93, 61);
+
+const TOOL_LIMITS = { shuffle: 2, clear: 1, undo: 3 };
+type Tool = keyof typeof TOOL_LIMITS;
+const TOOL_NAMES: Record<Tool, string> = {
+    shuffle: "洗牌",
+    clear: "消除",
+    undo: "撤回",
+};
+type RoundStats = { runs: number; triples: number; cleared: number };
 
 const MUSIC_VOLUME = "mahjong-match.music-volume";
 const SOUND_VOLUME = "mahjong-match.sound-volume";
@@ -161,7 +172,20 @@ function frame(texture: Texture2D, rect: Rect): SpriteFrame {
 export class MahjongStartScreen extends Component {
     private board: BoardTile[] = [];
     private tray: BoardTile[] = [];
-    private beforePick?: { board: PlacedTile[]; tray: PlacedTile[] };
+    private beforePick?: {
+        board: PlacedTile[];
+        tray: PlacedTile[];
+        stats: RoundStats;
+    };
+    private initialBoard: PlacedTile[] = [];
+    private stats: RoundStats = { runs: 0, triples: 0, cleared: 0 };
+    private toolUses = { ...TOOL_LIMITS };
+    private readonly rewardedTools = new Set<Tool>();
+    private cancelToolShare?: () => void;
+    private readonly toolControls = new Map<
+        Tool,
+        { artwork: Sprite; count: Label }
+    >();
     private round!: Node;
     private busy = false;
     private finished = false;
@@ -172,6 +196,7 @@ export class MahjongStartScreen extends Component {
     private homeControls?: { menu: Node; start: Node; row: Node[] };
     private dialog?: Dialog;
     private settingsArtwork!: SettingsArtwork;
+    private resultLettering!: Texture2D;
     private feedbackButton?: { destroy(): void };
     private feedbackControl?: Node;
     private musicVolume = storedVolume(
@@ -533,6 +558,8 @@ export class MahjongStartScreen extends Component {
     }
 
     private closeDialog(): void {
+        this.cancelToolShare?.();
+        this.cancelToolShare = undefined;
         this.feedbackButton?.destroy();
         this.feedbackButton = undefined;
         this.feedbackControl = undefined;
@@ -753,12 +780,13 @@ export class MahjongStartScreen extends Component {
                 ]);
                 if (!this.isValid) return;
                 this.setStartupProgress(0.72);
-                const [background, controls, panel, buttons] =
+                const [background, controls, panel, buttons, resultLettering] =
                     await Promise.all([
                         loadTexture(home, "home-background"),
                         loadTexture(home, "home-controls"),
                         loadTexture(settings, "settings-panel"),
                         loadTexture(settings, "settings-buttons"),
+                        loadTexture(settings, "result-lettering"),
                     ]);
                 if (!this.isValid) return;
                 const panelFrame = frame(
@@ -773,6 +801,7 @@ export class MahjongStartScreen extends Component {
                     jade: frame(buttons, new Rect(17, 211, 592, 163)),
                     red: frame(buttons, new Rect(17, 391, 593, 163)),
                 };
+                this.resultLettering = resultLettering;
                 this.installHomeArt(background, controls);
             }
             this.setStartupProgress(0.82);
@@ -961,9 +990,9 @@ export class MahjongStartScreen extends Component {
 
         this.tools = this.child(this.table, "Tools", 0, -554);
         this.panel(this.tools, 612, 148, 27, new Color(2, 30, 23, 210));
-        this.addTool("Shuffle", 0, -194, this.shuffle);
-        this.addTool("Remove", 1, 0, this.clearTray);
-        this.addTool("Undo", 2, 194, this.undo);
+        this.addTool("shuffle", 0, -194, this.shuffle);
+        this.addTool("clear", 1, 0, this.clearTray);
+        this.addTool("undo", 2, 194, this.undo);
 
         const settings = this.child(hud, "Settings", -306, 582);
         this.panel(settings, 76, 72, 24, BRASS);
@@ -1005,28 +1034,82 @@ export class MahjongStartScreen extends Component {
     }
 
     private addTool(
-        label: string,
+        tool: Tool,
         icon: number,
         x: number,
         action: () => void,
     ): void {
-        const button = this.child(this.tools, label, x, 0);
+        const button = this.child(this.tools, tool, x, 0);
         const artwork = this.image(
             button,
             this.toolFrames[icon],
             184,
             TOOL_BUTTON_HEIGHT,
         );
-        button.on(Node.EventType.TOUCH_START, () => {
-            artwork.color = new Color(210, 210, 210);
-        });
-        button.on(Node.EventType.TOUCH_CANCEL, () => {
-            artwork.color = Color.WHITE;
-        });
+        const badge = this.child(button, "Uses", 67, 41);
+        this.panel(badge, 42, 34, 13, DEEP_JADE);
+        const count = this.text(badge, "", 23, CREAM, 0, 0);
+        this.toolControls.set(tool, { artwork, count });
         button.on(Node.EventType.TOUCH_END, () => {
-            artwork.color = Color.WHITE;
+            if (this.busy || this.dialog) return;
+            if (this.canUseTool(tool)) action.call(this);
+            else if (this.canClaimTool(tool)) this.shareForTool(tool);
         });
-        button.on(Node.EventType.TOUCH_END, action, this);
+    }
+
+    private canUseTool(tool: Tool): boolean {
+        return this.toolUses[tool] > 0 && this.canApplyTool(tool);
+    }
+
+    private canClaimTool(tool: Tool): boolean {
+        return (
+            this.toolUses[tool] === 0 &&
+            !this.rewardedTools.has(tool) &&
+            supportsToolShare() &&
+            this.canApplyTool(tool)
+        );
+    }
+
+    private canApplyTool(tool: Tool): boolean {
+        if (this.teaching || this.tray.length >= SLOT_CAPACITY) return false;
+        if (tool === "clear") return this.tray.length > 0;
+        if (tool === "undo") return this.beforePick !== undefined;
+        const first = this.board[0]?.tile;
+        return this.board.some(
+            ({ tile }) =>
+                tile.suit !== first?.suit || tile.rank !== first?.rank,
+        );
+    }
+
+    private shareForTool(tool: Tool): void {
+        if (this.cancelToolShare) return;
+        this.playSound("button");
+        let returned = false;
+        const cancel = openToolShare(() => {
+            returned = true;
+            this.cancelToolShare = undefined;
+            if (!this.canClaimTool(tool)) return;
+            this.rewardedTools.add(tool);
+            this.toolUses[tool]++;
+            this.updateTools();
+            this.showStatus(TOOL_NAMES[tool] + "次数 +1");
+        });
+        if (!cancel) {
+            this.showStatus("暂时无法打开转发，请重试");
+        } else if (!returned) {
+            this.cancelToolShare = cancel;
+        }
+    }
+
+    private updateTools(): void {
+        for (const [tool, { artwork, count }] of this.toolControls) {
+            const claimable = this.canClaimTool(tool);
+            artwork.color =
+                this.canUseTool(tool) || claimable
+                    ? Color.WHITE
+                    : new Color(145, 155, 149);
+            count.string = claimable ? "+1" : String(this.toolUses[tool]);
+        }
     }
 
     private showStatus(message: string): void {
@@ -1034,16 +1117,23 @@ export class MahjongStartScreen extends Component {
         this.status.node.parent!.active = message.length > 0;
     }
 
-    private startRound(): void {
+    private startRound(retry = false): void {
+        this.closeDialog();
         this.beforePick = undefined;
+        this.stats = { runs: 0, triples: 0, cleared: 0 };
+        this.toolUses = { ...TOOL_LIMITS };
+        this.rewardedTools.clear();
         this.tools.active = !this.teaching;
         this.restartTutorial.active = this.teaching;
         this.tutorialEnd.active = false;
-        const board = this.teaching
-            ? TUTORIAL_BOARD
-            : deal(this.nextLayout++ % BOARD_LAYOUT_COUNT);
-        this.measureBoard(board);
-        this.restoreTiles(board, []);
+        if (!retry) {
+            this.initialBoard = this.teaching
+                ? TUTORIAL_BOARD
+                : deal(this.nextLayout++ % BOARD_LAYOUT_COUNT);
+        }
+        this.measureBoard(this.initialBoard);
+        this.restoreTiles(this.initialBoard, []);
+        this.updateTools();
         this.fitArtwork();
         this.showStatus(this.teaching ? "先取上层三张万字牌，组成顺子" : "");
     }
@@ -1103,50 +1193,52 @@ export class MahjongStartScreen extends Component {
     }
 
     private shuffle(): void {
-        if (this.busy) return;
-        if (this.board.length < 2 || this.tray.length === SLOT_CAPACITY) {
-            this.playSound("button");
-            this.showStatus(
-                this.tray.length === SLOT_CAPACITY
-                    ? "槽满了，先消除或撤回"
-                    : "牌山里没有足够的牌可洗",
-            );
-            return;
-        }
+        const board = this.board.map(({ tile }) => tile);
+        let shuffled: PlacedTile[];
+        do {
+            shuffled = shuffleBoard(board);
+        } while (
+            shuffled.every(
+                (tile, index) =>
+                    tile.suit === board[index].suit &&
+                    tile.rank === board[index].rank,
+            )
+        );
+        this.toolUses.shuffle--;
         this.beforePick = undefined;
         this.restoreTiles(
-            shuffleBoard(this.board.map(({ tile }) => tile)),
+            shuffled,
             this.tray.map(({ tile }) => tile),
         );
+        this.updateTools();
         this.showStatus("已洗牌，槽内牌保留");
         this.playSound("shuffle");
     }
 
     private clearTray(): void {
-        if (this.busy) return;
-        if (this.tray.length === 0) {
-            this.playSound("button");
-            this.showStatus("槽内没有牌");
-            return;
-        }
+        this.toolUses.clear--;
         this.beforePick = undefined;
         const count = Math.min(3, this.tray.length);
+        this.stats.cleared += count;
+        this.busy = true;
         this.removeFromTray(
             new Set(Array.from({ length: count }, (_, index) => index)),
         );
-        this.finishMove(`已消除槽内 ${count} 张牌`, true);
+        this.scheduleOnce(
+            () => this.finishMove(`已消除槽内 ${count} 张牌`, true),
+            0.12,
+        );
     }
 
     private undo(): void {
-        if (this.busy) return;
-        this.playSound("button");
         const previous = this.beforePick;
-        if (!previous) {
-            this.showStatus("没有可撤回的取牌");
-            return;
-        }
+        if (!previous) return;
+        this.toolUses.undo--;
         this.beforePick = undefined;
+        this.stats = previous.stats;
         this.restoreTiles(previous.board, previous.tray);
+        this.updateTools();
+        this.playSound("button");
         this.showStatus("已撤回上一次取牌");
     }
 
@@ -1186,6 +1278,7 @@ export class MahjongStartScreen extends Component {
         this.beforePick = {
             board: this.board.map(({ tile }) => tile),
             tray: this.tray.map(({ tile }) => tile),
+            stats: { ...this.stats },
         };
         this.busy = true;
         this.board = this.board.filter((tile) => tile !== card);
@@ -1209,14 +1302,16 @@ export class MahjongStartScreen extends Component {
 
     private resolveTray(): void {
         const result = findMatch(this.tray.map(({ tile }) => tile));
-        if (result) this.removeFromTray(new Set(result.indices));
-        this.finishMove(
-            result
-                ? `${result.match}！消掉三张`
-                : this.teaching
-                  ? this.status.string
-                  : "",
-            result !== null,
+        if (!result) {
+            this.finishMove(this.teaching ? this.status.string : "", false);
+            return;
+        }
+        if (result.match === "顺子") this.stats.runs++;
+        else this.stats.triples++;
+        this.removeFromTray(new Set(result.indices));
+        this.scheduleOnce(
+            () => this.finishMove(`${result.match}！消掉三张`, true),
+            0.12,
         );
     }
 
@@ -1260,6 +1355,13 @@ export class MahjongStartScreen extends Component {
         }
         this.refreshBoard();
         const cleared = this.board.length === 0 && this.tray.length === 0;
+        const full = this.tray.length >= SLOT_CAPACITY;
+        const emptyBoard = this.board.length === 0;
+        const canClear = this.canUseTool("clear") || this.canClaimTool("clear");
+        const canUndo = this.canUseTool("undo") || this.canClaimTool("undo");
+        const lost =
+            !this.teaching &&
+            (full || (emptyBoard && !cleared && !canClear && !canUndo));
         if (cleared) {
             this.beforePick = undefined;
             this.finished = true;
@@ -1273,18 +1375,21 @@ export class MahjongStartScreen extends Component {
                 );
             } else {
                 recordClear();
+                this.showRoundResult(true);
             }
             this.playSound("clear");
-        } else if (
-            this.tray.length === SLOT_CAPACITY ||
-            this.board.length === 0
-        ) {
+        } else if (lost) {
             this.finished = true;
-            this.showStatus(
-                this.board.length
-                    ? "槽满了，可消除或撤回"
-                    : "槽里还有散牌，可消除或撤回",
-            );
+            this.beforePick = undefined;
+            this.showStatus("");
+            this.showRoundResult(false);
+        } else if (full || emptyBoard) {
+            this.finished = true;
+            const reason = full ? "槽满了" : "槽里还有散牌";
+            const recovery = [canClear && "消除", canUndo && "撤回"]
+                .filter(Boolean)
+                .join("或");
+            this.showStatus(recovery ? reason + "，可" + recovery : reason);
         }
         if (removedTiles && !cleared && !refreshed) {
             if (this.teaching)
@@ -1296,7 +1401,171 @@ export class MahjongStartScreen extends Component {
             this.playSound("match");
         }
         this.busy = false;
+        this.updateTools();
         if (this.gameLayoutPending) this.fitArtwork();
+    }
+
+    private showRoundResult(won: boolean): void {
+        this.closeDialog();
+        const dialog = new Dialog(this.node, "RoundResult", 644, 862);
+        this.dialog = dialog;
+        this.resizeDialog(dialog);
+        const box = dialog.panel;
+        const picture = (
+            name: string,
+            rect: Rect,
+            x: number,
+            y: number,
+            scale: number,
+        ) =>
+            this.image(
+                this.child(box, name, x, y),
+                frame(this.resultLettering, rect),
+                rect.width * scale,
+                rect.height * scale,
+            );
+        for (const [face, x, angle] of [
+            [won ? "red" : "dot-2", -234, 19],
+            [won ? "green" : "character-7", 234, -18],
+        ] as const) {
+            const tile = this.child(box, "TitleTile", x, 314);
+            tile.angle = angle;
+            this.image(tile, this.tileFrames.get(face)!, 68, 98);
+        }
+        picture(
+            won ? "挑战成功" : "挑战失败",
+            new Rect(0, won ? 448 : 0, 512, 120),
+            0,
+            318,
+            0.98,
+        );
+
+        const values = [
+            this.stats.runs,
+            this.stats.triples,
+            this.board.length + this.tray.length,
+        ];
+        if (won) values.push(this.stats.cleared);
+        const statSpacing = won ? 134 : 168;
+        for (const [index, value] of values.entries()) {
+            const x = (index - (values.length - 1) / 2) * statSpacing;
+            this.panel(
+                this.child(box, "Stat", x, 193),
+                statSpacing - 14,
+                90,
+                23,
+                TRAY_FELT,
+            );
+            picture(
+                "StatLabel",
+                index === 3
+                    ? new Rect(512, 568, 256, 80)
+                    : new Rect(index * 256, 200, 256, 80),
+                x,
+                213,
+                0.54,
+            );
+            const digits = String(value);
+            for (const [column, digit] of digits.split("").entries()) {
+                picture(
+                    "StatDigit",
+                    new Rect(Number(digit) * 64, 120, 64, 80),
+                    x + (column - (digits.length - 1) / 2) * 18,
+                    175,
+                    0.57,
+                );
+            }
+        }
+
+        picture("好友本周榜", new Rect(0, 280, 256, 80), 0, 106, 0.85);
+        this.showResultRank(box, dialog, won);
+
+        const notice = won ? this.text(box, "", 23, CREAM, 0, -288) : undefined;
+        const home = [
+            "首页",
+            new Rect(256, 280, 256, 80),
+            () => this.returnHome(),
+        ] as const;
+        const retry = [
+            "再重试",
+            new Rect(512, 280, 256, 80),
+            () => this.startRound(true),
+        ] as const;
+        const share = [
+            "分享",
+            new Rect(0, 568, 256, 80),
+            () => {
+                if (notice) notice.string = shareGame() ?? "";
+            },
+        ] as const;
+        const next = [
+            "再来一局",
+            new Rect(256, 568, 256, 80),
+            () => this.startRound(),
+        ] as const;
+        const actions = won ? [home, share, next] : [home, retry];
+        const spacing = won ? 181 : 266;
+        for (const [index, [label, lettering, action]] of actions.entries()) {
+            const x = (index - (actions.length - 1) / 2) * spacing;
+            const button = this.child(box, label, x, -345);
+            this.image(
+                button,
+                index < actions.length - 1
+                    ? this.settingsArtwork.jade
+                    : this.settingsArtwork.gold,
+                won ? 170 : 235,
+                won ? 64 : 71,
+            );
+            const caption = picture(
+                label,
+                lettering,
+                x,
+                -345,
+                won ? 0.64 : 0.72,
+            );
+            caption.node.setParent(button, true);
+            button.on(Node.EventType.TOUCH_END, () => {
+                if (this.dialog !== dialog) return;
+                this.playSound("button");
+                action();
+            });
+        }
+    }
+
+    private showResultRank(box: Node, dialog: Dialog, won: boolean): void {
+        const context = rankContext();
+        if (!context) {
+            this.text(box, "请在微信小游戏内查看好友榜", 26, CREAM, 0, -58);
+            const own = this.child(box, "OwnRankPlaceholder", 0, -208);
+            this.panel(own, 526, 50, 14, TRAY_FELT);
+            this.text(own, "我的排名    —", 26, CREAM, 0, 0);
+            return;
+        }
+
+        const list = this.child(box, "ResultFriends", 0, -99);
+        list.addComponent(UITransform).setContentSize(550, 330);
+        list.active = false;
+        const subContext = list.addComponent(SubContextView);
+        subContext.designResolutionSize.set(560, 330);
+        subContext.fps = 12;
+        list.active = true;
+        const load = () => {
+            if (this.dialog !== dialog) return;
+            context.postMessage({
+                type: "mahjong-rank-preview",
+                week: clearStats().week,
+            });
+        };
+        let authorizing = false;
+        list.on(Node.EventType.TOUCH_END, async () => {
+            if (authorizing || this.dialog !== dialog) return;
+            authorizing = true;
+            await authorizeFriendRank();
+            authorizing = false;
+            load();
+        });
+        load();
+        if (won) void syncRank().then(load);
     }
 
     private slotPosition(index: number): Vec3 {
@@ -1344,7 +1613,7 @@ export class MahjongStartScreen extends Component {
 
     protected onDestroy(): void {
         view.off("canvas-resize", this.fitArtwork, this);
-        this.feedbackButton?.destroy();
+        this.closeDialog();
         game.off(Game.EVENT_HIDE, this.pauseMusic, this);
         game.off(Game.EVENT_SHOW, this.resumeMusic, this);
         this.music?.stop();
