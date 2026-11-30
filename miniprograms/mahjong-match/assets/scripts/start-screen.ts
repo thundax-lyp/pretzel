@@ -182,8 +182,14 @@ export class MahjongStartScreen extends Component {
         SOUND_VOLUME,
         sys.localStorage.getItem("mahjong-match.sound-off") === "1" ? 0 : 100,
     );
-    private launchLabel!: Label;
-    private launchStatus!: Label;
+    @_decorator.property(Texture2D)
+    private loadingBackground: Texture2D | null = null;
+    private loading!: Node;
+    private loadingArt?: Node;
+    private loadingProgress!: Graphics;
+    private loadingRetry!: Node;
+    private loadingStatus!: Label;
+    private startupProgress = 0.65;
     private table!: Node;
     private tools!: Node;
     private gameHud?: Node;
@@ -265,12 +271,66 @@ export class MahjongStartScreen extends Component {
         this.panel(this.launch, 1800, 3000, 0, new Color(4, 34, 21));
         this.launch.addComponent(BlockInputEvents);
 
-        this.launchStatus = this.text(this.launch, "", 24, CREAM, 0, -371);
-        const button = this.action(this.launch, "Start", "开始游戏", -291, () =>
-            this.activateLaunch(),
+        this.launch.active = false;
+        this.loading = this.child(this.node, "Loading", 0, 0);
+        this.panel(this.loading, 1800, 3000, 0, DEEP_JADE);
+        this.loading.addComponent(BlockInputEvents);
+        const texture = this.loadingBackground;
+        if (texture) {
+            this.loadingArt = this.child(this.loading, "LoadingArtwork", 0, 0);
+            this.image(
+                this.loadingArt,
+                frame(texture, new Rect(0, 0, texture.width, texture.height)),
+                texture.width,
+                texture.height,
+            );
+        } else {
+            this.text(this.loading, "麻将消消乐", 68, GOLD, 0, 310);
+        }
+
+        const progress = this.child(this.loading, "LoadingProgress", 0, 0);
+        this.loadingProgress = progress.addComponent(Graphics);
+        this.loadingStatus = this.text(this.loading, "", 24, CREAM, 0, 0);
+        this.loadingRetry = this.action(
+            this.loading,
+            "RetryLoading",
+            "重试",
+            0,
+            () => this.activateLaunch(),
+        ).node;
+        this.loadingRetry.active = false;
+        this.fitArtwork();
+    }
+
+    private drawLoadingProgress(width: number, height: number): void {
+        if (!this.loading?.active) return;
+        if (this.loadingArt && this.loadingBackground) {
+            const scale = Math.max(
+                width / this.loadingBackground.width,
+                height / this.loadingBackground.height,
+            );
+            this.loadingArt.setScale(scale, scale, 1);
+        }
+        const y = -height * 0.275;
+        const bar = this.loadingProgress;
+        bar.node.setPosition(0, y);
+        bar.clear();
+        const length = width * 0.7;
+        this.fill(bar, length, 10, 5, BRASS);
+        bar.fillColor = GOLD;
+        bar.roundRect(-length / 2, -5, length * this.startupProgress, 10, 5);
+        bar.fill();
+        this.loadingStatus.node.setPosition(0, y - 44);
+        this.loadingRetry.setPosition(0, y - 101);
+    }
+
+    private setStartupProgress(progress: number): void {
+        this.startupProgress = progress;
+        const { width, height } = screen.windowSize;
+        this.drawLoadingProgress(
+            width / view.getScaleX(),
+            height / view.getScaleY(),
         );
-        this.launchLabel = button.label;
-        this.text(this.launch, "麻将消消乐", 68, GOLD, 0, 360);
     }
 
     private installHomeArt(background: Texture2D, controls: Texture2D): void {
@@ -285,10 +345,6 @@ export class MahjongStartScreen extends Component {
             background.width,
             background.height,
         );
-        for (const sibling of this.launch.children) {
-            sibling.active =
-                sibling === artwork || sibling === this.launchStatus.node;
-        }
 
         const menu = this.homeTarget(
             controls,
@@ -329,7 +385,6 @@ export class MahjongStartScreen extends Component {
             },
         );
         this.homeControls = { menu, start, row: [collection, rank, share] };
-        this.launchStatus.node.setSiblingIndex(this.launch.children.length - 1);
         this.fitArtwork();
     }
 
@@ -337,6 +392,7 @@ export class MahjongStartScreen extends Component {
         const { width, height } = screen.windowSize;
         const viewWidth = width / view.getScaleX();
         const viewHeight = height / view.getScaleY();
+        this.drawLoadingProgress(viewWidth, viewHeight);
         if (this.tableArt) {
             const size = this.tableArt.getComponent(UITransform)!.contentSize;
             this.tableArt.setScale(
@@ -378,7 +434,6 @@ export class MahjongStartScreen extends Component {
         row.forEach((button, index) =>
             button.setPosition(centerX + (index - 1) * 207 * scale, rowY),
         );
-        this.launchStatus.node.setPosition(centerX, rowY - 112 * scale);
     }
 
     private fitGameControls(
@@ -687,8 +742,9 @@ export class MahjongStartScreen extends Component {
 
     private async prepareTable(): Promise<void> {
         this.launchState = "loading";
-        this.launchLabel.string = "开始游戏";
-        this.launchStatus.string = "";
+        this.loadingStatus.string = "";
+        this.loadingRetry.active = false;
+        this.setStartupProgress(this.homeArt ? 0.82 : 0.65);
         try {
             if (!this.homeArt) {
                 const [home, settings] = await Promise.all([
@@ -696,6 +752,7 @@ export class MahjongStartScreen extends Component {
                     loadBundle("settings"),
                 ]);
                 if (!this.isValid) return;
+                this.setStartupProgress(0.72);
                 const [background, controls, panel, buttons] =
                     await Promise.all([
                         loadTexture(home, "home-background"),
@@ -718,15 +775,19 @@ export class MahjongStartScreen extends Component {
                 };
                 this.installHomeArt(background, controls);
             }
+            this.setStartupProgress(0.82);
             await this.loadArtwork();
             if (!this.isValid) return;
+            this.setStartupProgress(1);
+            this.loading.active = false;
+            this.launch.active = true;
             this.teaching = sys.localStorage.getItem(TUTORIAL_DONE) !== "1";
             this.launchState = "ready";
         } catch (error) {
             if (!this.isValid) return;
             this.launchState = "error";
-            this.launchLabel.string = "重试";
-            this.launchStatus.string = "资源加载失败，点击开始游戏重试";
+            this.loadingStatus.string = "资源加载失败";
+            this.loadingRetry.active = true;
             console.error(error);
         }
     }
@@ -796,6 +857,7 @@ export class MahjongStartScreen extends Component {
     private async loadArtwork(): Promise<void> {
         const bundle = await loadBundle("table");
         if (!this.isValid) return;
+        this.setStartupProgress(0.88);
         const [table, borderFrame, tools, emblem, ...tiles] = await Promise.all(
             [
                 loadTexture(bundle, "table"),
