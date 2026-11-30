@@ -80,7 +80,10 @@ import {
     ClearCelebration,
     openGardenGate,
 } from "../gameplay/clear-celebration";
-import { HomeCollectionDialog } from "../home/home-collection-dialog";
+import {
+    HomeCollectionDialog,
+    showCollectionHelp,
+} from "../home/home-collection-dialog";
 import { showWelcome } from "../home/welcome-view";
 import {
     ConfirmAbandonDialog,
@@ -1301,10 +1304,14 @@ export class FlipZooStartScreen extends Component {
 
     private showHomeCollection(): void {
         const overlay = this.openOverlay("HomeCollection");
+        let toggleHelp: () => void;
         new HomeCollectionDialog(
             overlay,
             this.art.home,
-            (body, width) => this.renderHomeCollection(overlay, body, width),
+            (body, width) => {
+                toggleHelp = this.renderHomeCollection(overlay, body, width);
+            },
+            () => toggleHelp(),
             () => this.showWelcome(),
         );
     }
@@ -1313,19 +1320,46 @@ export class FlipZooStartScreen extends Component {
         overlay: Node,
         body: Node,
         width: number,
-    ): void {
+    ): () => void {
         let redeemBusy = false;
         const giftButtons: {
             detail: Label;
             setEnabled(value: boolean): void;
         }[] = [];
+        const redeemTargets: Node[] = [];
         const rowWidth = 730;
         const rowHeight = 174;
         const rowPitch = 196;
+        const coverX = 110;
+        const buttonX = 140;
+        const buttonWidth = 160;
         const listHeight = (FRAGMENT_ANIMALS.length - 1) * rowPitch + rowHeight;
+        const rowY = (index: number) =>
+            (listHeight - rowHeight) / 2 - index * rowPitch;
         const scale = width / rowWidth;
         const artwork = uiNode(body, "CollectionArtwork", rowWidth, listHeight);
         artwork.setScale(scale, scale, 1);
+        let firstRedeemable = -1;
+        let help: Node | undefined;
+        let helpIndex = -1;
+        const dismissHelp = () => {
+            if (!help) return;
+            Dialog.close(help);
+            help = undefined;
+        };
+        const updateHelp = () => {
+            const index = Math.max(0, firstRedeemable);
+            if (help && index === helpIndex) return;
+            dismissHelp();
+            help = showCollectionHelp(
+                overlay,
+                artwork,
+                redeemTargets[index],
+                this.art.home.collectionGiftPreview,
+                dismissHelp,
+            );
+            helpIndex = index;
+        };
         const resizeContent = (extraHeight = 0) => {
             artwork.setPosition(0, (extraHeight * scale) / 2);
             body.getComponent(UITransform)!.setContentSize(
@@ -1336,7 +1370,7 @@ export class FlipZooStartScreen extends Component {
         resizeContent();
 
         const balances = FRAGMENT_ANIMALS.map((animal, index) => {
-            const y = (listHeight - rowHeight) / 2 - index * rowPitch;
+            const y = rowY(index);
             this.panel(
                 artwork,
                 `AnimalRow${index}`,
@@ -1348,7 +1382,7 @@ export class FlipZooStartScreen extends Component {
             );
             this.showHomeAnimal(artwork, y, index);
             const cover = uiNode(artwork, "FragmentRow", 470, 135);
-            cover.setPosition(110, y);
+            cover.setPosition(coverX, y);
             const background = cover.addComponent(Graphics);
             background.fillColor = color("#FFF2D8");
             background.roundRect(-235, -67, 470, 134, 15);
@@ -1369,10 +1403,11 @@ export class FlipZooStartScreen extends Component {
             const button = uiNode(
                 cover,
                 available ? `RedeemAnimal${index}` : "RedeemUnavailable",
-                160,
+                buttonWidth,
                 104,
             );
-            button.setPosition(140, 0);
+            button.setPosition(buttonX, 0);
+            redeemTargets.push(button);
             const buttonStyle = button.addComponent(Graphics);
             buttonStyle.fillColor = color("#A39D93");
             buttonStyle.strokeColor = color("#817A70");
@@ -1458,6 +1493,8 @@ export class FlipZooStartScreen extends Component {
             return value;
         });
         const load = async () => {
+            firstRedeemable = -1;
+            if (help) updateHelp();
             giftButtons.forEach((control) => {
                 control.setEnabled(false);
                 control.detail.string = "读取中…";
@@ -1485,7 +1522,16 @@ export class FlipZooStartScreen extends Component {
                     );
                     control.setEnabled(enabled);
                     control.detail.string = detail;
+                    if (
+                        firstRedeemable < 0 &&
+                        enabled &&
+                        gift.status !== "ready" &&
+                        gift.status !== "pending"
+                    ) {
+                        firstRedeemable = index;
+                    }
                 });
+                if (help) updateHelp();
                 balances.forEach((value, index) => {
                     value.string = `碎片：${amounts[index]}`;
                 });
@@ -1526,6 +1572,10 @@ export class FlipZooStartScreen extends Component {
                 control.detail.string = "暂未开放";
             });
         }
+        return () => {
+            if (help) dismissHelp();
+            else updateHelp();
+        };
     }
 
     private showHomeAnimal(artwork: Node, y: number, animal: number): void {

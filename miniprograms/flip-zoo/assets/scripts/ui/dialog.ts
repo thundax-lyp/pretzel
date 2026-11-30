@@ -32,6 +32,8 @@ interface FramedDialog extends DialogContent {
     titleIllustration?: SpriteFrame;
     footerNote?: string;
     actionHeight?: number;
+    actionOffsetDown?: number;
+    leadingAction?: DialogAction;
     onBackdropPress?: () => void;
 }
 
@@ -142,7 +144,11 @@ export class Dialog {
         const body = uiNode(this.panel, "DialogContent", contentWidth);
         options.content(body, contentWidth);
         const row = options.actions?.length
-            ? this.createActionRow(options.actions, options.actionHeight)
+            ? this.createActionRow(
+                  options.actions,
+                  options.actionHeight,
+                  options.leadingAction,
+              )
             : undefined;
         const note = options.footerNote
             ? label(this.panel, options.footerNote, 23, "#71431F")
@@ -178,7 +184,10 @@ export class Dialog {
                 top - headingTop - headingHeight / 2 + headingLift,
             );
             body.setPosition(0, top - bodyTop - bodyHeight / 2);
-            row?.setPosition(0, top - rowTop - rowHeight / 2);
+            row?.setPosition(
+                0,
+                top - rowTop - rowHeight / 2 - (options.actionOffsetDown ?? 0),
+            );
             note?.node.setPosition(0, top - noteTop - noteHeight / 2);
 
             const viewport = layer.getComponent(UITransform)!.contentSize;
@@ -223,6 +232,7 @@ export class Dialog {
     private createActionRow(
         actions: readonly DialogAction[],
         maxHeight = 88,
+        leadingAction?: DialogAction,
     ): Node {
         const ratios = actions.map(({ image }) => {
             const size = image.originalSize;
@@ -241,22 +251,49 @@ export class Dialog {
         const gap = (contentWidth - totalRatio * height) / gapUnits;
         const row = uiNode(this.panel, "DialogActions", contentWidth, height);
         let left = -contentWidth / 2 + gap / 2;
-        actions.forEach(({ image, onPress }, index) => {
+        if (leadingAction) {
+            const size = leadingAction.image.originalSize;
+            const width = (height * size.width) / size.height;
+            this.createAction(
+                row,
+                leadingAction,
+                left - 24 - width / 2,
+                width,
+                height,
+            );
+        }
+        actions.forEach((action, index) => {
             const buttonWidth = ratios[index] * height;
-            const button = uiNode(row, "DialogAction", buttonWidth, height);
-            button.setPosition(left + buttonWidth / 2, 0);
-            const visual = picture(
-                button,
-                "DialogActionImage",
-                image,
+            this.createAction(
+                row,
+                action,
+                left + buttonWidth / 2,
                 buttonWidth,
                 height,
             );
-            const press = button.addComponent(ButtonPress);
-            press.action = onPress;
-            press.showPressed = scaleButton(visual.node, 0.95);
             left += buttonWidth + gap;
         });
         return row;
+    }
+
+    private createAction(
+        row: Node,
+        { image, onPress }: DialogAction,
+        x: number,
+        width: number,
+        height: number,
+    ): void {
+        const button = uiNode(row, "DialogAction", width, height);
+        button.setPosition(x, 0);
+        const visual = picture(
+            button,
+            "DialogActionImage",
+            image,
+            width,
+            height,
+        );
+        const press = button.addComponent(ButtonPress);
+        press.action = onPress;
+        press.showPressed = scaleButton(visual.node, 0.95);
     }
 }
