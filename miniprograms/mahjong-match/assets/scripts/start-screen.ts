@@ -231,6 +231,7 @@ export class MahjongStartScreen extends Component {
     private boardBounds?: Rect;
     private boardFrame!: Node;
     private pile?: Node;
+    private shuffleAnimation?: Tween<{ spread: number; spin: number }>;
     private toolFrames: SpriteFrame[] = [];
 
     private audio!: AudioSource;
@@ -1206,13 +1207,84 @@ export class MahjongStartScreen extends Component {
         );
         this.toolUses.shuffle--;
         this.beforePick = undefined;
-        this.restoreTiles(
-            shuffled,
-            this.tray.map(({ tile }) => tile),
+        const bounds = this.boardBounds!;
+        const centerX = bounds.x + bounds.width / 2;
+        const centerY = bounds.y + bounds.height / 2;
+        const paths = this.board.map(
+            ({ node, tile: { x, y, layer } }, index) => {
+                const direction = ((index * 7) % 19) * ((Math.PI * 2) / 19);
+                const distance = 44 + (index % 5) * 16;
+                return {
+                    node,
+                    x,
+                    y,
+                    dx: (x - centerX) * 0.21 + Math.cos(direction) * distance,
+                    dy: (y - centerY) * 0.19 + Math.sin(direction) * distance,
+                    tilt: Math.cos(direction) * 22,
+                    delay: ((layer + index) % 7) * 0.045,
+                };
+            },
         );
+        const motion = { spread: 0, spin: 0 };
+        const turn = Math.random() < 0.5 ? -270 : 270;
+        const moveTiles = () => {
+            const angle = turn * motion.spin;
+            const radians = (angle * Math.PI) / 180;
+            const cos = Math.cos(radians);
+            const sin = Math.sin(radians);
+            const gathering = motion.spin === 1;
+            for (const { node, x, y, dx, dy, tilt, delay } of paths) {
+                const amount = Math.max(
+                    0,
+                    Math.min(1, (motion.spread - delay) / (1 - delay)),
+                );
+                const offset = gathering ? 1 : amount;
+                const localX = x - centerX + dx * offset;
+                const localY = y - centerY + dy * offset;
+                const rotatedX = centerX + localX * cos - localY * sin;
+                const rotatedY = centerY + localX * sin + localY * cos;
+                const blend = gathering ? amount : 1;
+                node.setPosition(
+                    x + (rotatedX - x) * blend,
+                    y + (rotatedY - y) * blend,
+                );
+                node.angle = gathering
+                    ? (angle - Math.sign(turn) * 360 + tilt) * amount
+                    : angle + tilt * amount;
+            }
+        };
+        this.busy = true;
         this.updateTools();
-        this.showStatus("已洗牌，槽内牌保留");
+        this.showStatus("正在洗牌…");
         this.playSound("shuffle");
+        this.shuffleAnimation = tween(motion)
+            .to(
+                0.32,
+                { spread: 1 },
+                { easing: "cubicOut", onUpdate: moveTiles },
+            )
+            .to(0.64, { spin: 1 }, { easing: "sineInOut", onUpdate: moveTiles })
+            .call(() => {
+                this.board.forEach((card, index) => {
+                    card.tile = shuffled[index];
+                    card.sprite.spriteFrame = this.tileFrames.get(
+                        faceName(card.tile),
+                    )!;
+                });
+            })
+            .to(
+                0.38,
+                { spread: 0 },
+                { easing: "sineInOut", onUpdate: moveTiles },
+            )
+            .call(() => {
+                this.shuffleAnimation = undefined;
+                this.busy = false;
+                this.updateTools();
+                this.showStatus("已洗牌，槽内牌保留");
+                if (this.gameLayoutPending) this.fitArtwork();
+            })
+            .start();
     }
 
     private clearTray(): void {
@@ -1621,6 +1693,8 @@ export class MahjongStartScreen extends Component {
     }
 
     private clearRound(): void {
+        this.shuffleAnimation?.stop();
+        this.shuffleAnimation = undefined;
         if (this.pile?.isValid) {
             this.pile.active = false;
             this.pile.destroy();
