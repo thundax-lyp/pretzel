@@ -21,7 +21,7 @@ export function showWelcome(
     const artwork = screenArtwork(welcome, "WelcomeArtwork", frame);
     for (const [index, name, x, y, width, height, action] of [
         [0, "开始游戏", 576, 1506, 705, 206, actions.play],
-        [1, "家园", 320, 1766, 196, 208, actions.home],
+        [1, "兑换", 320, 1766, 196, 208, actions.home],
         [2, "排行榜", 576, 1766, 196, 208, actions.leaderboard],
         [3, "分享", 832, 1766, 196, 208, actions.share],
     ] as const) {
