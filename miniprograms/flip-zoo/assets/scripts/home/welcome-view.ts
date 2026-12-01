@@ -6,7 +6,7 @@ import type { ScreenControls } from "../ui/screen-controls";
 interface WelcomeActions {
     settings(): void;
     play(): void;
-    home(): void;
+    redeem?(): void;
     share(): void;
     leaderboard(): void;
 }
@@ -21,10 +21,11 @@ export function showWelcome(
     const artwork = screenArtwork(welcome, "WelcomeArtwork", frame);
     for (const [index, name, x, y, width, height, action] of [
         [0, "开始游戏", 576, 1506, 705, 206, actions.play],
-        [1, "兑换", 320, 1766, 196, 208, actions.home],
+        [1, "兑换", 320, 1766, 196, 208, actions.redeem],
         [2, "排行榜", 576, 1766, 196, 208, actions.leaderboard],
         [3, "分享", 832, 1766, 196, 208, actions.share],
     ] as const) {
+        if (!action) continue;
         const button = uiNode(artwork, name, width, height);
         button.setPosition(x - 576, 1024 - y);
         const image = picture(

@@ -8,11 +8,14 @@ import { verifyBuiltRevival } from "./verify-built-revival.mjs";
 const project = fileURLToPath(new URL("../", import.meta.url));
 const [platform, ...flags] = process.argv.slice(2);
 const wechat = platform === "wechatgame";
+const douyin = platform === "bytedance-mini-game";
 if (
-    (!wechat && platform !== "web-mobile") ||
+    (!wechat && !douyin && platform !== "web-mobile") ||
     flags.some((flag) => flag !== "--debug")
 ) {
-    throw new Error("Choose web-mobile or wechatgame [--debug]");
+    throw new Error(
+        "Choose web-mobile, wechatgame or bytedance-mini-game [--debug]",
+    );
 }
 const appid = process.env.FLIP_ZOO_WECHAT_GAME_APP_ID;
 if (wechat && !/^wx[0-9a-f]{16}$/.test(appid ?? "")) {
@@ -50,6 +53,16 @@ try {
             outputName,
             debug: flags.includes("--debug"),
             startScene,
+            ...(douyin && {
+                packages: {
+                    "bytedance-mini-game": {
+                        appid:
+                            process.env.FLIP_ZOO_DOUYIN_GAME_APP_ID?.trim() ||
+                            "testappId",
+                        orientation: "portrait",
+                    },
+                },
+            }),
             ...(wechat && {
                 packages: { wechatgame: { appid, orientation: "portrait" } },
             }),
@@ -68,7 +81,10 @@ try {
         );
     }
     const output = path.join(project, "build", outputName);
-    const entry = path.join(output, wechat ? "game.js" : "index.html");
+    const entry = path.join(
+        output,
+        wechat || douyin ? "game.js" : "index.html",
+    );
     if (
         (fs.statSync(entry, { throwIfNoEntry: false })?.mtimeMs ?? 0) <
         started - 1000

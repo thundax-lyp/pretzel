@@ -1259,7 +1259,7 @@ export class FlipZooStartScreen extends Component {
                     this.audio.startMusic();
                     this.preloadMainBoard();
                 },
-                home: () => this.showHomeCollection(),
+                redeem: WECHAT ? () => this.showHomeCollection() : undefined,
                 share: () => this.share(),
                 leaderboard: () => this.showLeaderboard(),
             },
