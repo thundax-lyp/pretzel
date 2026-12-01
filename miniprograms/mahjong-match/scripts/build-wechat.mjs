@@ -201,9 +201,10 @@ replace(
 }`,
 );
 replace(/const heightOffset = -0\.8;/, "const heightOffset = 1 - 2 * 0.775;");
+replace(/return setProgress\(1\)\.then/, "return setProgress(0.65).then");
 
 fs.copyFileSync(
-    new URL("./first-screen/background.png", import.meta.url),
+    new URL("../assets/scenes/loading-background.png", import.meta.url),
     path.join(output, "loading-background.png"),
 );
 fs.copyFileSync(

@@ -387,6 +387,10 @@
         },
         "_enabled": true,
         "__prefab": null,
+        "loadingBackground": {
+            "__uuid__": "3d6f3368-6be2-4898-bda1-11a70506e214@6c48a",
+            "__expectedType__": "cc.Texture2D"
+        },
         "_id": "oREVIWyCS4+Zb22uq2uYHg"
     }
 ]

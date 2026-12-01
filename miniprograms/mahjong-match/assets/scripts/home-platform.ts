@@ -30,6 +30,8 @@ declare const wx: {
     openCustomerServiceConversation?: (options: { fail: () => void }) => void;
     openPrivacyContract?: (options: { fail: () => void }) => void;
     shareAppMessage?: (options: { title: string }) => void;
+    onShow?: (callback: () => void) => void;
+    offShow?: (callback: () => void) => void;
     getOpenDataContext?: () => { postMessage: (message: object) => void };
     setUserCloudStorage?: (options: {
         KVDataList: Array<{ key: string; value: string }>;
@@ -133,6 +135,31 @@ export function shareGame(): string | undefined {
     } catch {
         return "暂时无法打开分享，请重试";
     }
+}
+
+export function supportsToolShare(): boolean {
+    return WECHAT && Boolean(wx.shareAppMessage && wx.onShow && wx.offShow);
+}
+
+export function openToolShare(onReturn: () => void): (() => void) | undefined {
+    if (!supportsToolShare()) return undefined;
+    let active = true;
+    const cancel = () => {
+        if (!active) return;
+        active = false;
+        wx.offShow!(show);
+    };
+    const show = () => {
+        if (!active) return;
+        cancel();
+        onReturn();
+    };
+    wx.onShow!(show);
+    if (shareGame()) {
+        cancel();
+        return undefined;
+    }
+    return cancel;
 }
 
 export function openService(
