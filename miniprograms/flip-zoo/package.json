@@ -9,6 +9,7 @@
         "test": "node --test test/*.test.mjs",
         "lint": "node ../../node_modules/eslint/bin/eslint.js --max-warnings 0 assets scripts test open-data cloud-functions",
         "build:web": "node scripts/build-cocos.mjs web-mobile",
+        "build:douyin": "node scripts/build-cocos.mjs bytedance-mini-game",
         "build:wechat": "node scripts/build-cocos.mjs wechatgame",
         "preview": "node scripts/preview-web.mjs",
         "simulate:win-rate": "node scripts/simulate-win-rate.mjs"
