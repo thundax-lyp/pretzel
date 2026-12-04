@@ -37,7 +37,7 @@ async function main() {
     if (!/^wx[0-9a-f]{16}$/.test(appid ?? "")) {
         throw new Error("Load MAHJONG_MATCH_WECHAT_GAME_APP_ID from .env");
     }
-    const keyPath = path.resolve(root, "../mahjong-match-wechat-upload.key");
+    const keyPath = path.resolve(root, "keys/mahjong-match-wechat-upload.key");
     createPrivateKey(fs.readFileSync(keyPath));
     const projectPath = path.join(
         root,
