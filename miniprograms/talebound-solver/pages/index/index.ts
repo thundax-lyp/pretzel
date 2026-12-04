@@ -138,6 +138,7 @@ Page({
                     return;
                 }
                 active.rect = rect;
+                stroke.startAt(finger.clientX, finger.clientY, rect);
                 for (const point of active.points)
                     stroke.move(point.clientX, point.clientY, rect);
                 active.points = [];

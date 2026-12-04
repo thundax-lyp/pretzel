@@ -27,3 +27,31 @@ test("a diagonal exit stops at the first edge rather than the board corner", () 
     assert.equal(added.at(-1), 23);
     assert.equal(stroke.ids.has(31), false);
 });
+
+test("paints every crossed cell regardless of sampling along the same diagonal", () => {
+    const rect = { left: 0, top: 0, width: 800, height: 400 };
+    const sparse = new BoardStroke(8, 4, 0, true);
+    const dense = new BoardStroke(8, 4, 0, true);
+    sparse.move(250, 150, rect);
+    dense.move(125, 87.5, rect);
+    dense.move(150, 100, rect);
+    dense.move(250, 150, rect);
+    assert.deepEqual([...sparse.ids], [0, 1, 9, 10]);
+    assert.deepEqual([...dense.ids], [...sparse.ids]);
+});
+
+test("splitting at a corner does not paint a cell the reverse diagonal only touches", () => {
+    const rect = { left: 0, top: 0, width: 800, height: 400 };
+    const stroke = new BoardStroke(8, 4, 1, false);
+    stroke.move(100, 100, rect);
+    stroke.move(50, 150, rect);
+    assert.deepEqual([...stroke.ids], [1, 8]);
+});
+
+test("uses the actual start within a cell for the first segment", () => {
+    const rect = { left: 0, top: 0, width: 800, height: 400 };
+    const stroke = new BoardStroke(8, 4, 0, true);
+    stroke.startAt(90, 10, rect);
+    stroke.move(150, 150, rect);
+    assert.deepEqual([...stroke.ids], [0, 1, 9]);
+});

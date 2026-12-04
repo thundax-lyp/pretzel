@@ -230,6 +230,11 @@ grid.addEventListener("pointerdown", (event) => {
         pointer: event.pointerId,
         stroke: new BoardStroke(width, height, id, blocked),
     };
+    painting.stroke.startAt(
+        event.clientX,
+        event.clientY,
+        grid.getBoundingClientRect(),
+    );
     grid.setPointerCapture(event.pointerId);
     paintPreview([id], blocked);
 });
