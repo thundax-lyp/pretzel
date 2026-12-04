@@ -311,7 +311,7 @@ export class MahjongStartScreen extends Component {
                 texture.height,
             );
         } else {
-            this.text(this.loading, "麻将消消乐", 68, GOLD, 0, 310);
+            this.text(this.loading, "三缺一吗", 68, GOLD, 0, 310);
         }
 
         const progress = this.child(this.loading, "LoadingProgress", 0, 0);

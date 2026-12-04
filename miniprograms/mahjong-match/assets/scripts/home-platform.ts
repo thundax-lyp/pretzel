@@ -130,7 +130,7 @@ export function rankContext() {
 export function shareGame(): string | undefined {
     if (!WECHAT || !wx.shareAppMessage) return "请在微信小游戏中分享";
     try {
-        wx.shareAppMessage({ title: "麻将消消乐 · 来挑战清台" });
+        wx.shareAppMessage({ title: "三缺一吗 · 来挑战清台" });
         return undefined;
     } catch {
         return "暂时无法打开分享，请重试";

@@ -5,28 +5,35 @@ const DEFAULT_GIFT_COST = 1000;
 
 function readGiftConfig(env, appid, animal = 0) {
     if (!Number.isInteger(animal) || !GIFT_ANIMALS[animal]) return null;
-    const prefix = `FLIP_ZOO_${GIFT_ANIMALS[animal]}_GIFT_`;
-    const names = {
-        shop_appid: "FLIP_ZOO_WECHAT_SHOP_APP_ID",
-        activity_id: prefix + "ACTIVITY_ID",
-        product_id: prefix + "PRODUCT_ID",
-        sku_id: prefix + "SKU_ID",
-    };
-    const config = {};
-    for (const [field, name] of Object.entries(names)) {
-        const value = env[name]?.trim();
-        if (field === "sku_id" && !value) continue;
-        if (
-            !(field === "shop_appid" ? /^wx[0-9a-f]{16}$/ : /^[1-9]\d*$/).test(
-                value ?? "",
-            )
-        ) {
-            return null;
-        }
-        // IDs remain strings: order IDs can exceed JavaScript's safe integer range.
+    let gifts;
+    try {
+        gifts = JSON.parse(env.FLIP_ZOO_GIFTS_JSON ?? "[]");
+    } catch {
+        return null;
+    }
+    if (!Array.isArray(gifts)) return null;
+    const matches = gifts.filter(
+        (gift) => gift?.animal === GIFT_ANIMALS[animal],
+    );
+    if (matches.length !== 1) return null;
+    const { activity_id, product_id, sku_id, fragment_cost } = matches[0];
+    const shop_appid = env.FLIP_ZOO_WECHAT_SHOP_APP_ID?.trim();
+    if (!/^wx[0-9a-f]{16}$/.test(shop_appid ?? "")) return null;
+
+    // IDs remain strings because they can exceed JavaScript's safe integer range.
+    const config = { shop_appid };
+    for (const [field, raw] of Object.entries({
+        activity_id,
+        product_id,
+        sku_id,
+    })) {
+        const value = typeof raw === "string" ? raw.trim() : undefined;
+        if (field === "sku_id" && (raw === undefined || value === "")) continue;
+        if (!/^[1-9]\d*$/.test(value ?? "")) return null;
         config[field] = value;
     }
-    const cost = Number(env[prefix + "FRAGMENT_COST"] ?? DEFAULT_GIFT_COST);
+    const cost =
+        fragment_cost === undefined ? DEFAULT_GIFT_COST : fragment_cost;
     if (
         env.FLIP_ZOO_WECHAT_GAME_APP_ID !== appid ||
         !env.FLIP_ZOO_WECHAT_GAME_APP_SECRET?.trim() ||

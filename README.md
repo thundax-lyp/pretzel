@@ -8,7 +8,7 @@ Pretzel 仓库维护多个微信小游戏。各游戏使用 Cocos Creator 3.8.8 
 
 ## 目录
 
-- [Flip Zoo](miniprograms/flip-zoo/README.md) 和 [麻将消消](miniprograms/mahjong-match/README.md)：每款游戏独立维护依赖、构建和检查。
+- [Flip Zoo](miniprograms/flip-zoo/README.md) 和 [三缺一吗](miniprograms/mahjong-match/README.md)：每款游戏独立维护依赖、构建和检查。
 - [开发工具](scripts/README.md)：仓库通用命令和游戏脚本入口。
 
 ## 开发
