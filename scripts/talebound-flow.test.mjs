@@ -10,7 +10,11 @@ function fiveByFourBoard() {
         state = update(state, { type: "resize", axis: "width", delta: -1 });
     }
     for (const id of [5, 6, 7, 19]) {
-        state = update(state, { type: "toggle-cell", id });
+        state = update(state, {
+            type: "paint-cells",
+            ids: [id],
+            blocked: true,
+        });
     }
     return state;
 }
@@ -91,6 +95,26 @@ test("tells users to add space when fewer than four cells remain", () => {
     for (let open = 3; open >= 0; open--) {
         assert.match(state.areaHint, /恢复格子或扩大棋盘/);
         assert.equal(update(state, { type: "choose-pieces" }), state);
-        if (open) state = update(state, { type: "toggle-cell", id: open - 1 });
+        if (open)
+            state = update(state, {
+                type: "paint-cells",
+                ids: [open - 1],
+                blocked: true,
+            });
     }
+});
+
+test("applies a batch of painted cells without duplicating existing holes", () => {
+    let state = update(initialState(), {
+        type: "paint-cells",
+        ids: [0, 1, 2, 3, 4, 5, 24, 24],
+        blocked: true,
+    });
+    assert.equal(state.board.holes.length, 7);
+    state = update(state, {
+        type: "paint-cells",
+        ids: [0, 1, 2, 3, 4, 5],
+        blocked: false,
+    });
+    assert.deepEqual(state.board.holes, [[3, 0]]);
 });

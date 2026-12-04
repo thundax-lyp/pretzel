@@ -69,6 +69,7 @@ async function main() {
         "pages/index/index.js",
         "pages/index/index.wxml",
         "pages/index/index.wxss",
+        "shared/talebound-solver/board-stroke.js",
         "shared/talebound-solver/model.js",
         "shared/talebound-solver/run-search.js",
         "shared/talebound-solver/tetromino-solver.js",

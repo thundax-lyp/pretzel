@@ -160,7 +160,7 @@ export type State = ReturnType<typeof describe>;
 export type Action =
     | { type: "select-board"; index: number }
     | { type: "resize"; axis: "width" | "height"; delta: number }
-    | { type: "toggle-cell"; id: number }
+    | { type: "paint-cells"; ids: readonly number[]; blocked: boolean }
     | { type: "change-count"; shape: Tetromino; delta: number }
     | { type: "edit-board" }
     | { type: "choose-pieces" }
@@ -191,15 +191,28 @@ export function update(state: State, action: Action): State {
             );
             return describe(next, counts, step);
         }
-        case "toggle-cell": {
-            const { id } = action;
-            if (step !== "board" || !Number.isInteger(id) || !state.cells[id])
-                return state;
-            const row = Math.floor(id / board.width);
-            const col = id % board.width;
-            const holes: Cell[] = state.cells[id].hole
-                ? board.holes.filter(([r, c]) => r !== row || c !== col)
-                : [...board.holes, [row, col]];
+        case "paint-cells": {
+            if (step !== "board") return state;
+            const painted = new Set(
+                action.ids.filter(
+                    (id) =>
+                        Number.isInteger(id) &&
+                        state.cells[id] &&
+                        state.cells[id].hole !== action.blocked,
+                ),
+            );
+            if (!painted.size) return state;
+            const holes: Cell[] = action.blocked
+                ? [
+                      ...board.holes,
+                      ...Array.from(painted, (id): Cell => [
+                          Math.floor(id / board.width),
+                          id % board.width,
+                      ]),
+                  ]
+                : board.holes.filter(
+                      ([row, col]) => !painted.has(row * board.width + col),
+                  );
             return describe({ ...board, holes }, counts, step);
         }
         case "change-count": {
