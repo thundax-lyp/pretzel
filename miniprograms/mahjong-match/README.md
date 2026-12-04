@@ -1,6 +1,6 @@
-# 麻将消消
+# 三缺一吗
 
-独立的 Cocos Creator 3.8.8 前端工程。启动场景为 `assets/scenes/start.scene`。玩法见 [麻将消消需求](../../docs/01-requirements/MAHJONG-MATCH-REQUIREMENTS.md)。
+独立的 Cocos Creator 3.8.8 前端工程。启动场景为 `assets/scenes/start.scene`。玩法见 [三缺一吗需求](../../docs/01-requirements/MAHJONG-MATCH-REQUIREMENTS.md)。
 
 使用 Node.js 22 安装依赖并执行检查。
 
