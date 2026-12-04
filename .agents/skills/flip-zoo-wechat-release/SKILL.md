@@ -1,11 +1,11 @@
 ---
-name: flip-zoo-release
+name: flip-zoo-wechat-release
 description: 用户显式调用时，递增《翻翻动物园》版本、构建并上传正式 AppID 代码包，回写并核验云端版本记录。
 ---
 
 # 《翻翻动物园》微信版本发布
 
-仅在用户显式调用 `$flip-zoo-release` 时执行。读取版本、预留候选版本、构建核验、密钥自动上传并提交上传版本记录；代码上传成功且云端版本回写、读回核验成功，即完成本技能的发布任务。无需 IDE 上传确认。
+仅在用户显式调用 `$flip-zoo-wechat-release` 时执行。读取版本、预留候选版本、构建核验、密钥自动上传并提交上传版本记录；代码上传成功且云端版本回写、读回核验成功，即完成本技能的发布任务。无需 IDE 上传确认。
 
 ## 发布范围与完成条件
 
@@ -32,12 +32,12 @@ description: 用户显式调用时，递增《翻翻动物园》版本、构建�
 
 ## 构建与上传
 
-1. 首次使用在技能目录安装固定依赖：`npm ci --prefix .agents/skills/flip-zoo-release --ignore-scripts --cache "$HOME/.cache/pretzel-npm"`，已有依赖时复用。上传密钥固定为仓库上一级 `../flip-zoo-wechat-upload.key`，不输出内容或加入 Git。使用根目录私有 `.env` 的 `FLIP_ZOO_WECHAT_GAME_APP_ID` 和 `FLIP_ZOO_WECHAT_CLOUD_ENV`，核对只输出 AppID 脱敏后缀。
+1. 首次使用在技能目录安装固定依赖：`npm ci --prefix .agents/skills/flip-zoo-wechat-release --ignore-scripts --cache "$HOME/.cache/pretzel-npm"`，已有依赖时复用。上传密钥固定为仓库上一级 `../flip-zoo-wechat-upload.key`，不输出内容或加入 Git。使用根目录私有 `.env` 的 `FLIP_ZOO_WECHAT_GAME_APP_ID` 和 `FLIP_ZOO_WECHAT_CLOUD_ENV`，核对只输出 AppID 脱敏后缀。
 2. 从仓库根目录构建正式产物，构建脚本检查主包和整包大小：
 
     ```bash
     node scripts/with-env.mjs --env-file .env -- npm --prefix miniprograms/flip-zoo run build:wechat
-    node scripts/with-env.mjs --env-file .env -- node .agents/skills/flip-zoo-release/scripts/upload.mjs --check
+    node scripts/with-env.mjs --env-file .env -- node .agents/skills/flip-zoo-wechat-release/scripts/upload.mjs --check
     ```
 
     使用本次生成的 `miniprograms/flip-zoo/build/wechatgame`。上传脚本核对 AppID、`compileType: game`、云环境和私钥格式；`--check` 仅为本地预检，不证明远端密钥或 IP 权限可用。构建或预检失败且尚未开始上传时，按文档及本次候选 `pendingVersion` 条件更新，只清除该候选字段，保留原 `version`。
@@ -45,7 +45,7 @@ description: 用户显式调用时，递增《翻翻动物园》版本、构建�
 3. 使用官方 `miniprogram-ci` 上传，`type: miniGame`、`robot: 1`、`setting.useProjectConfig: true`。填写实际变更摘要，为本次上传选择新的仓库外回执路径：
 
     ```bash
-    node scripts/with-env.mjs --env-file .env -- node .agents/skills/flip-zoo-release/scripts/upload.mjs --version <候选版本> --desc <变更摘要> --receipt <回执绝对路径>
+    node scripts/with-env.mjs --env-file .env -- node .agents/skills/flip-zoo-wechat-release/scripts/upload.mjs --version <候选版本> --desc <变更摘要> --receipt <回执绝对路径>
     ```
 
     无需启动 IDE、等待 IDE 上传确认或查询 `polling_task_result`。密钥或 IP 授权失败时报告具体问题，不自动切回 IDE 上传，不自动修改公众平台安全设置。
