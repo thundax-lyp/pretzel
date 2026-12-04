@@ -5,13 +5,20 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-const { values } = parseArgs({ options: { release: { type: "boolean" } } });
+const { values } = parseArgs({
+    options: { release: { type: "boolean" }, douyin: { type: "boolean" } },
+});
+const platform = values.douyin ? "bytedance-mini-game" : "wechatgame";
 const project = fileURLToPath(new URL("../", import.meta.url));
-const output = path.join(project, "build/wechatgame");
+const output = path.join(project, "build", platform);
 const bundles = ["home", "settings", "table", "audio"];
-const appid = process.env.MAHJONG_MATCH_WECHAT_GAME_APP_ID;
-if (!/^wx[0-9a-f]{16}$/.test(appid ?? "")) {
-    throw new Error("Set MAHJONG_MATCH_WECHAT_GAME_APP_ID in the private .env");
+const appIdKey = values.douyin
+    ? "MAHJONG_MATCH_DOUYIN_GAME_APP_ID"
+    : "MAHJONG_MATCH_WECHAT_GAME_APP_ID";
+const appid = process.env[appIdKey]?.trim();
+const appIdPattern = values.douyin ? /^tt[0-9a-f]+$/ : /^wx[0-9a-f]{16}$/;
+if (!appIdPattern.test(appid ?? "")) {
+    throw new Error(`Set ${appIdKey} in the private .env`);
 }
 const creator =
     process.env.COCOS_CREATOR_PATH ??
@@ -23,20 +30,20 @@ const { uuid: startScene } = JSON.parse(
     ),
 );
 
-const folder = fs.mkdtempSync(path.join(os.tmpdir(), "mahjong-wechat-"));
+const folder = fs.mkdtempSync(path.join(os.tmpdir(), "mahjong-build-"));
 try {
     const config = path.join(folder, "build.json");
     fs.writeFileSync(
         config,
         JSON.stringify({
             name: "mahjong-match",
-            platform: "wechatgame",
-            taskName: "wechatgame",
+            platform,
+            taskName: platform,
             buildPath: "project://build",
-            outputName: "wechatgame",
+            outputName: platform,
             debug: !values.release,
             startScene,
-            packages: { wechatgame: { appid, orientation: "portrait" } },
+            packages: { [platform]: { appid, orientation: "portrait" } },
         }),
         { mode: 0o600 },
     );
@@ -77,12 +84,17 @@ const gameConfig = JSON.parse(
 );
 if (
     projectConfig.appid !== appid ||
-    projectConfig.compileType !== "game" ||
+    (!values.douyin && projectConfig.compileType !== "game") ||
     gameConfig.deviceOrientation !== "portrait"
 ) {
     throw new Error(
-        "Generated WeChat project disagrees with build configuration",
+        `Generated ${platform} project disagrees with build configuration`,
     );
+}
+
+if (values.douyin) {
+    console.log("Mahjong Match Douyin build ready.");
+    process.exit(0);
 }
 
 const settingsPath = path.join(output, "src/settings.json");
