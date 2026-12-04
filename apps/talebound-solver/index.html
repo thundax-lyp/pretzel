@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>奇闻之境解谜器</title>
+        <link rel="stylesheet" href="./style.css" />
+    </head>
+    <body>
+        <main>
+            <header id="app-header">
+                <h1>奇闻之境解谜器</h1>
+                <p>录入棋盘和拼块数量，生成可照着摆的解法。</p>
+            </header>
+            <section id="workbench">
+                <nav class="step-actions" aria-label="步骤操作">
+                    <button
+                        id="edit-board"
+                        class="back"
+                        type="button"
+                        aria-label="修改棋盘"
+                        hidden
+                    >
+                        ←
+                    </button>
+                    <button
+                        id="adjust-pieces"
+                        class="back"
+                        type="button"
+                        aria-label="调整棋子"
+                        hidden
+                    >
+                        ←
+                    </button>
+                    <h2 id="step-heading" tabindex="-1">编辑棋盘</h2>
+                    <button id="choose-pieces" class="forward" type="button">
+                        选棋子 →
+                    </button>
+                    <button id="solve" class="forward" type="button" hidden>
+                        求解 →
+                    </button>
+                </nav>
+                <div id="editor">
+                    <div id="boards" class="boards" aria-label="棋盘预设"></div>
+                    <div id="dimensions" class="dimensions"></div>
+                    <p>点格子挖空或恢复。</p>
+                </div>
+                <h3
+                    id="result-heading"
+                    class="result-title"
+                    tabindex="-1"
+                    hidden
+                ></h3>
+                <div id="grid" class="grid" aria-label="棋盘"></div>
+                <div id="inventory" hidden></div>
+                <p id="result-details" class="result-details" hidden></p>
+                <p id="feedback" role="status"></p>
+            </section>
+        </main>
+        <script type="module" src="./main.js"></script>
+    </body>
+</html>

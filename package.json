@@ -3,8 +3,9 @@
     "private": true,
     "scripts": {
         "format:check": "node scripts/check-format.mjs",
-        "lint": "node scripts/check-structure.mjs && eslint --max-warnings 0 eslint.config.mjs scripts .agents",
-        "test": "node --test scripts/*.test.mjs"
+        "lint": "node scripts/check-structure.mjs && eslint --max-warnings 0 eslint.config.mjs scripts .agents \"apps/talebound-solver/*.ts\" \"miniprograms/talebound-solver/*.ts\" \"miniprograms/talebound-solver/pages/**/*.ts\" \"packages/talebound-solver/*.ts\"",
+        "test": "node --test scripts/*.test.mjs",
+        "build:talebound": "node scripts/build-talebound-solver.mjs"
     },
     "devDependencies": {
         "@eslint/js": "10.0.1",

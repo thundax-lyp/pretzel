@@ -60,6 +60,8 @@ jobs:
               run: npm run format:check
             - name: Tool lint
               run: npm run lint
+            - name: Build Talebound Web and WeChat
+              run: npm run build:talebound
             - name: Structure and review helper tests
               run: npm test
     flip-zoo:

@@ -1,0 +1,9 @@
+{
+    "pages": ["pages/index/index"],
+    "window": {
+        "navigationBarTitleText": "奇闻之境解谜器",
+        "navigationBarBackgroundColor": "#191520",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#191520"
+    }
+}
