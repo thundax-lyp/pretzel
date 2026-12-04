@@ -358,16 +358,21 @@ test("cat configuration accepts only the authorized game", () => {
         FLIP_ZOO_WECHAT_GAME_APP_ID: "wx0000000000000002",
         FLIP_ZOO_WECHAT_GAME_APP_SECRET: "test-secret",
         FLIP_ZOO_WECHAT_SHOP_APP_ID: config.shop_appid,
-        FLIP_ZOO_CAT_GIFT_ACTIVITY_ID: config.activity_id,
-        FLIP_ZOO_CAT_GIFT_PRODUCT_ID: config.product_id,
-        FLIP_ZOO_CAT_GIFT_SKU_ID: config.sku_id,
-        FLIP_ZOO_CAT_GIFT_FRAGMENT_COST: "1",
     };
+    const gift = {
+        animal: "CAT",
+        activity_id: config.activity_id,
+        product_id: config.product_id,
+        fragment_cost: 1,
+    };
+    env.FLIP_ZOO_GIFTS_JSON = JSON.stringify([
+        { ...gift, sku_id: config.sku_id },
+    ]);
     assert.deepEqual(
         readGiftConfig(env, env.FLIP_ZOO_WECHAT_GAME_APP_ID),
         config,
     );
-    const withoutSku = { ...env, FLIP_ZOO_CAT_GIFT_SKU_ID: "" };
+    const withoutSku = { ...env, FLIP_ZOO_GIFTS_JSON: JSON.stringify([gift]) };
     const expected = { ...config };
     delete expected.sku_id;
     assert.deepEqual(
@@ -376,12 +381,47 @@ test("cat configuration accepts only the authorized game", () => {
     );
     assert.equal(
         readGiftConfig(
-            { ...env, FLIP_ZOO_CAT_GIFT_SKU_ID: "invalid" },
+            {
+                ...env,
+                FLIP_ZOO_GIFTS_JSON: JSON.stringify([
+                    { ...gift, sku_id: "invalid" },
+                ]),
+            },
             env.FLIP_ZOO_WECHAT_GAME_APP_ID,
         ),
         null,
     );
     assert.equal(readGiftConfig(env, "wx0000000000000003"), null);
+});
+
+test("gift list rejects ambiguous or malformed configuration", () => {
+    const appid = "wx0000000000000002";
+    const env = {
+        FLIP_ZOO_WECHAT_GAME_APP_ID: appid,
+        FLIP_ZOO_WECHAT_GAME_APP_SECRET: "test-secret",
+        FLIP_ZOO_WECHAT_SHOP_APP_ID: config.shop_appid,
+    };
+    const cat = {
+        animal: "CAT",
+        activity_id: "9007199254740993",
+        product_id: config.product_id,
+    };
+    const duck = { ...cat, animal: "DUCK", activity_id: "123" };
+    for (const value of [
+        "[",
+        JSON.stringify(cat),
+        JSON.stringify([cat, cat]),
+        JSON.stringify([{ ...cat, activity_id: 123 }]),
+        JSON.stringify([{ ...cat, fragment_cost: "1000" }]),
+    ]) {
+        assert.equal(
+            readGiftConfig({ ...env, FLIP_ZOO_GIFTS_JSON: value }, appid),
+            null,
+        );
+    }
+    env.FLIP_ZOO_GIFTS_JSON = JSON.stringify([duck, cat]);
+    assert.equal(readGiftConfig(env, appid, 0).activity_id, cat.activity_id);
+    assert.equal(readGiftConfig(env, appid, 3).activity_id, duck.activity_id);
 });
 
 test("configured SKU skips lookup; missing SKU selects the first item for the configured product", async () => {
@@ -597,8 +637,13 @@ test("each animal reads only its own configuration group", () => {
     for (const [animal, key] of GIFT_ANIMALS.entries()) {
         const env = {
             ...shared,
-            [`FLIP_ZOO_${key}_GIFT_ACTIVITY_ID`]: config.activity_id,
-            [`FLIP_ZOO_${key}_GIFT_PRODUCT_ID`]: config.product_id,
+            FLIP_ZOO_GIFTS_JSON: JSON.stringify([
+                {
+                    animal: key,
+                    activity_id: config.activity_id,
+                    product_id: config.product_id,
+                },
+            ]),
         };
         assert.ok(
             readGiftConfig(env, shared.FLIP_ZOO_WECHAT_GAME_APP_ID, animal),
@@ -799,9 +844,14 @@ test("all six animals default to 1000 fragments per gift", () => {
             FLIP_ZOO_WECHAT_GAME_APP_ID: "wx0000000000000002",
             FLIP_ZOO_WECHAT_GAME_APP_SECRET: "test-secret",
             FLIP_ZOO_WECHAT_SHOP_APP_ID: config.shop_appid,
-            [`FLIP_ZOO_${name}_GIFT_ACTIVITY_ID`]: config.activity_id,
-            [`FLIP_ZOO_${name}_GIFT_PRODUCT_ID`]: config.product_id,
-            [`FLIP_ZOO_${name}_GIFT_SKU_ID`]: config.sku_id,
+            FLIP_ZOO_GIFTS_JSON: JSON.stringify([
+                {
+                    animal: name,
+                    activity_id: config.activity_id,
+                    product_id: config.product_id,
+                    sku_id: config.sku_id,
+                },
+            ]),
         };
         assert.equal(
             readGiftConfig(env, env.FLIP_ZOO_WECHAT_GAME_APP_ID, animal).cost,
