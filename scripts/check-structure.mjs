@@ -47,20 +47,46 @@ const isDirectory = (file) =>
     fs.statSync(file, { throwIfNoEntry: false })?.isDirectory();
 const isFile = (file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile();
 
-const gamesRoot = path.join(root, "miniprograms");
-if (!isDirectory(gamesRoot)) {
-    fail(gamesRoot, "missing game applications directory");
+const cocosProjects = new Set();
+const miniprogramsRoot = path.join(root, "miniprograms");
+if (!isDirectory(miniprogramsRoot)) {
+    fail(miniprogramsRoot, "missing WeChat applications directory");
 } else {
-    for (const entry of fs.readdirSync(gamesRoot, { withFileTypes: true })) {
+    for (const entry of fs.readdirSync(miniprogramsRoot, {
+        withFileTypes: true,
+    })) {
         if (!entry.isDirectory() && !entry.isSymbolicLink()) continue;
-        const game = path.join(gamesRoot, entry.name);
+        const game = path.join(miniprogramsRoot, entry.name);
         if (
             !entry.isDirectory() ||
             !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.name)
         ) {
-            fail(game, "use a kebab-case game directory under miniprograms");
+            fail(game, "use a kebab-case project directory under miniprograms");
             continue;
         }
+        if (isFile(path.join(game, "app.json"))) {
+            const config = path.join(game, "project.config.json");
+            try {
+                if (
+                    JSON.parse(fs.readFileSync(config, "utf8")).compileType !==
+                    "miniprogram"
+                )
+                    fail(
+                        game,
+                        "set project.config.json compileType to miniprogram",
+                    );
+            } catch {
+                fail(game, "missing or invalid project.config.json");
+            }
+            if (
+                (!isFile(path.join(game, "app.ts")) &&
+                    !isFile(path.join(game, "app.js"))) ||
+                !isDirectory(path.join(game, "pages"))
+            )
+                fail(game, "missing native app entry or pages directory");
+            continue;
+        }
+        cocosProjects.add(entry.name);
         if (!isFile(path.join(game, "package.json")))
             fail(game, "missing game package.json");
         if (!isDirectory(path.join(game, "assets", "scenes")))
@@ -80,13 +106,14 @@ for (const file of all) {
     const name = path.basename(file);
     if (
         parts[0] === "miniprograms" &&
-        parts.length > 2 &&
+        cocosProjects.has(parts[1]) &&
         unsupportedGameImage.test(name)
     ) {
         fail(file, "use .png or .svg for game images");
     }
     if (
         parts[0] === "miniprograms" &&
+        cocosProjects.has(parts[1]) &&
         parts[2] === "assets" &&
         parts.length > 3 &&
         !name.startsWith(".") &&
@@ -100,7 +127,10 @@ for (const file of all) {
     const assets = parts.lastIndexOf("assets");
     if (assets >= 0 && parts[assets + 1] === "scenes") {
         const game = path.join(root, ...parts.slice(0, assets));
-        if (path.dirname(game) !== gamesRoot)
+        if (
+            path.dirname(game) !== miniprogramsRoot ||
+            !cocosProjects.has(path.basename(game))
+        )
             fail(game, "place Cocos game applications in miniprograms/<game>");
     }
 }
@@ -155,6 +185,6 @@ if (errors.length) {
     process.exitCode = 1;
 } else {
     console.log(
-        "Structure lint passed: custom directory names, game directories, Cocos asset filenames and document tree.",
+        "Structure lint passed: custom directory names, WeChat project directories, Cocos asset filenames and document tree.",
     );
 }

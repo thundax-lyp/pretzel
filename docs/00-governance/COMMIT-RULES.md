@@ -25,14 +25,15 @@
 
 ## Scope And Module
 
-| scope         | 范围                                     | module 及含义                                                                                                                                                 |
-| ------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| flip-zoo      | 翻翻动物园（`miniprograms/flip-zoo`）    | start、home、game：三个页面及其页面内能力；auth：客户端认证；http：网络请求；ui：共享界面能力；app：应用入口与全局生命周期；build：开发者工具及构建配置       |
-| mahjong-match | 三缺一吗（`miniprograms/mahjong-match`） | start、home、game：三个页面及其页面内能力；auth：客户端认证；http：网络请求；ui：共享界面能力；app：应用入口与全局生命周期；build：开发者工具及构建配置       |
-| docs          | 文档                                     | governance：稳定工程规则；requirements：产品需求；interfaces：接口与事件契约；design：技术与专项设计；readiness：验收和发布证据；guide：README 及开发使用说明 |
-| ci            | .github 自动验证                         | verify：跨工程统一验证；pr：PR 模板及 PR 自动化                                                                                                               |
-| tooling       | scripts 开发工具                         | env：环境加载；tunnel：基础环境隧道；verify：本地检查编排                                                                                                     |
-| repo          | 仓库整体                                 | config：仓库级配置与忽略规则；legal：许可与来源声明；structure：工程目录组织；cross：确实不可拆分的跨工程改动                                                 |
+| scope            | 范围                                     | module 及含义                                                                                                                                                 |
+| ---------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| flip-zoo         | 翻翻动物园（`miniprograms/flip-zoo`）    | start、home、game：三个页面及其页面内能力；auth：客户端认证；http：网络请求；ui：共享界面能力；app：应用入口与全局生命周期；build：开发者工具及构建配置       |
+| mahjong-match    | 三缺一吗（`miniprograms/mahjong-match`） | start、home、game：三个页面及其页面内能力；auth：客户端认证；http：网络请求；ui：共享界面能力；app：应用入口与全局生命周期；build：开发者工具及构建配置       |
+| talebound-solver | 奇闻之境解谜器                           | solver：共享求解与状态；app：Web 与微信小程序入口及构建；release：微信上传流程                                                                                |
+| docs             | 文档                                     | governance：稳定工程规则；requirements：产品需求；interfaces：接口与事件契约；design：技术与专项设计；readiness：验收和发布证据；guide：README 及开发使用说明 |
+| ci               | .github 自动验证                         | verify：跨工程统一验证；pr：PR 模板及 PR 自动化                                                                                                               |
+| tooling          | scripts 开发工具                         | env：环境加载；tunnel：基础环境隧道；verify：本地检查编排                                                                                                     |
+| repo             | 仓库整体                                 | config：仓库级配置与忽略规则；legal：许可与来源声明；structure：工程目录组织；cross：确实不可拆分的跨工程改动                                                 |
 
 单款游戏的改动使用其工程目录名作为 scope。两款游戏共用的 CI 和工具按实际归属使用 `ci` 和 `tooling`。
 
