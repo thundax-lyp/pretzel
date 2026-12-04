@@ -15,7 +15,7 @@ description: 用户显式调用时，确定《三缺一吗》微信版本，构�
 
 ## 构建与上传
 
-1. 使用 Node.js 22 和 Cocos Creator 3.8.8。首次使用执行依赖安装，已有依赖时复用。上传私钥放在仓库上一级的 `../mahjong-match-wechat-upload.key`，使用《三缺一吗》目标 AppID 自己的密钥。
+1. 使用 Node.js 22 和 Cocos Creator 3.8.8。首次使用执行依赖安装，已有依赖时复用。上传私钥放在仓库根目录下的 `keys/mahjong-match-wechat-upload.key`，使用《三缺一吗》目标 AppID 自己的密钥。
 
     ```bash
     npm ci --prefix .agents/skills/mahjong-wechat-release --ignore-scripts --cache "$HOME/.cache/pretzel-npm"

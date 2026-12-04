@@ -40,7 +40,7 @@ async function main() {
             "Load the formal AppID and cloud environment from .env",
         );
     }
-    const keyPath = path.resolve(root, "../flip-zoo-wechat-upload.key");
+    const keyPath = path.resolve(root, "keys/flip-zoo-wechat-upload.key");
     createPrivateKey(fs.readFileSync(keyPath));
     const projectPath = path.join(
         root,

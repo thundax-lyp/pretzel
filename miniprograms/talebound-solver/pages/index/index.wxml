@@ -1,0 +1,172 @@
+<view class="page">
+    <view class="panel {{step === 'result' ? 'result-panel' : ''}}">
+        <view class="step-actions">
+            <button
+                wx:if="{{step === 'pieces'}}"
+                data-action="edit-board"
+                bindtap="navigate"
+                aria-label="修改棋盘"
+            >
+                ←
+            </button>
+            <button
+                wx:if="{{step === 'result'}}"
+                data-action="choose-pieces"
+                bindtap="navigate"
+                aria-label="调整棋子"
+            >
+                ←
+            </button>
+            <view class="heading">
+                {{step === 'board' ? '编辑棋盘' : step === 'pieces' ? '选棋子' :
+                '看结果'}}
+            </view>
+            <button
+                wx:if="{{step === 'board'}}"
+                class="selected forward"
+                disabled="{{!validArea}}"
+                data-action="choose-pieces"
+                bindtap="navigate"
+            >
+                选棋子 →
+            </button>
+            <button
+                wx:if="{{step === 'pieces'}}"
+                class="selected forward"
+                disabled="{{!ready}}"
+                data-action="solve"
+                bindtap="navigate"
+            >
+                求解 →
+            </button>
+        </view>
+        <block wx:if="{{step === 'board'}}">
+            <view class="boards">
+                <button
+                    wx:for="{{boards}}"
+                    wx:key="name"
+                    data-index="{{index}}"
+                    bindtap="selectBoard"
+                >
+                    {{item.name}}
+                </button>
+            </view>
+            <view class="dimensions">
+                <view>
+                    <button
+                        disabled="{{board.width === 1}}"
+                        data-axis="width"
+                        data-delta="-1"
+                        bindtap="resize"
+                        aria-label="减小棋盘宽"
+                    >
+                        −
+                    </button>
+                    <text>宽 {{board.width}}</text>
+                    <button
+                        disabled="{{board.width === maxSize}}"
+                        data-axis="width"
+                        data-delta="1"
+                        bindtap="resize"
+                        aria-label="增加棋盘宽"
+                    >
+                        +
+                    </button>
+                </view>
+                <view>
+                    <button
+                        disabled="{{board.height === 1}}"
+                        data-axis="height"
+                        data-delta="-1"
+                        bindtap="resize"
+                        aria-label="减小棋盘高"
+                    >
+                        −
+                    </button>
+                    <text>高 {{board.height}}</text>
+                    <button
+                        disabled="{{board.height === maxSize}}"
+                        data-axis="height"
+                        data-delta="1"
+                        bindtap="resize"
+                        aria-label="增加棋盘高"
+                    >
+                        +
+                    </button>
+                </view>
+            </view>
+            <view class="hint">点格子挖空或恢复。</view>
+        </block>
+        <view
+            class="result-title"
+            wx:if="{{step === 'result' && !hasSolution}}"
+        >
+            {{resultTitle}}
+        </view>
+        <view
+            class="grid {{step === 'pieces' ? 'preview' : step === 'result' ? 'result-board' : ''}} {{hasSolution ? 'solution' : ''}}"
+            style="grid-template-columns:repeat({{board.width}}, minmax(0, 1fr));{{step === 'result' && board.width < board.height ? 'max-width:' + (100 * board.width / board.height) + '%' : ''}}"
+        >
+            <block wx:for="{{cells}}" wx:key="id">
+                <button
+                    wx:if="{{step === 'board'}}"
+                    class="cell {{item.hole ? 'blocked' : ''}}"
+                    data-id="{{item.id}}"
+                    bindtap="toggleCell"
+                    aria-label="棋盘第 {{item.id + 1}} 格，{{item.hole ? '已挖空' : '待填'}}"
+                >
+                    {{item.hole ? '×' : ''}}
+                </button>
+                <view
+                    wx:else
+                    class="cell {{item.hole ? 'hole' : ''}} {{item.edges}}"
+                    style="{{item.color ? 'background-color:' + item.color : ''}}"
+                ></view>
+            </block>
+        </view>
+        <block wx:if="{{step === 'pieces'}}">
+            <view class="piece" wx:for="{{inventory}}" wx:key="shape">
+                <view class="icon">
+                    <view
+                        class="pixel-row"
+                        wx:for="{{item.pixels}}"
+                        wx:for-item="line"
+                    >
+                        <view
+                            class="pixel"
+                            wx:for="{{line}}"
+                            wx:for-item="filled"
+                            style="background: {{filled ? item.color : 'transparent'}}"
+                        ></view>
+                    </view>
+                </view>
+                <button
+                    disabled="{{!item.canDecrease}}"
+                    data-shape="{{item.shape}}"
+                    data-delta="-1"
+                    bindtap="changeCount"
+                    aria-label="减少 {{item.shape}}"
+                >
+                    −
+                </button>
+                <text class="count">{{item.count}}</text>
+                <button
+                    disabled="{{!item.canIncrease}}"
+                    data-shape="{{item.shape}}"
+                    data-delta="1"
+                    bindtap="changeCount"
+                    aria-label="增加 {{item.shape}}"
+                >
+                    +
+                </button>
+            </view>
+        </block>
+        <view class="result-details" wx:if="{{hasSolution}}">
+            {{board.width}} × {{board.height}} · {{selected}} 块
+        </view>
+        <view class="hint" wx:if="{{step !== 'result' || resultHint}}">
+            {{step === 'board' ? areaHint : step === 'pieces' ? countHint :
+            resultHint}}
+        </view>
+    </view>
+</view>

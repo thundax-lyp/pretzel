@@ -32,7 +32,7 @@ description: 用户显式调用时，递增《翻翻动物园》版本、构建�
 
 ## 构建与上传
 
-1. 首次使用在技能目录安装固定依赖：`npm ci --prefix .agents/skills/flip-zoo-wechat-release --ignore-scripts --cache "$HOME/.cache/pretzel-npm"`，已有依赖时复用。上传密钥固定为仓库上一级 `../flip-zoo-wechat-upload.key`，不输出内容或加入 Git。使用根目录私有 `.env` 的 `FLIP_ZOO_WECHAT_GAME_APP_ID` 和 `FLIP_ZOO_WECHAT_CLOUD_ENV`，核对只输出 AppID 脱敏后缀。
+1. 首次使用在技能目录安装固定依赖：`npm ci --prefix .agents/skills/flip-zoo-wechat-release --ignore-scripts --cache "$HOME/.cache/pretzel-npm"`，已有依赖时复用。上传密钥固定为仓库根目录下的 `keys/flip-zoo-wechat-upload.key`，不输出内容或加入 Git。使用根目录私有 `.env` 的 `FLIP_ZOO_WECHAT_GAME_APP_ID` 和 `FLIP_ZOO_WECHAT_CLOUD_ENV`，核对只输出 AppID 脱敏后缀。
 2. 从仓库根目录构建正式产物，构建脚本检查主包和整包大小：
 
     ```bash

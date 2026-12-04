@@ -71,6 +71,27 @@ test("rejects non-kebab-case custom directories at every depth", (t) => {
     }
 });
 
+test("checks native WeChat project structure without Cocos assets", (t) => {
+    const entries = {
+        "miniprograms/sample-tool/project.config.json":
+            '{"compileType":"miniprogram"}',
+        "miniprograms/sample-tool/app.json": '{"pages":["pages/index/index"]}',
+        "miniprograms/sample-tool/app.ts": "App({});",
+        "miniprograms/sample-tool/pages/index/index.wxml": "<view />",
+    };
+    const valid = fixture(t, entries);
+    assert.equal(valid.status, 0, valid.stderr);
+    const invalid = fixture(t, {
+        ...entries,
+        "miniprograms/sample-tool/project.config.json":
+            '{"compileType":"game"}',
+        "miniprograms/sample-tool/app.ts": null,
+    });
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /compileType to miniprogram/);
+    assert.match(invalid.stderr, /missing native app entry or pages directory/);
+});
+
 test("checks game names and required Cocos project paths", (t) => {
     const result = fixture(t, {
         "miniprograms/Bad_Project/package.json": "{}\n",
@@ -78,7 +99,10 @@ test("checks game names and required Cocos project paths", (t) => {
         "miniprograms/missing-scenes/package.json": "{}\n",
     });
     assert.equal(result.status, 1);
-    assert.match(result.stderr, /Bad_Project: use a kebab-case game directory/);
+    assert.match(
+        result.stderr,
+        /Bad_Project: use a kebab-case project directory/,
+    );
     assert.match(result.stderr, /missing-manifest: missing game package\.json/);
     assert.match(result.stderr, /missing-scenes: missing Cocos assets\/scenes/);
 });

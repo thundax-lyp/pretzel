@@ -12,6 +12,7 @@ project.private.config.json
 logs/
 coverage/
 .secrets/
+/keys/*.key
 client.env
 .acceptance.env
 
