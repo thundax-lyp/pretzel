@@ -42,6 +42,7 @@ for (const platform of target ? [target] : Object.keys(targets)) {
             cpSync(path.join(app, entry), destination);
         }
         for (const name of [
+            "talebound-solver/board-stroke.ts",
             "talebound-solver/model.ts",
             "talebound-solver/run-search.ts",
             "talebound-solver/tetromino-solver.ts",

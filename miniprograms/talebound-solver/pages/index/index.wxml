@@ -95,7 +95,7 @@
                     </button>
                 </view>
             </view>
-            <view class="hint">点格子挖空或恢复。</view>
+            <view class="hint">点按或滑动挖空、恢复格子。</view>
         </block>
         <view
             class="result-title"
@@ -104,21 +104,32 @@
             {{resultTitle}}
         </view>
         <view
+            wx:if="{{step === 'board'}}"
+            id="editor-grid"
+            class="grid"
+            style="grid-template-columns:repeat({{board.width}}, minmax(0, 1fr))"
+            catchtouchmove="movePaint"
+            bindtouchend="endPaint"
+            bindtouchcancel="cancelPaint"
+        >
+            <button
+                wx:for="{{cells}}"
+                wx:key="id"
+                class="cell {{(painted[item.id] ? paintBlocked : item.hole) ? 'blocked' : ''}}"
+                data-id="{{item.id}}"
+                bindtouchstart="startPaint"
+                aria-label="棋盘第 {{item.id + 1}} 格，{{item.hole ? '已挖空' : '待填'}}"
+            >
+                {{(painted[item.id] ? paintBlocked : item.hole) ? '×' : ''}}
+            </button>
+        </view>
+        <view
+            wx:else
             class="grid {{step === 'pieces' ? 'preview' : step === 'result' ? 'result-board' : ''}} {{hasSolution ? 'solution' : ''}}"
             style="grid-template-columns:repeat({{board.width}}, minmax(0, 1fr));{{step === 'result' && board.width < board.height ? 'max-width:' + (100 * board.width / board.height) + '%' : ''}}"
         >
             <block wx:for="{{cells}}" wx:key="id">
-                <button
-                    wx:if="{{step === 'board'}}"
-                    class="cell {{item.hole ? 'blocked' : ''}}"
-                    data-id="{{item.id}}"
-                    bindtap="toggleCell"
-                    aria-label="棋盘第 {{item.id + 1}} 格，{{item.hole ? '已挖空' : '待填'}}"
-                >
-                    {{item.hole ? '×' : ''}}
-                </button>
                 <view
-                    wx:else
                     class="cell {{item.hole ? 'hole' : ''}} {{item.edges}}"
                     style="{{item.color ? 'background-color:' + item.color : ''}}"
                 ></view>

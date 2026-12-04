@@ -5,6 +5,7 @@ import {
     update,
     type Action,
 } from "./shared/talebound-solver/model.js";
+import { BoardStroke } from "./shared/talebound-solver/board-stroke.js";
 import { runSearch } from "./shared/talebound-solver/run-search.js";
 
 function byId<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -22,6 +23,7 @@ function button(label: string, click: () => void): HTMLButtonElement {
 }
 
 let state = initialState();
+let painting: { pointer: number; stroke: BoardStroke } | undefined;
 let cancelSearch: (() => void) | undefined;
 const editor = byId("editor");
 const grid = byId("grid");
@@ -87,6 +89,7 @@ function dispatch(action: Action) {
     const next = update(state, action);
     if (next === state) return;
     const stepChanged = next.step !== state.step;
+    painting = undefined;
     if (state.isSearching && !next.isSearching) {
         cancelSearch?.();
         cancelSearch = undefined;
@@ -108,8 +111,6 @@ function dispatch(action: Action) {
         });
         window.scrollTo(0, 0);
     }
-    if (action.type === "toggle-cell")
-        grid.querySelectorAll("button")[action.id]?.focus();
 }
 
 function render() {
@@ -160,6 +161,7 @@ function render() {
         increase.disabled = !item.canIncrease;
         output.textContent = String(item.count);
     });
+    grid.classList.toggle("editing", step === "board");
     grid.classList.toggle("preview", step === "pieces");
     grid.classList.toggle("solution", hasSolution);
     grid.classList.toggle("result-board", step === "result");
@@ -172,12 +174,14 @@ function render() {
         ...cells.map(({ id, hole, edges, color }) => {
             const cell =
                 step === "board"
-                    ? button(hole ? "×" : "", () =>
-                          dispatch({ type: "toggle-cell", id }),
-                      )
+                    ? Object.assign(document.createElement("button"), {
+                          type: "button",
+                          textContent: hole ? "×" : "",
+                      })
                     : document.createElement("div");
             cell.className = `cell${hole ? (step === "board" ? " blocked" : " hole") : ""}`;
             if (step === "board") {
+                cell.dataset.id = String(id);
                 cell.setAttribute(
                     "aria-label",
                     `第 ${Math.floor(id / board.width) + 1} 行第 ${(id % board.width) + 1} 列`,
@@ -191,6 +195,93 @@ function render() {
         }),
     );
 }
+
+function paintPreview(ids: Iterable<number>, blocked: boolean) {
+    for (const id of ids) {
+        const cell = grid.children[id];
+        cell.classList.toggle("blocked", blocked);
+        cell.textContent = blocked ? "×" : "";
+    }
+}
+
+function cellId(event: Event): number | undefined {
+    if (
+        !(event.target instanceof HTMLButtonElement) ||
+        event.target.parentElement !== grid
+    )
+        return;
+    const id = Number(event.target.dataset.id);
+    return state.cells[id] ? id : undefined;
+}
+
+grid.addEventListener("pointerdown", (event) => {
+    if (
+        painting ||
+        !event.isPrimary ||
+        event.button !== 0 ||
+        state.step !== "board"
+    )
+        return;
+    const id = cellId(event);
+    if (id === undefined) return;
+    const blocked = !state.cells[id].hole;
+    const { width, height } = state.board;
+    painting = {
+        pointer: event.pointerId,
+        stroke: new BoardStroke(width, height, id, blocked),
+    };
+    painting.stroke.startAt(
+        event.clientX,
+        event.clientY,
+        grid.getBoundingClientRect(),
+    );
+    grid.setPointerCapture(event.pointerId);
+    paintPreview([id], blocked);
+});
+
+grid.addEventListener("pointermove", (event) => {
+    if (painting?.pointer !== event.pointerId) return;
+    const { stroke } = painting;
+    paintPreview(
+        stroke.move(event.clientX, event.clientY, grid.getBoundingClientRect()),
+        stroke.blocked,
+    );
+});
+
+grid.addEventListener("pointerup", (event) => {
+    const active = painting;
+    if (!active || active.pointer !== event.pointerId) return;
+    painting = undefined;
+    const { stroke } = active;
+    stroke.move(event.clientX, event.clientY, grid.getBoundingClientRect());
+    dispatch({
+        type: "paint-cells",
+        ids: [...stroke.ids],
+        blocked: stroke.blocked,
+    });
+});
+
+function cancelPaint(event: PointerEvent) {
+    if (painting?.pointer !== event.pointerId) return;
+    for (const id of painting.stroke.ids)
+        paintPreview([id], state.cells[id].hole);
+    painting = undefined;
+}
+
+grid.addEventListener("pointercancel", cancelPaint);
+grid.addEventListener("lostpointercapture", cancelPaint);
+grid.addEventListener("click", (event) => {
+    // Pointer input is committed on release. This also supports keyboard activation.
+    if (event.detail !== 0 || state.step !== "board") return;
+    const id = cellId(event);
+    if (id === undefined) return;
+    dispatch({
+        type: "paint-cells",
+        ids: [id],
+        blocked: !state.cells[id].hole,
+    });
+    grid.querySelectorAll("button")[id]?.focus();
+});
 
 edit.addEventListener("click", () => dispatch({ type: "edit-board" }));
 adjust.addEventListener("click", () => dispatch({ type: "choose-pieces" }));
