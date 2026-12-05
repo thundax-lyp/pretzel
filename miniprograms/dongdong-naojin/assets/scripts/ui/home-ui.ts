@@ -1,0 +1,199 @@
+import { Component, Node, Widget, _decorator } from "cc";
+import {
+    addButton,
+    addGraphics,
+    addLabel,
+    addNode,
+    addTitle,
+    BAR_BORDER,
+    BROWN,
+    CREAM,
+    FOG,
+    INK,
+    ORANGE,
+    PALE_SAND,
+    PEACH,
+    SAND,
+    WHITE,
+} from "./ui-builder.ts";
+import {
+    drawBulbIcon,
+    drawGearIcon,
+    drawRankingIcon,
+    drawShareIcon,
+} from "./icons.ts";
+import { SettingsStore } from "./settings-store.ts";
+import { SettingsDialog } from "./settings-dialog.ts";
+import { RankDialog } from "./rank-dialog.ts";
+import { GamePageUI, PLAYABLE_GAMES } from "./game-page.ts";
+import { DifficultyManager } from "../game/difficulty-manager.ts";
+
+const { ccclass } = _decorator;
+
+@ccclass("HomeUI")
+export class HomeUI extends Component {
+    onShare: (() => void) | null = null;
+
+    private readonly store = new SettingsStore();
+    private dialog: SettingsDialog | null = null;
+    private rankDialog: RankDialog | null = null;
+    private rootNode: Node | null = null;
+    private gameNode: Node | null = null;
+    private fontScale = 1;
+
+    onLoad(): void {
+        this.fontScale = this.store.getFontScale();
+        this.buildRoot();
+    }
+
+    private rebuild(): void {
+        this.rootNode?.destroy();
+        this.rootNode = null;
+        this.fontScale = this.store.getFontScale();
+        this.buildRoot();
+    }
+
+    private openSettings(): void {
+        if (this.dialog !== null && this.dialog.isOpen()) return;
+        this.dialog = new SettingsDialog(this.node, this.store, {
+            onFontScaleChanged: () => this.rebuild(),
+            onClosed: () => {
+                this.dialog = null;
+            },
+        });
+        this.dialog.open();
+    }
+
+    private startTraining(): void {
+        if (this.gameNode !== null) return;
+        this.rootNode?.destroy();
+        this.rootNode = null;
+        const node = addNode(this.node, "game-page", 0, 0, 0, 0);
+        const page = node.addComponent(GamePageUI);
+        const gameId = PLAYABLE_GAMES[Math.floor(Math.random() * PLAYABLE_GAMES.length)];
+        page.open({
+            gameId,
+            difficulty: DifficultyManager.roll(),
+            onHome: () => {
+                node.destroy();
+                this.gameNode = null;
+                this.rebuild();
+            },
+        });
+        this.gameNode = node;
+    }
+
+    private openRanking(): void {
+        if (this.rankDialog !== null && this.rankDialog.isOpen()) return;
+        this.rankDialog = new RankDialog(this.node, {
+            onClosed: () => {
+                this.rankDialog = null;
+            },
+        });
+        this.rankDialog.open();
+    }
+
+    private buildRoot(): void {
+        const root = addNode(this.node, "home-root", 0, 0, 0, 0);
+        const widget = root.addComponent(Widget);
+        widget.isAlignLeft = true;
+        widget.isAlignRight = true;
+        widget.isAlignTop = true;
+        widget.isAlignBottom = true;
+        widget.left = 0;
+        widget.right = 0;
+        widget.top = 0;
+        widget.bottom = 0;
+        this.rootNode = root;
+        this.paintBackground(root);
+        this.paintSettingsPill(root);
+        this.paintLogo(root);
+        this.paintActions(root);
+    }
+
+    private paintBackground(root: Node): void {
+        const backdrop = addGraphics(root, 4000, 1400, 0, 0);
+        backdrop.fillColor = CREAM;
+        backdrop.rect(-2000, -700, 4000, 1400);
+        backdrop.fill();
+
+        const bubble = addGraphics(root, 430, 430, 300, 602);
+        bubble.fillColor = PEACH;
+        bubble.circle(0, 0, 215);
+        bubble.fill();
+
+        const ring = addGraphics(root, 230, 230, 290, 580);
+        ring.strokeColor = SAND;
+        ring.lineWidth = 4;
+        ring.circle(0, 0, 113);
+        ring.stroke();
+
+        const ground = addGraphics(root, 1000, 520, 0, -637);
+        ground.fillColor = FOG;
+        ground.ellipse(0, 0, 500, 260);
+        ground.fill();
+    }
+
+    private paintSettingsPill(root: Node): void {
+        const pill = addButton(root, "settings-button", 188, 104, -186, 559, {
+            radius: 52,
+            fill: WHITE,
+            stroke: BAR_BORDER,
+            strokeWidth: 2,
+            onPress: () => this.openSettings(),
+        });
+        const gear = addGraphics(pill, 44, 44, -46, 0);
+        drawGearIcon(gear, 44, INK);
+        addLabel(pill, "设置", 32 * this.fontScale, INK, 24, 0);
+    }
+
+    private paintLogo(root: Node): void {
+        const halo = addGraphics(root, 400, 400, 0, 141);
+        halo.strokeColor = PALE_SAND;
+        halo.lineWidth = 3;
+        halo.circle(0, 0, 198);
+        halo.stroke();
+
+        const plate = addGraphics(root, 148, 148, 0, 197);
+        plate.fillColor = ORANGE;
+        plate.roundRect(-74, -74, 148, 148, 40);
+        plate.fill();
+
+        const bulb = addGraphics(root, 96, 96, 0, 197);
+        drawBulbIcon(bulb, 96, WHITE);
+
+        addTitle(root, 0, 43, 88 * this.fontScale);
+        addLabel(root, "每天动动脑，快乐每一天", 36 * this.fontScale, BROWN, 0, -33);
+    }
+
+    private paintActions(root: Node): void {
+        const train = addButton(root, "start-button", 560, 132, 0, -385, {
+            radius: 26,
+            fill: ORANGE,
+            onPress: () => this.startTraining(),
+        });
+        addLabel(train, "开始训练", 56 * this.fontScale, WHITE, 0, 0);
+
+        const share = addButton(root, "share-button", 268, 112, -146, -539, {
+            radius: 22,
+            fill: WHITE,
+            stroke: ORANGE,
+            strokeWidth: 2,
+            onPress: () => this.onShare?.(),
+        });
+        const shareIcon = addGraphics(share, 38, 38, -46, 0);
+        drawShareIcon(shareIcon, 38, ORANGE);
+        addLabel(share, "分享", 40 * this.fontScale, ORANGE, 25, 0);
+
+        const ranking = addButton(root, "ranking-button", 268, 112, 146, -539, {
+            radius: 22,
+            fill: WHITE,
+            stroke: ORANGE,
+            strokeWidth: 2,
+            onPress: () => this.openRanking(),
+        });
+        const rankingIcon = addGraphics(ranking, 38, 38, -66, 0);
+        drawRankingIcon(rankingIcon, 38, ORANGE);
+        addLabel(ranking, "排行榜", 40 * this.fontScale, ORANGE, 25, 0);
+    }
+}

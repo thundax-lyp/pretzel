@@ -1,0 +1,20 @@
+{
+    "name": "dongdong-naojin",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "check": "npm run typecheck && npm run lint && npm test",
+        "typecheck": "tsc --noEmit",
+        "test": "node --test test/*.test.mjs",
+        "lint": "node ../../node_modules/eslint/bin/eslint.js --max-warnings 0 assets test"
+    },
+    "devDependencies": {
+        "@cocos/creator-types": "3.8.8",
+        "typescript": "5.9.3"
+    },
+    "creator": {
+        "version": "3.8.8"
+    },
+    "uuid": "6f4a2c1e-8b3d-4e9a-9c25-71d0f3b8a2c4"
+}

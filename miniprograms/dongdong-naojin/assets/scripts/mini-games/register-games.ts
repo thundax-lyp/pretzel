@@ -1,0 +1,30 @@
+import { registerGame } from "../game/game-factory.ts";
+import { ArithmeticGame } from "./arithmetic/arithmetic-game.ts";
+import { ColorPlateGame } from "./color-plate/color-plate-game.ts";
+import { FindDifferenceGame } from "./find-difference/find-difference-game.ts";
+import { MazeGame } from "./maze/maze-game.ts";
+import { MemoryFlipGame } from "./memory-flip/memory-flip-game.ts";
+import { ReactionGame } from "./reaction/reaction-game.ts";
+import { SchulteGame } from "./schulte/schulte-game.ts";
+import { SequenceTraceGame } from "./sequence-trace/sequence-trace-game.ts";
+import { NumberSeriesGame } from "./series/number-series-game.ts";
+import { StroopGame } from "./stroop/stroop-game.ts";
+import { WordRecallGame } from "./words/word-recall-game.ts";
+
+let registered = false;
+
+export function registerBuiltInGames(): void {
+    if (registered) return;
+    registerGame("G01", MemoryFlipGame);
+    registerGame("G02", SequenceTraceGame);
+    registerGame("G03", SchulteGame);
+    registerGame("G04", StroopGame);
+    registerGame("G05", ReactionGame);
+    registerGame("G06", NumberSeriesGame);
+    registerGame("G07", ArithmeticGame);
+    registerGame("G08", ColorPlateGame);
+    registerGame("G09", WordRecallGame);
+    registerGame("G10", MazeGame);
+    registerGame("G11", FindDifferenceGame);
+    registered = true;
+}

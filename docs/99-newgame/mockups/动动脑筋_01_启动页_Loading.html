@@ -1,0 +1,65 @@
+<div style="display:flex;justify-content:center;padding:14px 0;background:var(--muted);border-radius:16px;">
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">动动脑筋微信小游戏启动页高保真设计，含 Logo、加载进度条与健康游戏忠告</h2>
+<div id="mkbox" style="width:100%;max-width:750px;overflow:hidden;border-radius:12px;">
+<div id="mkscr" style="width:750px;height:1334px;transform-origin:top left;position:relative;overflow:hidden;background:#FAF7F2;font-family:'Microsoft YaHei','PingFang SC',sans-serif;display:flex;flex-direction:column;justify-content:space-between;padding:96px 64px 56px;box-sizing:border-box;">
+
+<div style="position:absolute;width:520px;height:520px;border-radius:50%;background:#EEF5FB;top:-170px;left:-170px;"></div>
+<div style="position:absolute;width:360px;height:360px;border-radius:50%;background:#FDF0DF;top:110px;right:-130px;"></div>
+<div style="position:absolute;width:980px;height:560px;border-radius:50%;background:#F6F0E7;bottom:-250px;left:-115px;"></div>
+
+<div style="position:relative;display:flex;flex-direction:column;align-items:center;">
+<div style="width:176px;height:176px;border-radius:46px;background:#FF7A00;display:flex;align-items:center;justify-content:center;">
+<svg width="112" height="112" viewBox="0 0 112 112" role="img">
+<title>灯泡图标</title>
+<circle cx="56" cy="54" r="27" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M45 76 h22" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+<path d="M47 90 h18" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+<path d="M56 8 v9" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+<path d="M22 26 l7 7" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+<path d="M90 26 l-7 7" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+</svg>
+</div>
+<div style="display:flex;align-items:center;gap:6px;margin-top:30px;">
+<span style="font-size:44px;font-weight:400;color:#FF7A00;">《</span>
+<span style="font-size:86px;font-weight:700;color:#1F1F1F;letter-spacing:2px;line-height:1.15;"><span style="color:#FF7A00;">动动</span>脑筋</span>
+<span style="font-size:44px;font-weight:400;color:#FF7A00;">》</span>
+</div>
+<div style="font-size:34px;color:#5A4E45;letter-spacing:3px;margin-top:22px;">每天动动脑，快乐每一天</div>
+</div>
+
+<div style="position:relative;display:flex;flex-direction:column;align-items:center;">
+<div style="width:520px;height:24px;border-radius:12px;background:#FFFFFF;border:2px solid #E6D9C9;box-sizing:border-box;overflow:hidden;">
+<div style="width:85%;height:100%;border-radius:10px;background:#FF7A00;"></div>
+</div>
+<div style="font-size:76px;font-weight:500;color:#1F1F1F;line-height:1;margin-top:30px;letter-spacing:1px;">85%</div>
+<div style="font-size:32px;color:#5A4E45;margin-top:16px;">正在准备题目…</div>
+</div>
+
+<div style="position:relative;">
+<div style="height:1px;background:#E9DFD2;margin-bottom:28px;"></div>
+<div style="display:flex;align-items:center;gap:28px;">
+<div style="flex:1;">
+<div style="font-size:26px;font-weight:500;color:#1F1F1F;letter-spacing:1px;margin-bottom:14px;">健康游戏忠告</div>
+<div style="font-size:24px;color:#3A3128;line-height:1.55;">抵制不良游戏，拒绝盗版游戏。</div>
+<div style="font-size:24px;color:#3A3128;line-height:1.55;">注意自我保护，谨防受骗上当。</div>
+<div style="font-size:24px;color:#3A3128;line-height:1.55;">适度游戏益脑，沉迷游戏伤身。</div>
+<div style="font-size:24px;color:#3A3128;line-height:1.55;">合理安排时间，享受健康生活。</div>
+<div style="font-size:24px;color:#3A3128;line-height:1.55;margin-top:12px;">上海四象无忧数字娱乐科技有限公司</div>
+</div>
+<div style="width:148px;height:118px;border:3px solid #1AAD19;border-radius:10px;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;flex-shrink:0;">
+<div style="font-size:52px;font-weight:700;color:#1AAD19;line-height:1;">8+</div>
+<div style="font-size:19px;color:#1AAD19;letter-spacing:1px;">适龄提示</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('mkbox'),scr=document.getElementById('mkscr');
+  function fit(){var w=box.clientWidth;if(!w)return;var s=w/750;scr.style.transform='scale('+s+')';box.style.height=Math.round(1334*s)+'px';}
+  fit();window.addEventListener('resize',fit);
+})();
+</script>
