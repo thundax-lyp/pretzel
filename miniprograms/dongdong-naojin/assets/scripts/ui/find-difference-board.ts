@@ -1,4 +1,5 @@
 import {
+    AssetManager,
     Color,
     EventTouch,
     Graphics,
@@ -6,13 +7,13 @@ import {
     Label,
     Node,
     Rect,
-    resources,
     Size,
     Sprite,
     SpriteFrame,
     Texture2D,
     UITransform,
     Vec3,
+    assetManager,
     tween,
 } from "cc";
 import { addGraphics, addLabel, addNode } from "./ui-builder.ts";
@@ -54,9 +55,32 @@ export interface FindDifferenceBoardCallbacks {
     onSolved: () => void;
 }
 
-function loadTexture(path: string): Promise<Texture2D> {
+const bundleCache = new Map<string, Promise<AssetManager.Bundle>>();
+
+// 找不同图片放在微信小游戏分包里，首次进入时按需下载并缓存 Bundle。
+function loadPackBundle(name: string): Promise<AssetManager.Bundle> {
+    const cached = bundleCache.get(name);
+    if (cached !== undefined) return cached;
+    const pending = new Promise<AssetManager.Bundle>((resolve, reject) => {
+        assetManager.loadBundle(name, (error, bundle) => {
+            if (error !== null) {
+                bundleCache.delete(name);
+                reject(error);
+                return;
+            }
+            resolve(bundle);
+        });
+    });
+    bundleCache.set(name, pending);
+    return pending;
+}
+
+function loadTexture(
+    bundle: AssetManager.Bundle,
+    path: string,
+): Promise<Texture2D> {
     return new Promise((resolve, reject) => {
-        resources.load(`${path}/texture`, Texture2D, (error, texture) => {
+        bundle.load(`${path}/texture`, Texture2D, (error, texture) => {
             if (error) {
                 reject(error);
                 return;
@@ -79,10 +103,11 @@ function frameFromTexture(name: string, texture: Texture2D): SpriteFrame {
 export async function loadFindDifferenceFrames(
     entry: FindDifferenceQuestionEntry,
 ): Promise<FindDifferenceFrames> {
+    const bundle = await loadPackBundle(entry.bundle);
     const textures = await Promise.all([
-        loadTexture(entry.imageA),
-        loadTexture(entry.imageB),
-        ...entry.diffs.map((diff) => loadTexture(diff.overlay)),
+        loadTexture(bundle, entry.imageA),
+        loadTexture(bundle, entry.imageB),
+        ...entry.diffs.map((diff) => loadTexture(bundle, diff.overlay)),
     ]);
     const texA = textures[0];
     const texB = textures[1];

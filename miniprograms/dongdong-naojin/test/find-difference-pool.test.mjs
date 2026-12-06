@@ -41,10 +41,15 @@ test("question pool contains 40 questions across the four asset packs", () => {
 
 test("every question references loadable image paths and in-panel centers", () => {
     for (const entry of FIND_DIFFERENCE_QUESTIONS) {
-        assert.ok(entry.imageA.startsWith("find-difference/pairs/"), entry.imageA);
-        assert.ok(entry.imageB.startsWith("find-difference/pairs/"), entry.imageB);
+        const expectedBundle =
+            entry.pack === "find-difference" || entry.pack === "find-difference-2"
+                ? "fd-pack-a"
+                : "fd-pack-b";
+        assert.equal(entry.bundle, expectedBundle, entry.id);
+        assert.ok(entry.imageA.startsWith("pairs/"), entry.imageA);
+        assert.ok(entry.imageB.startsWith("pairs/"), entry.imageB);
         for (const diff of entry.diffs) {
-            assert.ok(diff.overlay.startsWith("find-difference/diff/"), diff.overlay);
+            assert.ok(diff.overlay.startsWith("diff/"), diff.overlay);
             assert.ok(
                 Math.abs(diff.center.x) <= FIND_DIFFERENCE_GAME_W / 2,
                 `${entry.id} ${diff.id} center.x out of panel`,

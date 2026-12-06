@@ -6,6 +6,8 @@
 
 找不同素材按 4 批交付，路径相对于 `docs/99-newgame/assets/`，每批一个目录（`find-difference`、`find-difference-2`、`find-difference-3`、`find-difference-4`），各含 `manifest.json`、`pairs/` 成对底图、`diff/` 差异图与一张 `contact_sheet.png` 总览图。
 
+导入工程后按题源拆成两个 Asset Bundle：`assets/fd-pack-a/`（p、q 两批）与 `assets/fd-pack-b/`（r、s 两批），每题记录所属 `bundle`，图片路径相对 Bundle 根目录。运行时用 `assetManager.loadBundle` 按需下载；微信小游戏构建后执行 `npm run pack:wechat`，两个 Bundle 会被移入 `subpackages/` 并注册为微信分包，避免主包超过 4 MB。
+
 | 批次 | 关卡 ID | 已确认场景 |
 | ---- | ---- | ---- |
 | batch 1 | p01～p10 | 客厅、公园、菜市场、厨房、阳台、公交车站、棋牌室、书房、花房、早餐店 |

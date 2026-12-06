@@ -6,6 +6,8 @@
 
 单 Cocos Creator 工程，同一份场景、本地题目数据和 TypeScript 核心构建 Web Demo 和微信小游戏。Web Demo 用于本地调参与调试，微信构建用于开发者工具验收和发布，产物分别输出到 `build/web-mobile` 与 `build/wechatgame`。
 
+找不同（G11）的 4 批图片拆为 `assets/fd-pack-a`（p/q）与 `assets/fd-pack-b`（r/s）两个 Bundle，运行时通过 `assetManager.loadBundle` 按需加载；微信小游戏构建后执行 `npm run pack:wechat`，把两个 Bundle 移入 `subpackages/` 并写入 `game.json` 与 `src/settings.json`，使主包保持在 4 MB 以内。
+
 12 款玩法由统一的游戏会话调度：每局由 `GameFactory` 按随机玩法 ID 与隐藏难度创建，玩法实现只关心题目生成与交互判定，计分、音效、广告、分享与存储由平台层统一承接。新增玩法只需在 `mini-games/` 下新增模块并注册到工厂，不改动主框架。
 
 训练音频由 `core/training-audio.ts` 统一承接：首页阶段预载 `music` bundle 中的 `shared/background-music`，点击开始训练后循环播放；胜利/失败结算分别播放 `resources/shared/audio/victory` 与 `failure`，使用独立 `AudioSource` 实例，播放结束自动销毁，不中断背景音乐。音乐与音效音量取自设置存储，修改后实时同步；退到后台暂停背景音乐，返回首页停止播放。
@@ -20,6 +22,8 @@ assets/
 │   ├── ui/          dialog 基类、设置、排行榜、结算对话框
 │   ├── platform/    wx-manager、wx-share-manager、banner-ad-manager、rank-manager、cloud-manager、image-cache-manager
 │   └── data/        game-config、local-defaults、question-factory、local-question-data
+├── fd-pack-a/       G11 找不同 p/q 图片（微信小游戏分包）
+├── fd-pack-b/       G11 找不同 r/s 图片（微信小游戏分包）
 └── resources/       本地题目、图片与音效（小写 kebab-case）
 ```
 

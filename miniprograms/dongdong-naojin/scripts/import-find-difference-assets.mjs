@@ -13,9 +13,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const MINI_ROOT = resolve(__dirname, "..");
 const REPO_ROOT = resolve(MINI_ROOT, "..", "..");
 const SOURCE_ASSETS = join(REPO_ROOT, "docs", "99-newgame", "assets");
-const RES_DIR = join(MINI_ROOT, "assets", "resources", "find-difference");
-const PAIRS_DIR = join(RES_DIR, "pairs");
-const DIFF_DIR = join(RES_DIR, "diff");
+const BUNDLE_ROOT = join(MINI_ROOT, "assets");
 const TS_OUT = join(
     MINI_ROOT,
     "assets",
@@ -28,11 +26,12 @@ const TS_OUT = join(
 const GAME_W = 662;
 const GAME_H = 428;
 
+// 找不同图片按题源拆成两个 Bundle，构建后作为微信小游戏分包按需下载。
 const PACKS = [
-    "find-difference",
-    "find-difference-2",
-    "find-difference-3",
-    "find-difference-4",
+    { name: "find-difference", bundle: "fd-pack-a" },
+    { name: "find-difference-2", bundle: "fd-pack-a" },
+    { name: "find-difference-3", bundle: "fd-pack-b" },
+    { name: "find-difference-4", bundle: "fd-pack-b" },
 ];
 
 function pngHasAlpha(buffer) {
@@ -69,7 +68,7 @@ function detectSubId(meta, fallback) {
     return fallback;
 }
 
-function writeFolderMeta(path) {
+function writeFolderMeta(path, userData = {}) {
     const metaPath = `${path}.meta`;
     const existing = loadMeta(metaPath);
     const uuid = ensureUuid(existing);
@@ -83,7 +82,7 @@ function writeFolderMeta(path) {
                 uuid,
                 files: [],
                 subMetas: {},
-                userData: {},
+                userData,
             },
             null,
             2,
@@ -97,7 +96,10 @@ function writeImageMeta(pngPath, buffer) {
     const uuid = ensureUuid(existing);
     const subId = detectSubId(existing, subIdFromUuid(uuid));
     const hasAlpha = pngHasAlpha(buffer);
-    const name = pngPath.split(/[\\/]/).pop().replace(/\.png$/, "");
+    const name = pngPath
+        .split(/[\\/]/)
+        .pop()
+        .replace(/\.png$/, "");
     writeFileSync(
         metaPath,
         JSON.stringify(
@@ -176,6 +178,7 @@ function emitTs(entries) {
     lines.push("    id: string;");
     lines.push("    name: string;");
     lines.push("    pack: string;");
+    lines.push("    bundle: string;");
     lines.push("    imageA: string;");
     lines.push("    imageB: string;");
     lines.push("    diffs: FindDifferenceDiffEntry[];");
@@ -192,6 +195,7 @@ function emitTs(entries) {
         lines.push(`        id: ${JSON.stringify(entry.id)},`);
         lines.push(`        name: ${JSON.stringify(entry.name)},`);
         lines.push(`        pack: ${JSON.stringify(entry.pack)},`);
+        lines.push(`        bundle: ${JSON.stringify(entry.bundle)},`);
         lines.push(`        imageA: ${JSON.stringify(entry.imageA)},`);
         lines.push(`        imageB: ${JSON.stringify(entry.imageB)},`);
         lines.push("        diffs: [");
@@ -204,7 +208,9 @@ function emitTs(entries) {
                 `                center: { x: ${diff.center.x}, y: ${diff.center.y} },`,
             );
             lines.push(`                hitRadius: ${diff.hitRadius},`);
-            lines.push(`                overlay: ${JSON.stringify(diff.overlay)},`);
+            lines.push(
+                `                overlay: ${JSON.stringify(diff.overlay)},`,
+            );
             lines.push("            },");
         }
         lines.push("        ],");
@@ -219,17 +225,20 @@ function main() {
     const entries = [];
     const copied = new Set();
     for (const pack of PACKS) {
-        const manifestPath = join(SOURCE_ASSETS, pack, "manifest.json");
+        const manifestPath = join(SOURCE_ASSETS, pack.name, "manifest.json");
         const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+        const bundleDir = join(BUNDLE_ROOT, pack.bundle);
+        const pairsDir = join(bundleDir, "pairs");
+        const diffDir = join(bundleDir, "diff");
         for (const pair of manifest.pairs) {
             const id = String(pair.id);
             copyWithMeta(
-                join(SOURCE_ASSETS, pack, pair.a),
-                join(PAIRS_DIR, `${id}_a.png`),
+                join(SOURCE_ASSETS, pack.name, pair.a),
+                join(pairsDir, `${id}_a.png`),
             );
             copyWithMeta(
-                join(SOURCE_ASSETS, pack, pair.b),
-                join(PAIRS_DIR, `${id}_b.png`),
+                join(SOURCE_ASSETS, pack.name, pair.b),
+                join(pairsDir, `${id}_b.png`),
             );
             copied.add(pair.a);
             copied.add(pair.b);
@@ -238,8 +247,8 @@ function main() {
                 const did = String(diff.id);
                 const file = `${id}_${did}.png`;
                 copyWithMeta(
-                    join(SOURCE_ASSETS, pack, diff.file),
-                    join(DIFF_DIR, file),
+                    join(SOURCE_ASSETS, pack.name, diff.file),
+                    join(diffDir, file),
                 );
                 copied.add(diff.file);
                 const local = toBoardLocal(diff.center.x, diff.center.y);
@@ -249,22 +258,30 @@ function main() {
                     label: String(diff.label),
                     center: local,
                     hitRadius: Number(diff.hitRadius),
-                    overlay: `find-difference/diff/${id}_${did}`,
+                    overlay: `diff/${id}_${did}`,
                 });
             }
             entries.push({
                 id,
                 name: String(pair.name),
-                pack,
-                imageA: `find-difference/pairs/${id}_a`,
-                imageB: `find-difference/pairs/${id}_b`,
+                pack: pack.name,
+                bundle: pack.bundle,
+                imageA: `pairs/${id}_a`,
+                imageB: `pairs/${id}_b`,
                 diffs,
             });
         }
     }
-    writeFolderMeta(RES_DIR);
-    writeFolderMeta(PAIRS_DIR);
-    writeFolderMeta(DIFF_DIR);
+    for (const bundle of new Set(PACKS.map((pack) => pack.bundle))) {
+        const bundleDir = join(BUNDLE_ROOT, bundle);
+        writeFolderMeta(bundleDir, {
+            isBundle: true,
+            bundleName: bundle,
+            priority: 1,
+        });
+        writeFolderMeta(join(bundleDir, "pairs"));
+        writeFolderMeta(join(bundleDir, "diff"));
+    }
     emitTs(entries);
     console.log(
         `Imported ${entries.length} questions (${entries.reduce(

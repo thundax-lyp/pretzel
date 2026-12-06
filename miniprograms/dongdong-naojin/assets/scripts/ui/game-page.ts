@@ -872,6 +872,8 @@ export class GamePageUI extends Component {
             Math.random,
             this.lastFindDifferenceId,
         );
+        // 首次进入会下载对应分包，先给出加载提示。
+        this.setStatus("找不同题目加载中…");
         const frames = await loadFindDifferenceFrames(built.entry);
         if (!this.isCurrentRound(roundVersion)) return;
         this.lastFindDifferenceId = built.entry.id;

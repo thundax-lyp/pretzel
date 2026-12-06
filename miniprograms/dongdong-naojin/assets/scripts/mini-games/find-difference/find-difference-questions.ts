@@ -14,6 +14,7 @@ export interface FindDifferenceQuestionEntry {
     id: string;
     name: string;
     pack: string;
+    bundle: string;
     imageA: string;
     imageB: string;
     diffs: FindDifferenceDiffEntry[];
@@ -27,8 +28,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "p01",
         name: "客厅",
         pack: "find-difference",
-        imageA: "find-difference/pairs/p01_a",
-        imageB: "find-difference/pairs/p01_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/p01_a",
+        imageB: "pairs/p01_b",
         diffs: [
             {
                 id: "d01",
@@ -36,7 +38,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "茶几上的茶杯由橙色变成蓝色",
                 center: { x: 123, y: -73 },
                 hitRadius: 37,
-                overlay: "find-difference/diff/p01_d01",
+                overlay: "diff/p01_d01",
             },
             {
                 id: "d02",
@@ -44,7 +46,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "墙上挂画里多出一个太阳",
                 center: { x: 206, y: 128 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/p01_d02",
+                overlay: "diff/p01_d02",
             },
             {
                 id: "d03",
@@ -52,7 +54,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "沙发上少了一个靠垫",
                 center: { x: -174, y: -55 },
                 hitRadius: 67,
-                overlay: "find-difference/diff/p01_d03",
+                overlay: "diff/p01_d03",
             },
         ],
     },
@@ -60,8 +62,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "p02",
         name: "公园",
         pack: "find-difference",
-        imageA: "find-difference/pairs/p02_a",
-        imageB: "find-difference/pairs/p02_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/p02_a",
+        imageB: "pairs/p02_b",
         diffs: [
             {
                 id: "d01",
@@ -69,7 +72,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "天空中多出一朵白云",
                 center: { x: 129, y: 142 },
                 hitRadius: 77,
-                overlay: "find-difference/diff/p02_d01",
+                overlay: "diff/p02_d01",
             },
             {
                 id: "d02",
@@ -77,7 +80,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "垃圾桶由灰绿色变成棕色",
                 center: { x: -242, y: -141 },
                 hitRadius: 58,
-                overlay: "find-difference/diff/p02_d02",
+                overlay: "diff/p02_d02",
             },
             {
                 id: "d03",
@@ -85,7 +88,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "路边少了一朵小花",
                 center: { x: 264, y: -136 },
                 hitRadius: 33,
-                overlay: "find-difference/diff/p02_d03",
+                overlay: "diff/p02_d03",
             },
         ],
     },
@@ -93,8 +96,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "p03",
         name: "菜市场",
         pack: "find-difference",
-        imageA: "find-difference/pairs/p03_a",
-        imageB: "find-difference/pairs/p03_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/p03_a",
+        imageB: "pairs/p03_b",
         diffs: [
             {
                 id: "d01",
@@ -102,7 +106,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "苹果堆里少了一个苹果",
                 center: { x: -104, y: -17 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/p03_d01",
+                overlay: "diff/p03_d01",
             },
             {
                 id: "d02",
@@ -110,7 +114,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "价牌由白色变成蓝色",
                 center: { x: 265, y: 65 },
                 hitRadius: 57,
-                overlay: "find-difference/diff/p03_d02",
+                overlay: "diff/p03_d02",
             },
             {
                 id: "d03",
@@ -118,7 +122,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "台面上多了一根红辣椒",
                 center: { x: -26, y: -23 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/p03_d03",
+                overlay: "diff/p03_d03",
             },
         ],
     },
@@ -126,8 +130,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "p04",
         name: "厨房",
         pack: "find-difference",
-        imageA: "find-difference/pairs/p04_a",
-        imageB: "find-difference/pairs/p04_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/p04_a",
+        imageB: "pairs/p04_b",
         diffs: [
             {
                 id: "d01",
@@ -135,7 +140,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "灶台上的水壶由红色变成绿色",
                 center: { x: -17, y: -44 },
                 hitRadius: 52,
-                overlay: "find-difference/diff/p04_d01",
+                overlay: "diff/p04_d01",
             },
             {
                 id: "d02",
@@ -143,7 +148,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "砧板上多了一把菜刀",
                 center: { x: 131, y: -48 },
                 hitRadius: 72,
-                overlay: "find-difference/diff/p04_d02",
+                overlay: "diff/p04_d02",
             },
             {
                 id: "d03",
@@ -151,7 +156,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "挂杆上少了一把漏勺",
                 center: { x: -40, y: 66 },
                 hitRadius: 35,
-                overlay: "find-difference/diff/p04_d03",
+                overlay: "diff/p04_d03",
             },
         ],
     },
@@ -159,8 +164,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "p05",
         name: "阳台",
         pack: "find-difference",
-        imageA: "find-difference/pairs/p05_a",
-        imageB: "find-difference/pairs/p05_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/p05_a",
+        imageB: "pairs/p05_b",
         diffs: [
             {
                 id: "d01",
@@ -168,7 +174,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "晾着的毛巾由橙色变成蓝色",
                 center: { x: -163, y: 75 },
                 hitRadius: 69,
-                overlay: "find-difference/diff/p05_d01",
+                overlay: "diff/p05_d01",
             },
             {
                 id: "d02",
@@ -176,7 +182,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "栏杆上多了一盆花",
                 center: { x: 160, y: 2 },
                 hitRadius: 40,
-                overlay: "find-difference/diff/p05_d02",
+                overlay: "diff/p05_d02",
             },
             {
                 id: "d03",
@@ -184,7 +190,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "晾衣绳上少了一件衬衫",
                 center: { x: 63, y: 75 },
                 hitRadius: 69,
-                overlay: "find-difference/diff/p05_d03",
+                overlay: "diff/p05_d03",
             },
         ],
     },
@@ -192,8 +198,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "p06",
         name: "公交车站",
         pack: "find-difference",
-        imageA: "find-difference/pairs/p06_a",
-        imageB: "find-difference/pairs/p06_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/p06_a",
+        imageB: "pairs/p06_b",
         diffs: [
             {
                 id: "d01",
@@ -201,7 +208,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "公交车上少了一扇车窗",
                 center: { x: -168, y: 31 },
                 hitRadius: 42,
-                overlay: "find-difference/diff/p06_d01",
+                overlay: "diff/p06_d01",
             },
             {
                 id: "d02",
@@ -209,7 +216,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "站牌由红色变成绿色",
                 center: { x: 61, y: 86 },
                 hitRadius: 52,
-                overlay: "find-difference/diff/p06_d02",
+                overlay: "diff/p06_d02",
             },
             {
                 id: "d03",
@@ -217,7 +224,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "候车长椅上多了一个水杯",
                 center: { x: 194, y: -29 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/p06_d03",
+                overlay: "diff/p06_d03",
             },
         ],
     },
@@ -225,8 +232,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "p07",
         name: "棋牌室",
         pack: "find-difference",
-        imageA: "find-difference/pairs/p07_a",
-        imageB: "find-difference/pairs/p07_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/p07_a",
+        imageB: "pairs/p07_b",
         diffs: [
             {
                 id: "d01",
@@ -234,7 +242,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "棋盘上少了一颗白子",
                 center: { x: -1, y: -71 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/p07_d01",
+                overlay: "diff/p07_d01",
             },
             {
                 id: "d02",
@@ -242,7 +250,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "桌上的一只茶杯由白色变成蓝色",
                 center: { x: 176, y: -94 },
                 hitRadius: 29,
-                overlay: "find-difference/diff/p07_d02",
+                overlay: "diff/p07_d02",
             },
             {
                 id: "d03",
@@ -250,7 +258,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "桌上多了一把折扇",
                 center: { x: -183, y: -107 },
                 hitRadius: 36,
-                overlay: "find-difference/diff/p07_d03",
+                overlay: "diff/p07_d03",
             },
         ],
     },
@@ -258,8 +266,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "p08",
         name: "书房",
         pack: "find-difference",
-        imageA: "find-difference/pairs/p08_a",
-        imageB: "find-difference/pairs/p08_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/p08_a",
+        imageB: "pairs/p08_b",
         diffs: [
             {
                 id: "d01",
@@ -267,7 +276,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "书架最下层的一本书由绿色变成红色",
                 center: { x: -268, y: -75 },
                 hitRadius: 38,
-                overlay: "find-difference/diff/p08_d01",
+                overlay: "diff/p08_d01",
             },
             {
                 id: "d02",
@@ -275,7 +284,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "书桌上少了一副老花镜",
                 center: { x: 5, y: -26 },
                 hitRadius: 41,
-                overlay: "find-difference/diff/p08_d02",
+                overlay: "diff/p08_d02",
             },
             {
                 id: "d03",
@@ -283,7 +292,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "笔筒里多了一支钢笔",
                 center: { x: 205, y: 12 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/p08_d03",
+                overlay: "diff/p08_d03",
             },
         ],
     },
@@ -291,8 +300,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "p09",
         name: "花房",
         pack: "find-difference",
-        imageA: "find-difference/pairs/p09_a",
-        imageB: "find-difference/pairs/p09_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/p09_a",
+        imageB: "pairs/p09_b",
         diffs: [
             {
                 id: "d01",
@@ -300,7 +310,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "蝴蝶从左边飞到了右边",
                 center: { x: 58, y: 99 },
                 hitRadius: 119,
-                overlay: "find-difference/diff/p09_d01",
+                overlay: "diff/p09_d01",
             },
             {
                 id: "d02",
@@ -308,7 +318,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "花架下层的陶盆变成青灰色",
                 center: { x: -173, y: -10 },
                 hitRadius: 48,
-                overlay: "find-difference/diff/p09_d02",
+                overlay: "diff/p09_d02",
             },
             {
                 id: "d03",
@@ -316,7 +326,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "花架下层多了一盆花",
                 center: { x: -39, y: -10 },
                 hitRadius: 48,
-                overlay: "find-difference/diff/p09_d03",
+                overlay: "diff/p09_d03",
             },
         ],
     },
@@ -324,8 +334,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "p10",
         name: "早餐店",
         pack: "find-difference",
-        imageA: "find-difference/pairs/p10_a",
-        imageB: "find-difference/pairs/p10_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/p10_a",
+        imageB: "pairs/p10_b",
         diffs: [
             {
                 id: "d01",
@@ -333,7 +344,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "蒸笼少了一层，盖子也低了一层",
                 center: { x: -141, y: 55 },
                 hitRadius: 105,
-                overlay: "find-difference/diff/p10_d01",
+                overlay: "diff/p10_d01",
             },
             {
                 id: "d02",
@@ -341,7 +352,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "豆浆杯的杯盖由橙色变成蓝色",
                 center: { x: 249, y: 17 },
                 hitRadius: 37,
-                overlay: "find-difference/diff/p10_d02",
+                overlay: "diff/p10_d02",
             },
             {
                 id: "d03",
@@ -349,7 +360,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "桌上多了一双筷子",
                 center: { x: 181, y: -24 },
                 hitRadius: 35,
-                overlay: "find-difference/diff/p10_d03",
+                overlay: "diff/p10_d03",
             },
         ],
     },
@@ -357,8 +368,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "q01",
         name: "中药铺",
         pack: "find-difference-2",
-        imageA: "find-difference/pairs/q01_a",
-        imageB: "find-difference/pairs/q01_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/q01_a",
+        imageB: "pairs/q01_b",
         diffs: [
             {
                 id: "d01",
@@ -366,7 +378,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "药柜第二层中间的抽屉由浅木色变成红木色",
                 center: { x: -153, y: 76 },
                 hitRadius: 52,
-                overlay: "find-difference/diff/q01_d01",
+                overlay: "diff/q01_d01",
             },
             {
                 id: "d02",
@@ -374,7 +386,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "柜台上多了一个青花药罐",
                 center: { x: 263, y: -1 },
                 hitRadius: 30,
-                overlay: "find-difference/diff/q01_d02",
+                overlay: "diff/q01_d02",
             },
             {
                 id: "d03",
@@ -382,7 +394,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "柜台上少了一包药",
                 center: { x: 209, y: -2 },
                 hitRadius: 33,
-                overlay: "find-difference/diff/q01_d03",
+                overlay: "diff/q01_d03",
             },
         ],
     },
@@ -390,8 +402,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "q02",
         name: "理发店",
         pack: "find-difference-2",
-        imageA: "find-difference/pairs/q02_a",
-        imageB: "find-difference/pairs/q02_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/q02_a",
+        imageB: "pairs/q02_b",
         diffs: [
             {
                 id: "d01",
@@ -399,7 +412,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "理发椅上的围布由米色变成蓝色",
                 center: { x: 97, y: -10 },
                 hitRadius: 83,
-                overlay: "find-difference/diff/q02_d01",
+                overlay: "diff/q02_d01",
             },
             {
                 id: "d02",
@@ -407,7 +420,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "镜台台面上多了一瓶洗发水",
                 center: { x: -90, y: 5 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/q02_d02",
+                overlay: "diff/q02_d02",
             },
             {
                 id: "d03",
@@ -415,7 +428,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "毛巾架上少了一条毛巾",
                 center: { x: 264, y: 108 },
                 hitRadius: 52,
-                overlay: "find-difference/diff/q02_d03",
+                overlay: "diff/q02_d03",
             },
         ],
     },
@@ -423,8 +436,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "q03",
         name: "广场舞角",
         pack: "find-difference-2",
-        imageA: "find-difference/pairs/q03_a",
-        imageB: "find-difference/pairs/q03_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/q03_a",
+        imageB: "pairs/q03_b",
         diffs: [
             {
                 id: "d01",
@@ -432,7 +446,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "长椅的木板由木色变成绿色",
                 center: { x: -81, y: -64 },
                 hitRadius: 116,
-                overlay: "find-difference/diff/q03_d01",
+                overlay: "diff/q03_d01",
             },
             {
                 id: "d02",
@@ -440,7 +454,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "音箱上多了一瓶矿泉水",
                 center: { x: 124, y: -13 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/q03_d02",
+                overlay: "diff/q03_d02",
             },
             {
                 id: "d03",
@@ -448,7 +462,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上少了一张折叠凳",
                 center: { x: 249, y: -100 },
                 hitRadius: 44,
-                overlay: "find-difference/diff/q03_d03",
+                overlay: "diff/q03_d03",
             },
         ],
     },
@@ -456,8 +470,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "q04",
         name: "邮局",
         pack: "find-difference-2",
-        imageA: "find-difference/pairs/q04_a",
-        imageB: "find-difference/pairs/q04_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/q04_a",
+        imageB: "pairs/q04_b",
         diffs: [
             {
                 id: "d01",
@@ -465,7 +480,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "邮筒由墨绿色变成深蓝色",
                 center: { x: -206, y: -10 },
                 hitRadius: 127,
-                overlay: "find-difference/diff/q04_d01",
+                overlay: "diff/q04_d01",
             },
             {
                 id: "d02",
@@ -473,7 +488,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "柜台上多了一个包裹纸箱",
                 center: { x: 74, y: -13 },
                 hitRadius: 34,
-                overlay: "find-difference/diff/q04_d02",
+                overlay: "diff/q04_d02",
             },
             {
                 id: "d03",
@@ -481,7 +496,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "柜台上少了一叠信",
                 center: { x: 169, y: -21 },
                 hitRadius: 39,
-                overlay: "find-difference/diff/q04_d03",
+                overlay: "diff/q04_d03",
             },
         ],
     },
@@ -489,8 +504,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "q05",
         name: "花鸟市场",
         pack: "find-difference-2",
-        imageA: "find-difference/pairs/q05_a",
-        imageB: "find-difference/pairs/q05_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/q05_a",
+        imageB: "pairs/q05_b",
         diffs: [
             {
                 id: "d01",
@@ -498,7 +514,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "鸟笼里的小鸟由黄色变成红色",
                 center: { x: -211, y: -2 },
                 hitRadius: 55,
-                overlay: "find-difference/diff/q05_d01",
+                overlay: "diff/q05_d01",
             },
             {
                 id: "d02",
@@ -506,7 +522,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "台面上多了一盆红花",
                 center: { x: 284, y: -34 },
                 hitRadius: 57,
-                overlay: "find-difference/diff/q05_d02",
+                overlay: "diff/q05_d02",
             },
             {
                 id: "d03",
@@ -514,7 +530,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "台面上少了一盆花",
                 center: { x: 125, y: -34 },
                 hitRadius: 57,
-                overlay: "find-difference/diff/q05_d03",
+                overlay: "diff/q05_d03",
             },
         ],
     },
@@ -522,8 +538,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "q06",
         name: "老年大学教室",
         pack: "find-difference-2",
-        imageA: "find-difference/pairs/q06_a",
-        imageB: "find-difference/pairs/q06_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/q06_a",
+        imageB: "pairs/q06_b",
         diffs: [
             {
                 id: "d01",
@@ -531,7 +548,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地球仪上的陆地由绿色变成橙色",
                 center: { x: 189, y: 65 },
                 hitRadius: 46,
-                overlay: "find-difference/diff/q06_d01",
+                overlay: "diff/q06_d01",
             },
             {
                 id: "d02",
@@ -539,7 +556,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "讲台上多了一个保温杯",
                 center: { x: 282, y: 47 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/q06_d02",
+                overlay: "diff/q06_d02",
             },
             {
                 id: "d03",
@@ -547,7 +564,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "讲台上少了粉笔盒",
                 center: { x: 237, y: 43 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/q06_d03",
+                overlay: "diff/q06_d03",
             },
         ],
     },
@@ -555,8 +572,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "q07",
         name: "裁缝铺",
         pack: "find-difference-2",
-        imageA: "find-difference/pairs/q07_a",
-        imageB: "find-difference/pairs/q07_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/q07_a",
+        imageB: "pairs/q07_b",
         diffs: [
             {
                 id: "d01",
@@ -564,7 +582,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "第 4 个线轴由浅橙色变成青色",
                 center: { x: -85, y: 88 },
                 hitRadius: 26,
-                overlay: "find-difference/diff/q07_d01",
+                overlay: "diff/q07_d01",
             },
             {
                 id: "d02",
@@ -572,7 +590,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "桌台上多了一把剪刀",
                 center: { x: 56, y: 3 },
                 hitRadius: 38,
-                overlay: "find-difference/diff/q07_d02",
+                overlay: "diff/q07_d02",
             },
             {
                 id: "d03",
@@ -580,7 +598,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "墙角少了一卷蓝布",
                 center: { x: 252, y: -58 },
                 hitRadius: 74,
-                overlay: "find-difference/diff/q07_d03",
+                overlay: "diff/q07_d03",
             },
         ],
     },
@@ -588,8 +606,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "q08",
         name: "小卖部",
         pack: "find-difference-2",
-        imageA: "find-difference/pairs/q08_a",
-        imageB: "find-difference/pairs/q08_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/q08_a",
+        imageB: "pairs/q08_b",
         diffs: [
             {
                 id: "d01",
@@ -597,7 +616,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "货架上的一瓶汽水由绿色变成橙色",
                 center: { x: -175, y: 107 },
                 hitRadius: 36,
-                overlay: "find-difference/diff/q08_d01",
+                overlay: "diff/q08_d01",
             },
             {
                 id: "d02",
@@ -605,7 +624,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "柜台上多了一个糖果罐",
                 center: { x: 195, y: 2 },
                 hitRadius: 35,
-                overlay: "find-difference/diff/q08_d02",
+                overlay: "diff/q08_d02",
             },
             {
                 id: "d03",
@@ -613,7 +632,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "货架上少了一袋零食",
                 center: { x: -87, y: 19 },
                 hitRadius: 36,
-                overlay: "find-difference/diff/q08_d03",
+                overlay: "diff/q08_d03",
             },
         ],
     },
@@ -621,8 +640,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "q09",
         name: "小院",
         pack: "find-difference-2",
-        imageA: "find-difference/pairs/q09_a",
-        imageB: "find-difference/pairs/q09_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/q09_a",
+        imageB: "pairs/q09_b",
         diffs: [
             {
                 id: "d01",
@@ -630,7 +650,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "中间的一串葡萄由紫色变成绿色",
                 center: { x: 67, y: 42 },
                 hitRadius: 30,
-                overlay: "find-difference/diff/q09_d01",
+                overlay: "diff/q09_d01",
             },
             {
                 id: "d02",
@@ -638,7 +658,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "石桌上多了一个茶壶",
                 center: { x: -33, y: -67 },
                 hitRadius: 33,
-                overlay: "find-difference/diff/q09_d02",
+                overlay: "diff/q09_d02",
             },
             {
                 id: "d03",
@@ -646,7 +666,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "院中少了一只石凳",
                 center: { x: -151, y: -146 },
                 hitRadius: 50,
-                overlay: "find-difference/diff/q09_d03",
+                overlay: "diff/q09_d03",
             },
         ],
     },
@@ -654,8 +674,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "q10",
         name: "河边钓鱼",
         pack: "find-difference-2",
-        imageA: "find-difference/pairs/q10_a",
-        imageB: "find-difference/pairs/q10_b",
+        bundle: "fd-pack-a",
+        imageA: "pairs/q10_a",
+        imageB: "pairs/q10_b",
         diffs: [
             {
                 id: "d01",
@@ -663,7 +684,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "水桶由蓝色变成红色",
                 center: { x: 141, y: -156 },
                 hitRadius: 39,
-                overlay: "find-difference/diff/q10_d01",
+                overlay: "diff/q10_d01",
             },
             {
                 id: "d02",
@@ -671,7 +692,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "岸上多了一顶草帽",
                 center: { x: -141, y: -152 },
                 hitRadius: 50,
-                overlay: "find-difference/diff/q10_d02",
+                overlay: "diff/q10_d02",
             },
             {
                 id: "d03",
@@ -679,7 +700,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "岸边少了一个鱼篓",
                 center: { x: 67, y: -149 },
                 hitRadius: 42,
-                overlay: "find-difference/diff/q10_d03",
+                overlay: "diff/q10_d03",
             },
         ],
     },
@@ -687,8 +708,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "r01",
         name: "面馆",
         pack: "find-difference-3",
-        imageA: "find-difference/pairs/r01_a",
-        imageB: "find-difference/pairs/r01_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/r01_a",
+        imageB: "pairs/r01_b",
         diffs: [
             {
                 id: "d01",
@@ -696,7 +718,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "桌上的醋瓶由深棕变成墨绿",
                 center: { x: 240, y: -43 },
                 hitRadius: 58,
-                overlay: "find-difference/diff/r01_d01",
+                overlay: "diff/r01_d01",
             },
             {
                 id: "d02",
@@ -704,7 +726,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "天花板上多了一盏吊灯",
                 center: { x: 229, y: 164 },
                 hitRadius: 55,
-                overlay: "find-difference/diff/r01_d02",
+                overlay: "diff/r01_d02",
             },
             {
                 id: "d03",
@@ -712,7 +734,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "桌上中间少了一只碗",
                 center: { x: -31, y: -78 },
                 hitRadius: 39,
-                overlay: "find-difference/diff/r01_d03",
+                overlay: "diff/r01_d03",
             },
         ],
     },
@@ -720,8 +742,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "r02",
         name: "社区卫生站",
         pack: "find-difference-3",
-        imageA: "find-difference/pairs/r02_a",
-        imageB: "find-difference/pairs/r02_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/r02_a",
+        imageB: "pairs/r02_b",
         diffs: [
             {
                 id: "d01",
@@ -729,7 +752,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "墙上的宣传海报由浅蓝变成浅橙",
                 center: { x: -19, y: 84 },
                 hitRadius: 92,
-                overlay: "find-difference/diff/r02_d01",
+                overlay: "diff/r02_d01",
             },
             {
                 id: "d02",
@@ -737,7 +760,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "诊桌上多了一台血压计",
                 center: { x: 165, y: -60 },
                 hitRadius: 55,
-                overlay: "find-difference/diff/r02_d02",
+                overlay: "diff/r02_d02",
             },
             {
                 id: "d03",
@@ -745,7 +768,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "墙上少了一个挂钟",
                 center: { x: 267, y: 126 },
                 hitRadius: 52,
-                overlay: "find-difference/diff/r02_d03",
+                overlay: "diff/r02_d03",
             },
         ],
     },
@@ -753,8 +776,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "r03",
         name: "五金店",
         pack: "find-difference-3",
-        imageA: "find-difference/pairs/r03_a",
-        imageB: "find-difference/pairs/r03_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/r03_a",
+        imageB: "pairs/r03_b",
         diffs: [
             {
                 id: "d01",
@@ -762,7 +786,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "第二排锤子的手柄由木色变成蓝色",
                 center: { x: -219, y: -13 },
                 hitRadius: 62,
-                overlay: "find-difference/diff/r03_d01",
+                overlay: "diff/r03_d01",
             },
             {
                 id: "d02",
@@ -770,7 +794,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "洞洞板上多了一把螺丝刀",
                 center: { x: -29, y: -15 },
                 hitRadius: 67,
-                overlay: "find-difference/diff/r03_d02",
+                overlay: "diff/r03_d02",
             },
             {
                 id: "d03",
@@ -778,7 +802,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "洞洞板上少了一把挂锁",
                 center: { x: -136, y: 16 },
                 hitRadius: 39,
-                overlay: "find-difference/diff/r03_d03",
+                overlay: "diff/r03_d03",
             },
         ],
     },
@@ -786,8 +810,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "r04",
         name: "水果摊",
         pack: "find-difference-3",
-        imageA: "find-difference/pairs/r04_a",
-        imageB: "find-difference/pairs/r04_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/r04_a",
+        imageB: "pairs/r04_b",
         diffs: [
             {
                 id: "d01",
@@ -795,7 +820,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "价牌由白底变成浅黄底",
                 center: { x: 161, y: -18 },
                 hitRadius: 48,
-                overlay: "find-difference/diff/r04_d01",
+                overlay: "diff/r04_d01",
             },
             {
                 id: "d02",
@@ -803,7 +828,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "摊上多了一个纸袋",
                 center: { x: 243, y: -18 },
                 hitRadius: 46,
-                overlay: "find-difference/diff/r04_d02",
+                overlay: "diff/r04_d02",
             },
             {
                 id: "d03",
@@ -811,7 +836,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "摊上少了一台电子秤",
                 center: { x: -211, y: -32 },
                 hitRadius: 41,
-                overlay: "find-difference/diff/r04_d03",
+                overlay: "diff/r04_d03",
             },
         ],
     },
@@ -819,8 +844,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "r05",
         name: "修鞋摊",
         pack: "find-difference-3",
-        imageA: "find-difference/pairs/r05_a",
-        imageB: "find-difference/pairs/r05_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/r05_a",
+        imageB: "pairs/r05_b",
         diffs: [
             {
                 id: "d01",
@@ -828,7 +854,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "台上待修的皮鞋由黑色变成棕色",
                 center: { x: 99, y: -15 },
                 hitRadius: 57,
-                overlay: "find-difference/diff/r05_d01",
+                overlay: "diff/r05_d01",
             },
             {
                 id: "d02",
@@ -836,7 +862,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上多了一个鞋盒",
                 center: { x: -221, y: -152 },
                 hitRadius: 68,
-                overlay: "find-difference/diff/r05_d02",
+                overlay: "diff/r05_d02",
             },
             {
                 id: "d03",
@@ -844,7 +870,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上少了一顶草帽",
                 center: { x: 20, y: -144 },
                 hitRadius: 60,
-                overlay: "find-difference/diff/r05_d03",
+                overlay: "diff/r05_d03",
             },
         ],
     },
@@ -852,8 +878,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "r06",
         name: "社区食堂",
         pack: "find-difference-3",
-        imageA: "find-difference/pairs/r06_a",
-        imageB: "find-difference/pairs/r06_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/r06_a",
+        imageB: "pairs/r06_b",
         diffs: [
             {
                 id: "d01",
@@ -861,7 +888,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "墙上的价目牌由墨绿变成深蓝",
                 center: { x: 0, y: 120 },
                 hitRadius: 216,
-                overlay: "find-difference/diff/r06_d01",
+                overlay: "diff/r06_d01",
             },
             {
                 id: "d02",
@@ -869,7 +896,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "餐台上多了一盆炒青菜",
                 center: { x: 120, y: -20 },
                 hitRadius: 40,
-                overlay: "find-difference/diff/r06_d02",
+                overlay: "diff/r06_d02",
             },
             {
                 id: "d03",
@@ -877,7 +904,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "餐台上少了一个保温桶",
                 center: { x: 217, y: -1 },
                 hitRadius: 61,
-                overlay: "find-difference/diff/r06_d03",
+                overlay: "diff/r06_d03",
             },
         ],
     },
@@ -885,8 +912,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "r07",
         name: "阅览室",
         pack: "find-difference-3",
-        imageA: "find-difference/pairs/r07_a",
-        imageB: "find-difference/pairs/r07_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/r07_a",
+        imageB: "pairs/r07_b",
         diffs: [
             {
                 id: "d01",
@@ -894,7 +922,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "阅览桌上的台灯灯罩由米色变成绿色",
                 center: { x: 21, y: -53 },
                 hitRadius: 47,
-                overlay: "find-difference/diff/r07_d01",
+                overlay: "diff/r07_d01",
             },
             {
                 id: "d02",
@@ -902,7 +930,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "书架第二层中间多了一本书",
                 center: { x: -123, y: 36 },
                 hitRadius: 37,
-                overlay: "find-difference/diff/r07_d02",
+                overlay: "diff/r07_d02",
             },
             {
                 id: "d03",
@@ -910,7 +938,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "报刊架上少了一份报纸",
                 center: { x: 195, y: 7 },
                 hitRadius: 89,
-                overlay: "find-difference/diff/r07_d03",
+                overlay: "diff/r07_d03",
             },
         ],
     },
@@ -918,8 +946,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "r08",
         name: "合唱排练厅",
         pack: "find-difference-3",
-        imageA: "find-difference/pairs/r08_a",
-        imageB: "find-difference/pairs/r08_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/r08_a",
+        imageB: "pairs/r08_b",
         diffs: [
             {
                 id: "d01",
@@ -927,7 +956,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "钢琴上的琴布由红色变成蓝色",
                 center: { x: -215, y: 71 },
                 hitRadius: 70,
-                overlay: "find-difference/diff/r08_d01",
+                overlay: "diff/r08_d01",
             },
             {
                 id: "d02",
@@ -935,7 +964,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "谱架上多了一份乐谱",
                 center: { x: 69, y: 40 },
                 hitRadius: 44,
-                overlay: "find-difference/diff/r08_d02",
+                overlay: "diff/r08_d02",
             },
             {
                 id: "d03",
@@ -943,7 +972,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "右侧少了一把折叠椅",
                 center: { x: 225, y: -65 },
                 hitRadius: 62,
-                overlay: "find-difference/diff/r08_d03",
+                overlay: "diff/r08_d03",
             },
         ],
     },
@@ -951,8 +980,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "r09",
         name: "菜园",
         pack: "find-difference-3",
-        imageA: "find-difference/pairs/r09_a",
-        imageB: "find-difference/pairs/r09_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/r09_a",
+        imageB: "pairs/r09_b",
         diffs: [
             {
                 id: "d01",
@@ -960,7 +990,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "水桶由蓝色变成绿色",
                 center: { x: -202, y: -145 },
                 hitRadius: 60,
-                overlay: "find-difference/diff/r09_d01",
+                overlay: "diff/r09_d01",
             },
             {
                 id: "d02",
@@ -968,7 +998,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上多了一个南瓜",
                 center: { x: 150, y: -145 },
                 hitRadius: 51,
-                overlay: "find-difference/diff/r09_d02",
+                overlay: "diff/r09_d02",
             },
             {
                 id: "d03",
@@ -976,7 +1006,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "菜畦里少了一棵白菜",
                 center: { x: 11, y: -54 },
                 hitRadius: 39,
-                overlay: "find-difference/diff/r09_d03",
+                overlay: "diff/r09_d03",
             },
         ],
     },
@@ -984,8 +1014,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "r10",
         name: "卧室",
         pack: "find-difference-3",
-        imageA: "find-difference/pairs/r10_a",
-        imageB: "find-difference/pairs/r10_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/r10_a",
+        imageB: "pairs/r10_b",
         diffs: [
             {
                 id: "d01",
@@ -993,7 +1024,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "被子由浅蓝变成浅绿",
                 center: { x: -35, y: -105 },
                 hitRadius: 165,
-                overlay: "find-difference/diff/r10_d01",
+                overlay: "diff/r10_d01",
             },
             {
                 id: "d02",
@@ -1001,7 +1032,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "床头柜上多了一个闹钟",
                 center: { x: 225, y: -62 },
                 hitRadius: 30,
-                overlay: "find-difference/diff/r10_d02",
+                overlay: "diff/r10_d02",
             },
             {
                 id: "d03",
@@ -1009,7 +1040,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上少了一双拖鞋",
                 center: { x: 21, y: -198 },
                 hitRadius: 66,
-                overlay: "find-difference/diff/r10_d03",
+                overlay: "diff/r10_d03",
             },
         ],
     },
@@ -1017,8 +1048,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "s01",
         name: "茶馆",
         pack: "find-difference-4",
-        imageA: "find-difference/pairs/s01_a",
-        imageB: "find-difference/pairs/s01_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/s01_a",
+        imageB: "pairs/s01_b",
         diffs: [
             {
                 id: "d01",
@@ -1026,7 +1058,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "灯笼由红色变成橙黄色",
                 center: { x: -221, y: 153 },
                 hitRadius: 67,
-                overlay: "find-difference/diff/s01_d01",
+                overlay: "diff/s01_d01",
             },
             {
                 id: "d02",
@@ -1034,7 +1066,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "墙上多了一幅山水挂轴",
                 center: { x: -83, y: 98 },
                 hitRadius: 96,
-                overlay: "find-difference/diff/s01_d02",
+                overlay: "diff/s01_d02",
             },
             {
                 id: "d03",
@@ -1042,7 +1074,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "桌上少了一盘点心",
                 center: { x: 169, y: -74.5 },
                 hitRadius: 52,
-                overlay: "find-difference/diff/s01_d03",
+                overlay: "diff/s01_d03",
             },
         ],
     },
@@ -1050,8 +1082,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "s02",
         name: "照相馆",
         pack: "find-difference-4",
-        imageA: "find-difference/pairs/s02_a",
-        imageB: "find-difference/pairs/s02_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/s02_a",
+        imageB: "pairs/s02_b",
         diffs: [
             {
                 id: "d01",
@@ -1059,7 +1092,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "背景布由浅蓝变成浅粉",
                 center: { x: -125, y: 45.5 },
                 hitRadius: 165,
-                overlay: "find-difference/diff/s02_d01",
+                overlay: "diff/s02_d01",
             },
             {
                 id: "d02",
@@ -1067,7 +1100,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "墙上多了一个相框",
                 center: { x: 200, y: 35 },
                 hitRadius: 49,
-                overlay: "find-difference/diff/s02_d02",
+                overlay: "diff/s02_d02",
             },
             {
                 id: "d03",
@@ -1075,7 +1108,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上少了一盏补光灯",
                 center: { x: 281, y: -92 },
                 hitRadius: 112,
-                overlay: "find-difference/diff/s02_d03",
+                overlay: "diff/s02_d03",
             },
         ],
     },
@@ -1083,8 +1116,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "s03",
         name: "报刊亭",
         pack: "find-difference-4",
-        imageA: "find-difference/pairs/s03_a",
-        imageB: "find-difference/pairs/s03_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/s03_a",
+        imageB: "pairs/s03_b",
         diffs: [
             {
                 id: "d01",
@@ -1092,7 +1126,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "遮阳棚条纹由橙白变成蓝白",
                 center: { x: -51, y: 138 },
                 hitRadius: 220,
-                overlay: "find-difference/diff/s03_d01",
+                overlay: "diff/s03_d01",
             },
             {
                 id: "d02",
@@ -1100,7 +1134,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "橱窗里多了一本杂志",
                 center: { x: 57, y: 16 },
                 hitRadius: 48,
-                overlay: "find-difference/diff/s03_d02",
+                overlay: "diff/s03_d02",
             },
             {
                 id: "d03",
@@ -1108,7 +1142,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上少了一个报刊架",
                 center: { x: 209, y: -140 },
                 hitRadius: 72,
-                overlay: "find-difference/diff/s03_d03",
+                overlay: "diff/s03_d03",
             },
         ],
     },
@@ -1116,8 +1150,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "s04",
         name: "糕点铺",
         pack: "find-difference-4",
-        imageA: "find-difference/pairs/s04_a",
-        imageB: "find-difference/pairs/s04_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/s04_a",
+        imageB: "pairs/s04_b",
         diffs: [
             {
                 id: "d01",
@@ -1125,7 +1160,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "蛋糕由奶油白变成巧克力棕",
                 center: { x: -31, y: -6 },
                 hitRadius: 50,
-                overlay: "find-difference/diff/s04_d01",
+                overlay: "diff/s04_d01",
             },
             {
                 id: "d02",
@@ -1133,7 +1168,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "墙上多了一块价牌",
                 center: { x: 141, y: 102 },
                 hitRadius: 70,
-                overlay: "find-difference/diff/s04_d02",
+                overlay: "diff/s04_d02",
             },
             {
                 id: "d03",
@@ -1141,7 +1176,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "柜台上少了一笼蒸笼",
                 center: { x: -181, y: 10 },
                 hitRadius: 57,
-                overlay: "find-difference/diff/s04_d03",
+                overlay: "diff/s04_d03",
             },
         ],
     },
@@ -1149,8 +1184,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "s05",
         name: "洗衣店",
         pack: "find-difference-4",
-        imageA: "find-difference/pairs/s05_a",
-        imageB: "find-difference/pairs/s05_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/s05_a",
+        imageB: "pairs/s05_b",
         diffs: [
             {
                 id: "d01",
@@ -1158,7 +1194,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "洗衣机门圈由蓝色变成橙色",
                 center: { x: -236, y: -89 },
                 hitRadius: 50,
-                overlay: "find-difference/diff/s05_d01",
+                overlay: "diff/s05_d01",
             },
             {
                 id: "d02",
@@ -1166,7 +1202,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "晾衣杆上多了一件衣服",
                 center: { x: 164, y: 106 },
                 hitRadius: 57,
-                overlay: "find-difference/diff/s05_d02",
+                overlay: "diff/s05_d02",
             },
             {
                 id: "d03",
@@ -1174,7 +1210,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上少了一台洗衣机",
                 center: { x: -116, y: -90 },
                 hitRadius: 110,
-                overlay: "find-difference/diff/s05_d03",
+                overlay: "diff/s05_d03",
             },
         ],
     },
@@ -1182,8 +1218,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "s06",
         name: "修车摊",
         pack: "find-difference-4",
-        imageA: "find-difference/pairs/s06_a",
-        imageB: "find-difference/pairs/s06_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/s06_a",
+        imageB: "pairs/s06_b",
         diffs: [
             {
                 id: "d01",
@@ -1191,7 +1228,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "遮阳伞由红色变成蓝色",
                 center: { x: -61, y: 157 },
                 hitRadius: 158,
-                overlay: "find-difference/diff/s06_d01",
+                overlay: "diff/s06_d01",
             },
             {
                 id: "d02",
@@ -1199,7 +1236,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上多了一个工具箱",
                 center: { x: 174, y: -146 },
                 hitRadius: 67,
-                overlay: "find-difference/diff/s06_d02",
+                overlay: "diff/s06_d02",
             },
             {
                 id: "d03",
@@ -1207,7 +1244,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上少了一个打气筒",
                 center: { x: 269, y: -111 },
                 hitRadius: 86,
-                overlay: "find-difference/diff/s06_d03",
+                overlay: "diff/s06_d03",
             },
         ],
     },
@@ -1215,8 +1252,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "s07",
         name: "书画室",
         pack: "find-difference-4",
-        imageA: "find-difference/pairs/s07_a",
-        imageB: "find-difference/pairs/s07_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/s07_a",
+        imageB: "pairs/s07_b",
         diffs: [
             {
                 id: "d01",
@@ -1224,7 +1262,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "挂轴绫边由米白变成浅蓝",
                 center: { x: -85, y: 94 },
                 hitRadius: 114,
-                overlay: "find-difference/diff/s07_d01",
+                overlay: "diff/s07_d01",
             },
             {
                 id: "d02",
@@ -1232,7 +1270,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "画案上多了一方砚台",
                 center: { x: 174, y: -60 },
                 hitRadius: 45,
-                overlay: "find-difference/diff/s07_d02",
+                overlay: "diff/s07_d02",
             },
             {
                 id: "d03",
@@ -1240,7 +1278,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "画案上少了一个笔架",
                 center: { x: 49, y: -38 },
                 hitRadius: 55,
-                overlay: "find-difference/diff/s07_d03",
+                overlay: "diff/s07_d03",
             },
         ],
     },
@@ -1248,8 +1286,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "s08",
         name: "眼镜店",
         pack: "find-difference-4",
-        imageA: "find-difference/pairs/s08_a",
-        imageB: "find-difference/pairs/s08_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/s08_a",
+        imageB: "pairs/s08_b",
         diffs: [
             {
                 id: "d01",
@@ -1257,7 +1296,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "视力表灯箱由白底变成浅黄底",
                 center: { x: -186, y: 99 },
                 hitRadius: 86,
-                overlay: "find-difference/diff/s08_d01",
+                overlay: "diff/s08_d01",
             },
             {
                 id: "d02",
@@ -1265,7 +1304,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "柜台上多了一副眼镜",
                 center: { x: -31, y: -5 },
                 hitRadius: 50,
-                overlay: "find-difference/diff/s08_d02",
+                overlay: "diff/s08_d02",
             },
             {
                 id: "d03",
@@ -1273,7 +1312,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上少了一张试镜凳",
                 center: { x: 229, y: -152 },
                 hitRadius: 44,
-                overlay: "find-difference/diff/s08_d03",
+                overlay: "diff/s08_d03",
             },
         ],
     },
@@ -1281,8 +1320,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "s09",
         name: "储蓄所",
         pack: "find-difference-4",
-        imageA: "find-difference/pairs/s09_a",
-        imageB: "find-difference/pairs/s09_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/s09_a",
+        imageB: "pairs/s09_b",
         diffs: [
             {
                 id: "d01",
@@ -1290,7 +1330,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "叫号屏由墨绿变成深蓝",
                 center: { x: -156, y: 134 },
                 hitRadius: 89,
-                overlay: "find-difference/diff/s09_d01",
+                overlay: "diff/s09_d01",
             },
             {
                 id: "d02",
@@ -1298,7 +1338,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "墙上多了一块利率牌",
                 center: { x: 54, y: 129 },
                 hitRadius: 78,
-                overlay: "find-difference/diff/s09_d02",
+                overlay: "diff/s09_d02",
             },
             {
                 id: "d03",
@@ -1306,7 +1346,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "地上少了一排等候椅",
                 center: { x: -92, y: -139.5 },
                 hitRadius: 144,
-                overlay: "find-difference/diff/s09_d03",
+                overlay: "diff/s09_d03",
             },
         ],
     },
@@ -1314,8 +1354,9 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
         id: "s10",
         name: "琴行",
         pack: "find-difference-4",
-        imageA: "find-difference/pairs/s10_a",
-        imageB: "find-difference/pairs/s10_b",
+        bundle: "fd-pack-b",
+        imageA: "pairs/s10_a",
+        imageB: "pairs/s10_b",
         diffs: [
             {
                 id: "d01",
@@ -1323,7 +1364,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "二胡琴筒由深棕变成朱红",
                 center: { x: 169, y: 92 },
                 hitRadius: 96,
-                overlay: "find-difference/diff/s10_d01",
+                overlay: "diff/s10_d01",
             },
             {
                 id: "d02",
@@ -1331,7 +1372,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "墙上多了一张乐谱",
                 center: { x: -71, y: 94 },
                 hitRadius: 83,
-                overlay: "find-difference/diff/s10_d02",
+                overlay: "diff/s10_d02",
             },
             {
                 id: "d03",
@@ -1339,7 +1380,7 @@ export const FIND_DIFFERENCE_QUESTIONS: readonly FindDifferenceQuestionEntry[] =
                 label: "茶几上少了一个节拍器",
                 center: { x: 224, y: -56 },
                 hitRadius: 44,
-                overlay: "find-difference/diff/s10_d03",
+                overlay: "diff/s10_d03",
             },
         ],
     },
