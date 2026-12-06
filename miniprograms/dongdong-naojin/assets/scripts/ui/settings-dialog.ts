@@ -9,6 +9,7 @@ import {
 } from "./dialog-frame.ts";
 import { addFontSegmented, addVolumeRow } from "./settings-controls.ts";
 import { SettingsStore } from "./settings-store.ts";
+import type { VolumeKind } from "./settings-store.ts";
 import {
     addButton,
     addLabel,
@@ -34,6 +35,7 @@ const CONTENT_HALF = CONTENT_WIDTH / 2;
 
 export interface SettingsDialogCallbacks {
     onFontScaleChanged?: () => void;
+    onVolumeChanged?: (kind: VolumeKind, value: number) => void;
     onClosed?: () => void;
 }
 
@@ -98,7 +100,7 @@ export class SettingsDialog extends Dialog {
             knobStrokeWidth: 4,
             labelFontSize: 32,
             valueFontSize: 34,
-            onCommit: (value) => this.store.setVolume("sound", value),
+            onChange: (value) => this.applyVolume("sound", value),
         });
         addVolumeRow(panel, {
             title: "音乐",
@@ -113,7 +115,7 @@ export class SettingsDialog extends Dialog {
             knobStrokeWidth: 4,
             labelFontSize: 32,
             valueFontSize: 34,
-            onCommit: (value) => this.store.setVolume("music", value),
+            onChange: (value) => this.applyVolume("music", value),
         });
 
         addLabel(panel, "字体大小", 32, INK, -CONTENT_HALF + 100, 22, {
@@ -165,6 +167,11 @@ export class SettingsDialog extends Dialog {
             onPress: () => this.close(),
         });
         addLabel(close, "关闭", 44, WHITE, 0, 0, { bold: true });
+    }
+
+    private applyVolume(kind: VolumeKind, value: number): void {
+        if (!this.store.setVolume(kind, value)) return;
+        this.callbacks.onVolumeChanged?.(kind, value);
     }
 
     private toast(message: string): void {

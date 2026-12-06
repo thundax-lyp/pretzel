@@ -77,6 +77,16 @@ test("unchanged values do not report a change", () => {
     assert.equal(store.setFontSize("small"), true);
 });
 
+test("continuous volume updates are visible to a newly created store", () => {
+    const storage = createStorage();
+    const store = new SettingsStore(storage);
+    // 模拟拖动过程中产生的连续音量，每一步都应立即被音频同步侧读到。
+    for (const value of [50, 55, 60, 45, 0, 100]) {
+        store.setVolume("music", value);
+        assert.equal(new SettingsStore(storage).get().musicVolume, value);
+    }
+});
+
 test("font scale shrinks from large to small", () => {
     const store = new SettingsStore(createStorage());
     assert.equal(store.getFontScale(), FONT_SCALES.large);

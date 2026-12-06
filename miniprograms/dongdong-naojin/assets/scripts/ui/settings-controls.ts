@@ -43,7 +43,8 @@ export interface VolumeRowOptions {
     knobStrokeWidth: number;
     labelFontSize: number;
     valueFontSize: number;
-    onCommit: (value: number) => void;
+    /** 数值每次变化时立即回调，拖动过程中也会持续触发 */
+    onChange: (value: number) => void;
 }
 
 export function addVolumeRow(parent: Node, options: VolumeRowOptions): void {
@@ -75,7 +76,8 @@ export function addVolumeRow(parent: Node, options: VolumeRowOptions): void {
     knobGraphics.stroke();
 
     let value = options.initial;
-    const render = (next: number, persist: boolean): void => {
+    const render = (next: number, notify: boolean): void => {
+        const changed = next !== value;
         value = next;
         valueLabel.string = `${next}`;
         const ratio = next / 100;
@@ -95,7 +97,7 @@ export function addVolumeRow(parent: Node, options: VolumeRowOptions): void {
             trackGraphics.fill();
         }
         knob.setPosition(-half + options.trackWidth * ratio, 0, 0);
-        if (persist) options.onCommit(next);
+        if (notify && changed) options.onChange(next);
     };
 
     const transform = track.getComponent(UITransform);
@@ -104,12 +106,10 @@ export function addVolumeRow(parent: Node, options: VolumeRowOptions): void {
         const point = event.getUILocation();
         const local = transform.convertToNodeSpaceAR(new Vec3(point.x, point.y, 0));
         const ratio = Math.max(0, Math.min(1, (local.x + half) / options.trackWidth));
-        render(Math.round(ratio * 100), false);
+        render(Math.round(ratio * 100), true);
     };
     track.on(Node.EventType.TOUCH_START, applyTouch);
     track.on(Node.EventType.TOUCH_MOVE, applyTouch);
-    track.on(Node.EventType.TOUCH_END, () => options.onCommit(value));
-    track.on(Node.EventType.TOUCH_CANCEL, () => options.onCommit(value));
 
     addStepButton(
         parent,

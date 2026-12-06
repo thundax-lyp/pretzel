@@ -25,9 +25,9 @@ import {
 
 const PANEL_WIDTH = FIND_DIFFERENCE_GAME_W;
 const PANEL_HEIGHT = FIND_DIFFERENCE_GAME_H;
-const PANEL_A_Y = 117;
-const PANEL_B_Y = -335;
-const PROGRESS_Y = 351;
+const PANEL_A_Y = 52;
+const PANEL_B_Y = -392;
+const PROGRESS_Y = 300;
 const DOT_START_X = 219;
 const DOT_STEP = 24;
 

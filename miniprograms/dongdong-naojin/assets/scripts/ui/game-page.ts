@@ -6,6 +6,7 @@ import {
     Label,
     Node,
     _decorator,
+    view,
 } from "cc";
 import { GAME_NAMES } from "../data/game-config.ts";
 import type { GameId, GameResult, DifficultyLevel } from "../data/game-config.ts";
@@ -87,6 +88,7 @@ import { GameSettingsDialog } from "./game-settings-dialog.ts";
 import { ResultDialog } from "./result-dialog.ts";
 import { RankDialog } from "./rank-dialog.ts";
 import { SettingsStore } from "./settings-store.ts";
+import { computePageScale, PAGE_CONTENT_WIDTH } from "./dialog-fit.ts";
 import { showToast } from "./dialog-frame.ts";
 import { shareGame } from "./wx-actions.ts";
 import {
@@ -110,7 +112,7 @@ const SAFE_TEXT = new Color().fromHEX("#C9B69C");
 const DECO = new Color(255, 241, 227, 140);
 const ROW_BORDER = new Color().fromHEX("#EFE3D2");
 
-const BAR_WIDTH = 662;
+const BAR_WIDTH = PAGE_CONTENT_WIDTH;
 const HALF_BAR = BAR_WIDTH / 2;
 
 interface PageFooterLine {
@@ -291,7 +293,7 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
                 text: "漏选或选错都算错，全部选对才过关",
                 size: 26,
                 color: new Color().fromHEX("#A89680"),
-                y: -565,
+                y: -585,
             },
         ],
     },
@@ -327,7 +329,7 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
                 text: "点任意一幅图上不一样的地方，找对会用红圈标出来",
                 size: 26,
                 color: new Color().fromHEX("#A89680"),
-                y: -601,
+                y: -636,
             },
         ],
     },
@@ -463,12 +465,17 @@ export class GamePageUI extends Component {
         backdrop.rect(-2000, -700, 4000, 1400);
         backdrop.fill();
 
-        const deco = addGraphics(root, 380, 380, 285, 547);
+        // 玩法内容整体挂在 page 下，按可见宽度等比收缩，窄屏手机不会左右裁切。
+        const page = addNode(root, "page", 0, 0, 0, 0);
+        const pageScale = computePageScale(BAR_WIDTH, view.getVisibleSize().width);
+        page.setScale(pageScale, pageScale, 1);
+
+        const deco = addGraphics(page, 380, 380, 285, 547);
         deco.fillColor = DECO;
         deco.circle(0, 0, 190);
         deco.fill();
 
-        const settings = addButton(root, "settings-button", 172, 96, -245, 507, {
+        const settings = addButton(page, "settings-button", 172, 96, -245, 507, {
             radius: 48,
             fill: WHITE,
             stroke: ROW_BORDER,
@@ -479,42 +486,43 @@ export class GamePageUI extends Component {
         drawGearIcon(gear, 40, INK);
         addLabel(settings, "设置", 34, INK, 22, 0);
 
-        addLabel(root, GAME_NAMES[options.gameId], 48, INK, 0, 505, {
+        addLabel(page, GAME_NAMES[options.gameId], 48, INK, 0, 505, {
             bold: true,
         });
-        addLabel(root, "本轮累计", 24, TEXT_MUTED, 331, 535, {
+        addLabel(page, "本轮累计", 24, TEXT_MUTED, 231, 535, {
             width: 200,
             align: HorizontalTextAlignment.RIGHT,
         });
-        this.scoreLabel = addLabel(root, "0 分", 52, ORANGE, 331, 480, {
+        this.scoreLabel = addLabel(page, "0 分", 52, ORANGE, 221, 480, {
             width: 220,
             bold: true,
+            align: HorizontalTextAlignment.RIGHT,
         });
 
         if (layout.showDivider) {
-            const divider = addGraphics(root, BAR_WIDTH, 2, 0, 419);
+            const divider = addGraphics(page, BAR_WIDTH, 2, 0, 419);
             divider.fillColor = DIVIDER;
             divider.rect(-HALF_BAR, -1, BAR_WIDTH, 2);
             divider.fill();
         }
 
-        this.timerLabelRef = addLabel(root, layout.timerLabel, 26, TEXT_MUTED, -231, 378, {
+        this.timerLabelRef = addLabel(page, layout.timerLabel, 26, TEXT_MUTED, -231, 378, {
             width: 200,
         });
         this.timerPrefix = layout.timerPrefix;
-        this.secondsLabel = addLabel(root, "0 秒", 36, INK, 251, 378, {
+        this.secondsLabel = addLabel(page, "0 秒", 36, INK, 251, 378, {
             width: 160,
             bold: true,
         });
 
-        const track = addGraphics(root, BAR_WIDTH, 16, 0, 345);
+        const track = addGraphics(page, BAR_WIDTH, 16, 0, 345);
         track.fillColor = ROW_BORDER;
         track.roundRect(-HALF_BAR, -8, BAR_WIDTH, 16, 8);
         track.fill();
-        this.timerFill = addGraphics(root, BAR_WIDTH, 16, 0, 345);
+        this.timerFill = addGraphics(page, BAR_WIDTH, 16, 0, 345);
 
         if (layout.frame) {
-            const content = addGraphics(root, BAR_WIDTH, 688, 0, -33);
+            const content = addGraphics(page, BAR_WIDTH, 688, 0, -33);
             content.fillColor = WHITE;
             content.strokeColor = AREA_BORDER;
             content.lineWidth = 3;
@@ -523,11 +531,11 @@ export class GamePageUI extends Component {
             content.stroke();
             this.contentNode = content.node;
         } else {
-            this.contentNode = addNode(root, "content", 0, 0, 0, 0);
+            this.contentNode = addNode(page, "content", 0, 0, 0, 0);
         }
 
         if (layout.statusPanel) {
-            const panel = addGraphics(root, BAR_WIDTH, 132, 0, -511);
+            const panel = addGraphics(page, BAR_WIDTH, 132, 0, -511);
             panel.fillColor = new Color().fromHEX("#FFFDFA");
             panel.strokeColor = AREA_BORDER;
             panel.lineWidth = 3;
@@ -542,7 +550,7 @@ export class GamePageUI extends Component {
         }
 
         layout.footerLines.forEach((line) => {
-            addLabel(root, line.text, line.size, line.color, 0, line.y, {
+            addLabel(page, line.text, line.size, line.color, 0, line.y, {
                 width: 660,
             });
         });
@@ -1034,6 +1042,10 @@ export class GamePageUI extends Component {
         if (this.settingsDialog !== null && this.settingsDialog.isOpen()) return;
         if (!this.ended) this.game?.pause();
         const dialog = new GameSettingsDialog(this.node, new SettingsStore(), {
+            onVolumeChanged: () => {
+                // 拖动滑块期间即时同步音量，无需等待关闭对话框。
+                this.options?.audio?.syncVolumes();
+            },
             onHome: () => {
                 this.settingsDialog = null;
                 this.manager.commitSessionScore();

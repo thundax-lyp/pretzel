@@ -74,6 +74,10 @@ export class HomeUI extends Component {
                 // 字体变更推迟到对话框关闭后再重建，避免首页根节点盖住仍打开的对话框。
                 fontChanged = true;
             },
+            onVolumeChanged: () => {
+                // 拖动滑块期间即时同步音量，无需等待关闭对话框。
+                this.audio?.syncVolumes();
+            },
             onClosed: () => {
                 if (this.dialog === dialog) this.dialog = null;
                 this.audio?.syncVolumes();

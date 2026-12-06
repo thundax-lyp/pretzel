@@ -15,18 +15,19 @@ import {
 import { addButton, addLabel, addNode, WHITE } from "./ui-builder.ts";
 import { WordRecallGame } from "../mini-games/words/word-recall-game.ts";
 import { ANIMAL_PORTRAITS } from "../data/animal-portraits.ts";
+import { computePageScale, PAGE_CONTENT_WIDTH } from "./dialog-fit.ts";
+import { buildFlightTimeline } from "./word-recall-timeline.ts";
 
-const STRIP_Y = 353;
+const STRIP_Y = 281;
 const STRIP_HEIGHT = 72;
 const CARD_HEIGHT = 190;
-const CARD_Y = [192, -14, -220];
-const COUNTER_Y = -363;
-const SUBMIT_Y = -453;
+const CARD_Y = [134, -72, -278];
+const COUNTER_Y = -408;
+const SUBMIT_Y = -499;
 const SUBMIT_HEIGHT = 112;
 const MEMORY_CARD_HEIGHT = 230;
-const ENTER_DURATION = 0.42;
-const ENTER_STAGGER = 0.18;
-const EXIT_DURATION = 0.48;
+const ANIMAL_LANE_Y = 80;
+const OFFSCREEN_GAP = 4;
 const RESULT_FEEDBACK_MS = 650;
 
 const CARD_BORDER = new Color().fromHEX("#EFE3D2");
@@ -47,17 +48,12 @@ interface CardRef {
     badge: Node;
 }
 
-interface MemoryCardRef {
-    node: Node;
-    targetY: number;
-}
-
 export interface WordRecallBoardCallbacks {
     onSolved: () => void;
     onFailed: () => void;
 }
 
-type Phase = "entering" | "holding" | "exiting" | "recall" | "submitting";
+type Phase = "flying" | "recall" | "submitting";
 type CardResult = "correct" | "wrong" | null;
 
 export class WordRecallBoard {
@@ -65,10 +61,9 @@ export class WordRecallBoard {
     private readonly frames: ReadonlyMap<string, SpriteFrame>;
     private readonly callbacks: WordRecallBoardCallbacks;
     private readonly cards: CardRef[] = [];
-    private readonly memoryCards: MemoryCardRef[] = [];
     private readonly selected = new Set<number>();
     private readonly animationTweens: Tween<Node>[] = [];
-    private phase: Phase = "entering";
+    private phase: Phase = "flying";
     private strip: RichText | null = null;
     private counter: RichText | null = null;
     private memoryLayer: Node | null = null;
@@ -78,7 +73,6 @@ export class WordRecallBoard {
     private boardWidth = 662;
     private cardWidth = 210;
     private cardGap = 16;
-    private offscreenX = 620;
     private locked = false;
     private disposed = false;
 
@@ -93,9 +87,8 @@ export class WordRecallBoard {
         this.callbacks = callbacks;
         this.boardWidth = Math.min(662, Math.max(320, view.getVisibleSize().width - 32));
         this.cardWidth = (this.boardWidth - 32) / 3;
-        this.offscreenX = Math.max(620, view.getVisibleSize().width / 2 + 220);
         this.build(parent);
-        this.renderMemorize();
+        this.playMemorizeSequence();
     }
 
     dispose(): void {
@@ -192,45 +185,59 @@ export class WordRecallBoard {
         addLabel(this.submitButton, "确认提交", 48, WHITE, 0, 0, { bold: true });
     }
 
-    private renderMemorize(): void {
-        this.phase = "entering";
-        const words = this.game.getWords();
+    private playMemorizeSequence(): void {
+        this.phase = "flying";
         if (this.strip !== null) {
-            this.strip.string = "<color=#FF7A00><b>第 1 步</b></color>  <color=#1F1F1F>记住飞入的动物</color>";
+            this.strip.string = "<color=#FF7A00><b>第 1 步</b></color>  <color=#1F1F1F>记住飞过的动物</color>";
         }
-        const positions = this.memoryPositions(words.length);
-        const entryTimeline = ENTER_DURATION + (words.length - 1) * ENTER_STAGGER;
-        const holdDuration = Math.max(0.6, this.game.getMemorizeMs() / 1000 - entryTimeline);
+        const words = this.game.getWords();
+        const slots = buildFlightTimeline(words.length, this.game.getMemorizeMs());
+        const width = this.memoryCardWidth();
+        // 入场从可视区右侧外飞到目标位置，出场继续向左侧飞出可视区，运动方向全程向左。
+        const rightEdge = this.visibleRightEdge();
+        const startX = rightEdge + width / 2 + OFFSCREEN_GAP;
+        const endX = -startX;
         words.forEach((word, index) => {
-            const position = positions[index];
-            const card = this.createMemoryCard(word, position.x, position.y);
-            this.memoryCards.push(card);
-            card.node.setPosition(this.offscreenX, position.y, 0);
-            let animation = tween(card.node)
-                .delay(index * ENTER_STAGGER)
+            const slot = slots[index];
+            if (slot === undefined) return;
+            const card = this.createMemoryCard(word, startX, ANIMAL_LANE_Y);
+            let animation = tween(card)
+                .delay(slot.delay)
                 .to(
-                    ENTER_DURATION,
-                    { position: new Vec3(position.x, position.y, 0) },
+                    slot.legDuration,
+                    { position: new Vec3(0, ANIMAL_LANE_Y, 0) },
                     { easing: "quadOut" },
+                )
+                .to(
+                    slot.legDuration,
+                    { position: new Vec3(endX, ANIMAL_LANE_Y, 0) },
+                    { easing: "quadIn" },
                 );
             if (index === words.length - 1) {
-                animation = animation
-                    .call(() => {
-                        if (!this.disposed) this.phase = "holding";
-                    })
-                    .delay(holdDuration)
-                    .call(() => this.exitMemoryCards());
+                animation = animation.call(() => {
+                    if (!this.disposed && this.phase === "flying") this.renderRecall();
+                });
             }
             this.animationTweens.push(animation.start());
         });
     }
 
-    private createMemoryCard(word: string, x: number, y: number): MemoryCardRef {
+    private visibleRightEdge(): number {
+        const visibleWidth = view.getVisibleSize().width;
+        const pageScale = computePageScale(PAGE_CONTENT_WIDTH, visibleWidth);
+        return visibleWidth / 2 / pageScale;
+    }
+
+    private memoryCardWidth(): number {
+        return Math.min(200, (this.boardWidth - 24) / 3);
+    }
+
+    private createMemoryCard(word: string, x: number, y: number): Node {
         const portrait = ANIMAL_PORTRAITS.find((item) => item.name === word);
         if (portrait === undefined) throw new Error(`animal portrait missing: ${word}`);
         const frame = this.frames.get(portrait.id);
         if (frame === undefined) throw new Error(`animal frame missing: ${portrait.id}`);
-        const width = Math.min(200, (this.boardWidth - 24) / 3);
+        const width = this.memoryCardWidth();
         const node = addNode(
             this.memoryLayer as Node,
             `memory-animal-${portrait.id}`,
@@ -251,49 +258,7 @@ export class WordRecallBoard {
         const sprite = icon.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.spriteFrame = frame;
-        return { node, targetY: y };
-    }
-
-    private memoryPositions(count: number): { x: number; y: number }[] {
-        const width = Math.min(200, (this.boardWidth - 24) / 3);
-        const step = width + 12;
-        if (count <= 3) {
-            return Array.from({ length: count }, (_, index) => ({
-                x: (index - (count - 1) / 2) * step,
-                y: 80,
-            }));
-        }
-        const positions: { x: number; y: number }[] = [];
-        for (let index = 0; index < count; index += 1) {
-            const row = index < 3 ? 0 : 1;
-            const rowCount = row === 0 ? 3 : count - 3;
-            const rowIndex = row === 0 ? index : index - 3;
-            positions.push({
-                x: (rowIndex - (rowCount - 1) / 2) * step,
-                y: row === 0 ? 160 : -100,
-            });
-        }
-        return positions;
-    }
-
-    private exitMemoryCards(): void {
-        if (this.disposed || this.phase !== "holding") return;
-        this.phase = "exiting";
-        let exitedCount = 0;
-        this.memoryCards.forEach((card) => {
-            const animation = tween(card.node)
-                .to(
-                    EXIT_DURATION,
-                    { position: new Vec3(this.offscreenX, card.targetY, 0) },
-                    { easing: "quadIn" },
-                )
-                .call(() => {
-                    exitedCount += 1;
-                    if (exitedCount === this.memoryCards.length) this.renderRecall();
-                })
-                .start();
-            this.animationTweens.push(animation);
-        });
+        return node;
     }
 
     private renderRecall(): void {

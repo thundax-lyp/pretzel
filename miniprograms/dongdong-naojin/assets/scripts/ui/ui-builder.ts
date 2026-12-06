@@ -29,6 +29,7 @@ export interface LabelOptions {
     bold?: boolean;
     lineHeight?: number;
     width?: number;
+    height?: number;
     align?: HorizontalTextAlignment;
     overflow?: Overflow;
 }
@@ -80,7 +81,7 @@ export function addLabel(
         label.horizontalAlign = options.align ?? HorizontalTextAlignment.LEFT;
         node
             .getComponent(UITransform)
-            ?.setContentSize(options.width, label.lineHeight);
+            ?.setContentSize(options.width, options.height ?? label.lineHeight);
     } else {
         label.horizontalAlign = HorizontalTextAlignment.CENTER;
     }

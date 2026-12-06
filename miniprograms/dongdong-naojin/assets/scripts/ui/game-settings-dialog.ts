@@ -9,7 +9,7 @@ import {
 } from "./dialog-frame.ts";
 import { addFontSegmented, addVolumeRow } from "./settings-controls.ts";
 import { SettingsStore } from "./settings-store.ts";
-import type { FontSizeLevel } from "./settings-store.ts";
+import type { FontSizeLevel, VolumeKind } from "./settings-store.ts";
 import {
     addButton,
     addGraphics,
@@ -45,6 +45,7 @@ const FONT_LABELS: Record<FontSizeLevel, string> = {
 
 export interface GameSettingsDialogCallbacks {
     onFontScaleChanged?: () => void;
+    onVolumeChanged?: (kind: VolumeKind, value: number) => void;
     onHome?: () => void;
     onClosed?: () => void;
 }
@@ -117,13 +118,14 @@ export class GameSettingsDialog extends Dialog {
     }
 
     private paintContent(panel: Node): void {
-        addLabel(panel, "设置", 48, INK, 0, 439, { bold: true });
+        // 内容整体上移，给最下方关闭按钮留出与顶部相近的面板内边距。
+        addLabel(panel, "设置", 48, INK, 0, 494, { bold: true });
 
         const settings = this.store.get();
         addVolumeRow(panel, {
             title: "音效",
-            labelY: 381,
-            sliderY: 304,
+            labelY: 436,
+            sliderY: 359,
             initial: settings.soundVolume,
             contentHalf: CONTENT_HALF,
             trackWidth: 388,
@@ -133,12 +135,12 @@ export class GameSettingsDialog extends Dialog {
             knobStrokeWidth: 5,
             labelFontSize: 36,
             valueFontSize: 34,
-            onCommit: (value) => this.store.setVolume("sound", value),
+            onChange: (value) => this.applyVolume("sound", value),
         });
         addVolumeRow(panel, {
             title: "音乐",
-            labelY: 223,
-            sliderY: 146,
+            labelY: 278,
+            sliderY: 201,
             initial: settings.musicVolume,
             contentHalf: CONTENT_HALF,
             trackWidth: 388,
@@ -148,19 +150,19 @@ export class GameSettingsDialog extends Dialog {
             knobStrokeWidth: 5,
             labelFontSize: 36,
             valueFontSize: 34,
-            onCommit: (value) => this.store.setVolume("music", value),
+            onChange: (value) => this.applyVolume("music", value),
         });
 
-        addLabel(panel, "字体大小", 36, INK, -CONTENT_HALF + 100, 65, {
+        addLabel(panel, "字体大小", 36, INK, -CONTENT_HALF + 100, 120, {
             width: 200,
         });
-        const fontValue = addLabel(panel, FONT_LABELS[settings.fontSize], 34, MUTED, CONTENT_HALF - 50, 65, {
+        const fontValue = addLabel(panel, FONT_LABELS[settings.fontSize], 34, MUTED, CONTENT_HALF - 50, 120, {
             width: 100,
             align: HorizontalTextAlignment.RIGHT,
         });
 
         addFontSegmented(panel, {
-            y: -20,
+            y: 35,
             width: CONTENT_WIDTH,
             height: 100,
             radius: 50,
@@ -182,10 +184,10 @@ export class GameSettingsDialog extends Dialog {
             },
         });
 
-        this.paintRow(panel, "问题反馈", -146, () => this.toastFeedback());
-        this.paintRow(panel, "联系客服", -274, () => this.toastContact());
+        this.paintRow(panel, "问题反馈", -91, () => this.toastFeedback());
+        this.paintRow(panel, "联系客服", -219, () => this.toastContact());
 
-        const home = addButton(panel, "home-button", CONTENT_WIDTH, 112, 0, -402, {
+        const home = addButton(panel, "home-button", CONTENT_WIDTH, 112, 0, -347, {
             radius: 24,
             fill: SURFACE,
             stroke: SURFACE_BORDER,
@@ -194,12 +196,17 @@ export class GameSettingsDialog extends Dialog {
         });
         addLabel(home, "返回首页", 36, INK, 0, 0);
 
-        const close = addButton(panel, "close-button", CONTENT_WIDTH, 112, 0, -530, {
+        const close = addButton(panel, "close-button", CONTENT_WIDTH, 112, 0, -475, {
             radius: 24,
             fill: ORANGE,
             onPress: () => this.close(),
         });
         addLabel(close, "关闭", 40, WHITE, 0, 0, { bold: true });
+    }
+
+    private applyVolume(kind: VolumeKind, value: number): void {
+        if (!this.store.setVolume(kind, value)) return;
+        this.callbacks.onVolumeChanged?.(kind, value);
     }
 
     private returnHome(): void {

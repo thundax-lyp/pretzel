@@ -20,11 +20,11 @@ export const FIND_DIFFERENCE_LIMITS: Record<
     DifficultyLevel,
     { diffCount: number; timeLimitMs: number }
 > = {
-    1: { diffCount: 3, timeLimitMs: 70000 },
-    2: { diffCount: 3, timeLimitMs: 60000 },
-    3: { diffCount: 4, timeLimitMs: 60000 },
-    4: { diffCount: 5, timeLimitMs: 60000 },
-    5: { diffCount: 5, timeLimitMs: 50000 },
+    1: { diffCount: 3, timeLimitMs: 29000 },
+    2: { diffCount: 3, timeLimitMs: 21000 },
+    3: { diffCount: 4, timeLimitMs: 15000 },
+    4: { diffCount: 5, timeLimitMs: 9000 },
+    5: { diffCount: 5, timeLimitMs: 5000 },
 };
 
 export class FindDifferenceGame extends BaseGame {

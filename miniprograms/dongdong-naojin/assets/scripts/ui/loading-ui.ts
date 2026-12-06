@@ -4,10 +4,17 @@ import {
     Graphics,
     Label,
     Node,
+    Rect,
     ResolutionPolicy,
+    Size,
+    Sprite,
+    SpriteFrame,
+    Texture2D,
     UIOpacity,
+    UITransform,
     Widget,
     _decorator,
+    resources,
     tween,
     view,
 } from "cc";
@@ -22,7 +29,6 @@ import {
     CREAM,
     DARK,
     DIVIDER,
-    GREEN,
     INK,
     ORANGE,
     PEACH,
@@ -30,6 +36,7 @@ import {
     FOG,
     WHITE,
 } from "./ui-builder.ts";
+import { computePageScale } from "./dialog-fit.ts";
 import { drawBulbIcon } from "./icons.ts";
 import { HomeUI } from "./home-ui.ts";
 import { LOADING_DURATION_MS, LoadingClock } from "./loading-clock.ts";
@@ -213,35 +220,51 @@ export class LoadingUI extends Component {
     }
 
     private paintNotice(root: Node): void {
-        const divider = addGraphics(root, 622, 1, 0, -334);
+        // 底部信息按可见宽度整体缩放，窄屏上不裁切、不贴到屏幕底边。
+        const notice = addNode(root, "loading-notice", 0, 0, 0, 0);
+        const scale = computePageScale(622, view.getVisibleSize().width);
+        notice.setScale(scale, scale, 1);
+
+        const divider = addGraphics(notice, 622, 1, 0, -334);
         divider.fillColor = DIVIDER;
         divider.rect(-311, -0.5, 622, 1);
         divider.fill();
 
-        addLabel(root, "健康游戏忠告", 26, INK, -88, -381, {
+        addLabel(notice, "健康游戏忠告", 26, INK, -88, -381, {
             bold: true,
             width: 446,
         });
-        addLabel(root, HEALTH_NOTICES, 24, DARK, -88, -487, {
+        addLabel(notice, HEALTH_NOTICES, 24, DARK, -88, -487, {
             lineHeight: 37,
             width: 446,
+            height: 37 * 4,
         });
-        addLabel(root, COMPANY_NAME, 24, DARK, -88, -592, {
+        addLabel(notice, COMPANY_NAME, 24, DARK, -88, -592, {
             width: 446,
         });
 
-        const badge = addGraphics(root, 148, 118, 237, -487);
-        badge.fillColor = WHITE;
-        badge.strokeColor = GREEN;
-        badge.lineWidth = 3;
-        badge.roundRect(-74, -59, 148, 118, 10);
-        badge.fill();
-        badge.stroke();
+        this.paintAgeBadge(notice);
+    }
 
-        addLabel(root, "8+", 52, GREEN, 237, -465, {
-            bold: true,
-            lineHeight: 56,
+    private paintAgeBadge(parent: Node): void {
+        const badge = addNode(parent, "age-badge", 0, 0, 237, -487);
+        const sprite = badge.addComponent(Sprite);
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        resources.load("8/texture", Texture2D, (error, texture) => {
+            if (error || !badge.isValid) return;
+            const frame = new SpriteFrame("age-badge");
+            frame.reset({
+                texture,
+                rect: new Rect(0, 0, texture.width, texture.height),
+                originalSize: new Size(texture.width, texture.height),
+            });
+            sprite.spriteFrame = frame;
+            const aspect =
+                frame.originalSize.height > 0
+                    ? frame.originalSize.width / frame.originalSize.height
+                    : 1;
+            const height = 118;
+            badge.getComponent(UITransform)?.setContentSize(height * aspect, height);
         });
-        addLabel(root, "适龄提示", 19, GREEN, 237, -521);
     }
 }

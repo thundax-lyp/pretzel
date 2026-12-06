@@ -50,16 +50,45 @@ function createGame(difficulty, clock) {
 test("difficulty limits match the design table", () => {
     assert.deepEqual(FIND_DIFFERENCE_LIMITS[1], {
         diffCount: 3,
-        timeLimitMs: 70000,
+        timeLimitMs: 29000,
+    });
+    assert.deepEqual(FIND_DIFFERENCE_LIMITS[2], {
+        diffCount: 3,
+        timeLimitMs: 21000,
     });
     assert.deepEqual(FIND_DIFFERENCE_LIMITS[3], {
         diffCount: 4,
-        timeLimitMs: 60000,
+        timeLimitMs: 15000,
+    });
+    assert.deepEqual(FIND_DIFFERENCE_LIMITS[4], {
+        diffCount: 5,
+        timeLimitMs: 9000,
     });
     assert.deepEqual(FIND_DIFFERENCE_LIMITS[5], {
         diffCount: 5,
-        timeLimitMs: 50000,
+        timeLimitMs: 5000,
     });
+});
+
+test("time limit decreases as difficulty rises", () => {
+    for (let level = 2; level <= 5; level += 1) {
+        assert.ok(
+            FIND_DIFFERENCE_LIMITS[level].timeLimitMs <
+                FIND_DIFFERENCE_LIMITS[level - 1].timeLimitMs,
+        );
+    }
+});
+
+test("countdown starts from the configured limit at every level", () => {
+    for (let level = 1; level <= 5; level += 1) {
+        const clock = { value: 1000 };
+        const game = createGame(level, clock);
+        game.start();
+        assert.equal(
+            game.getRemainingMs(),
+            FIND_DIFFERENCE_LIMITS[level].timeLimitMs,
+        );
+    }
 });
 
 test("tap inside hit radius finds the diff", () => {
@@ -125,7 +154,7 @@ test("running out of time fails the round and taps stop counting", () => {
     const clock = { value: 1000 };
     const game = createGame(1, clock);
     game.start();
-    clock.value = 1000 + 70001;
+    clock.value = 1000 + FIND_DIFFERENCE_LIMITS[1].timeLimitMs + 1;
     assert.equal(game.getRemainingMs(), 0);
     assert.equal(game.tap(454, 287), false);
     const result = game.finish();

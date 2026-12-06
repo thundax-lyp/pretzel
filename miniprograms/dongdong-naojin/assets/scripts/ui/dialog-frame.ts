@@ -1,5 +1,27 @@
-import { BlockInputEvents, Color, Node, Vec3, tween } from "cc";
+import {
+    BlockInputEvents,
+    Color,
+    Node,
+    UITransform,
+    Vec3,
+    tween,
+    view,
+} from "cc";
+import { computeDialogScale } from "./dialog-fit.ts";
 import { addGraphics, addLabel, WHITE } from "./ui-builder.ts";
+
+// 对话框面板统一按可见区域等比缩小，避免窄屏手机上左右溢出。
+function fitScale(panel: Node): number {
+    const transform = panel.getComponent(UITransform);
+    if (transform === null) return 1;
+    const visible = view.getVisibleSize();
+    return computeDialogScale(
+        transform.contentSize.width,
+        transform.contentSize.height,
+        visible.width,
+        visible.height,
+    );
+}
 
 export function addDialogMask(parent: Node): Node {
     const mask = addGraphics(parent, 4000, 1400, 0, 0);
@@ -31,13 +53,16 @@ export function addDialogPanel(
     graphics.fill();
     if (stroke !== undefined) graphics.stroke();
     graphics.node.addComponent(BlockInputEvents);
+    const scale = fitScale(graphics.node);
+    graphics.node.setScale(scale, scale, 1);
     return graphics.node;
 }
 
 export function playDialogIn(panel: Node): void {
-    panel.setScale(0.94, 0.94, 1);
+    const target = fitScale(panel);
+    panel.setScale(target * 0.94, target * 0.94, 1);
     tween(panel)
-        .to(0.18, { scale: new Vec3(1, 1, 1) }, { easing: "backOut" })
+        .to(0.18, { scale: new Vec3(target, target, 1) }, { easing: "backOut" })
         .start();
 }
 
@@ -52,8 +77,9 @@ export function playDialogOut(
         onDone();
         return;
     }
+    const target = fitScale(panel) * 0.94;
     tween(panel)
-        .to(0.12, { scale: new Vec3(0.94, 0.94, 1) })
+        .to(0.12, { scale: new Vec3(target, target, 1) })
         .call(() => {
             container.destroy();
             onDone();
