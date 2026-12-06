@@ -15,8 +15,11 @@ import {
 } from "cc";
 import { addLabel, addNode, addPressFeedback, BAR_BORDER, GREEN, WHITE } from "./ui-builder.ts";
 import { FLIP_BACK_DELAY_MS, MemoryFlipGame } from "../mini-games/memory-flip/memory-flip-game.ts";
-import { FLIP_PATTERNS } from "../mini-games/memory-flip/deck.ts";
-import type { FlipAtlasId } from "../mini-games/memory-flip/deck.ts";
+import {
+    FLIP_ATLAS,
+    FLIP_PATTERNS,
+    getFlipPatternRect,
+} from "../mini-games/memory-flip/deck.ts";
 
 const PLACEHOLDER = new Color().fromHEX("#C9B69C");
 
@@ -38,9 +41,9 @@ interface CardRef {
     baseY: number;
 }
 
-function loadAtlas(atlas: FlipAtlasId): Promise<Texture2D> {
+function loadAtlas(): Promise<Texture2D> {
     return new Promise((resolve, reject) => {
-        resources.load(`memory-flip/${atlas}/texture`, Texture2D, (error, texture) => {
+        resources.load(`memory-flip/${FLIP_ATLAS.id}/texture`, Texture2D, (error, texture) => {
             if (error) {
                 reject(error);
                 return;
@@ -51,21 +54,14 @@ function loadAtlas(atlas: FlipAtlasId): Promise<Texture2D> {
 }
 
 export async function loadMemoryFlipFrames(): Promise<ReadonlyMap<string, SpriteFrame>> {
-    const [fourLegTexture, zeroLegTexture] = await Promise.all([
-        loadAtlas("4leg"),
-        loadAtlas("0leg"),
-    ]);
-    const textures: Record<FlipAtlasId, Texture2D> = {
-        "4leg": fourLegTexture,
-        "0leg": zeroLegTexture,
-    };
+    const texture = await loadAtlas();
     const frames = new Map<string, SpriteFrame>();
     FLIP_PATTERNS.forEach((pattern) => {
-        const { width, height } = pattern.rect;
+        const { x, y, width, height } = getFlipPatternRect(pattern);
         const frame = new SpriteFrame(`memory-flip-${pattern.id}`);
         frame.reset({
-            texture: textures[pattern.atlas],
-            rect: new Rect(pattern.rect.x, pattern.rect.y, width, height),
+            texture,
+            rect: new Rect(x, y, width, height),
             originalSize: new Size(width, height),
         });
         frames.set(pattern.id, frame);

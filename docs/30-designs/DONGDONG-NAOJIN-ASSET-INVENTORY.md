@@ -34,7 +34,7 @@ V1.0 需要制作的图片资源：
 | 游戏背景 | 3～5 | 各类玩法通用 |
 | 按钮 | 10～15 | 大尺寸圆角按钮 |
 | 吉祥物 | 5～8 | 引导与鼓励形象 |
-| 记忆翻牌图案 | 2 张图集 / 10 种首发头像 | G01 卡面；使用 `docs/99-newgame/assets/imageiconlist/4leg.png` 与 `0leg.png`，导入 Cocos `assets/resources/memory-flip/` 后按头像区域裁切、等比显示 |
+| 记忆翻牌图案 | 1 张精灵图 / 20 种头像 | G01 卡面；使用 Cocos `assets/resources/memory-flip/animal-portraits.png`（512×640），按 5 行 4 列的 128×128 等比单元裁切、等比显示；单局按难度使用 2～10 对 |
 | 色觉图片 | 10 | G08 本地必需 |
 | 找不同 | 20 组首发 | 现有 40 组，见上文口径 |
 | 玩法图标 | 11 | 每款玩法一枚 |

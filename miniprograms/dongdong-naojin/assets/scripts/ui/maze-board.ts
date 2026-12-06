@@ -8,7 +8,7 @@ import {
 } from "cc";
 import { addGraphics, addNode, WHITE } from "./ui-builder.ts";
 import { MazeGame } from "../mini-games/maze/maze-game.ts";
-import { type Maze } from "../mini-games/maze/maze.ts";
+import { type Maze, type MazeCell } from "../mini-games/maze/maze.ts";
 
 const CARD_Y = -50;
 const CARD_WIDTH = 662;
@@ -27,11 +27,6 @@ const SKIN = new Color().fromHEX("#FFD9B4");
 const HAIR = new Color().fromHEX("#B3AAA0");
 const FACE = new Color().fromHEX("#3A3330");
 const HOUSE = new Color().fromHEX("#2E9E5B");
-
-interface MazeCell {
-    x: number;
-    y: number;
-}
 
 export interface MazeBoardCallbacks {
     onSolved: () => void;

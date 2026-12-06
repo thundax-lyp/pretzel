@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
     buildDeck,
-    FLIP_ATLASES,
+    FLIP_ATLAS,
     FLIP_PATTERNS,
+    getFlipPatternRect,
 } from "../assets/scripts/mini-games/memory-flip/deck.ts";
 
 function countPatterns(deck) {
@@ -14,38 +15,46 @@ function countPatterns(deck) {
     return counts;
 }
 
-test("patterns are unique animal IDs from both specified atlases", () => {
+test("patterns are unique animal IDs covering every atlas cell", () => {
     const ids = FLIP_PATTERNS.map((pattern) => pattern.id);
+    assert.equal(FLIP_PATTERNS.length, FLIP_ATLAS.rows * FLIP_ATLAS.columns);
     assert.equal(new Set(ids).size, FLIP_PATTERNS.length);
     ids.forEach((id) => assert.match(id, /^[a-z]+(?:-[a-z]+)*$/));
-    assert.deepEqual(
-        new Set(FLIP_PATTERNS.map((pattern) => pattern.atlas)),
-        new Set(["4leg", "0leg"]),
+    const cells = new Set(
+        FLIP_PATTERNS.map((pattern) => `${pattern.row}:${pattern.column}`),
     );
-    const firstRoundIds = new Set(buildDeck(2));
-    const firstRoundAtlases = new Set(
-        FLIP_PATTERNS.filter((pattern) => firstRoundIds.has(pattern.id))
-            .map((pattern) => pattern.atlas),
+    const expectedCells = new Set(
+        Array.from({ length: FLIP_ATLAS.rows * FLIP_ATLAS.columns }, (_, index) =>
+            `${Math.floor(index / FLIP_ATLAS.columns)}:${index % FLIP_ATLAS.columns}`,
+        ),
     );
-    assert.deepEqual(firstRoundAtlases, new Set(["4leg", "0leg"]));
+    assert.deepEqual(cells, expectedCells);
 });
 
-test("every animal crop stays inside its source atlas", () => {
+test("every animal crop matches its equal-sized five-row four-column cell", () => {
+    const cellWidth = FLIP_ATLAS.width / FLIP_ATLAS.columns;
+    const cellHeight = FLIP_ATLAS.height / FLIP_ATLAS.rows;
+    assert.equal(cellWidth, 128);
+    assert.equal(cellHeight, 128);
     FLIP_PATTERNS.forEach((pattern) => {
-        const atlas = FLIP_ATLASES[pattern.atlas];
-        const { x, y, width, height } = pattern.rect;
-        assert.ok(x >= 0 && y >= 0, pattern.id);
-        assert.ok(width > 0 && height > 0, pattern.id);
-        assert.ok(x + width <= atlas.width, pattern.id);
-        assert.ok(y + height <= atlas.height, pattern.id);
+        const rect = getFlipPatternRect(pattern);
+        assert.deepEqual(rect, {
+            x: pattern.column * cellWidth,
+            y: pattern.row * cellHeight,
+            width: cellWidth,
+            height: cellHeight,
+        }, pattern.id);
+        assert.ok(rect.x >= 0 && rect.y >= 0, pattern.id);
+        assert.ok(rect.x + rect.width <= FLIP_ATLAS.width, pattern.id);
+        assert.ok(rect.y + rect.height <= FLIP_ATLAS.height, pattern.id);
     });
 });
 
 test("deck contains every animal exactly twice", () => {
-    const deck = buildDeck(4);
-    assert.equal(deck.length, 8);
+    const deck = buildDeck(FLIP_PATTERNS.length);
+    assert.equal(deck.length, FLIP_PATTERNS.length * 2);
     const counts = countPatterns(deck);
-    assert.equal(counts.size, 4);
+    assert.equal(counts.size, FLIP_PATTERNS.length);
     counts.forEach((count) => assert.equal(count, 2));
 });
 

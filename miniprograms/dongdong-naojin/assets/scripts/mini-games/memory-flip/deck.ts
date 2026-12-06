@@ -1,9 +1,10 @@
-export const FLIP_ATLASES = {
-    "4leg": { width: 1536, height: 1024 },
-    "0leg": { width: 2128, height: 739 },
+export const FLIP_ATLAS = {
+    id: "animal-portraits",
+    width: 512,
+    height: 640,
+    rows: 5,
+    columns: 4,
 } as const;
-
-export type FlipAtlasId = keyof typeof FLIP_ATLASES;
 
 export interface FlipRect {
     x: number;
@@ -14,21 +15,42 @@ export interface FlipRect {
 
 export interface FlipPattern {
     id: string;
-    atlas: FlipAtlasId;
-    rect: FlipRect;
+    row: number;
+    column: number;
+}
+
+export function getFlipPatternRect(pattern: FlipPattern): FlipRect {
+    const width = FLIP_ATLAS.width / FLIP_ATLAS.columns;
+    const height = FLIP_ATLAS.height / FLIP_ATLAS.rows;
+    return {
+        x: pattern.column * width,
+        y: pattern.row * height,
+        width,
+        height,
+    };
 }
 
 export const FLIP_PATTERNS: readonly FlipPattern[] = [
-    { id: "sea-lion", atlas: "4leg", rect: { x: 4, y: 4, width: 214, height: 194 } },
-    { id: "snake", atlas: "0leg", rect: { x: 6, y: 138, width: 321, height: 321 } },
-    { id: "seal", atlas: "4leg", rect: { x: 228, y: 4, width: 202, height: 194 } },
-    { id: "starfish", atlas: "0leg", rect: { x: 340, y: 138, width: 279, height: 321 } },
-    { id: "pig", atlas: "4leg", rect: { x: 442, y: 4, width: 219, height: 194 } },
-    { id: "jellyfish", atlas: "0leg", rect: { x: 632, y: 138, width: 282, height: 321 } },
-    { id: "dog", atlas: "4leg", rect: { x: 672, y: 4, width: 210, height: 194 } },
-    { id: "seahorse", atlas: "0leg", rect: { x: 926, y: 138, width: 281, height: 321 } },
-    { id: "cow", atlas: "4leg", rect: { x: 894, y: 4, width: 214, height: 194 } },
-    { id: "shark", atlas: "0leg", rect: { x: 1220, y: 138, width: 285, height: 321 } },
+    { id: "snake", row: 0, column: 0 },
+    { id: "frog", row: 0, column: 1 },
+    { id: "crab", row: 0, column: 2 },
+    { id: "dinosaur", row: 0, column: 3 },
+    { id: "pig", row: 1, column: 0 },
+    { id: "elephant", row: 1, column: 1 },
+    { id: "whale", row: 1, column: 2 },
+    { id: "lion", row: 1, column: 3 },
+    { id: "tiger", row: 2, column: 0 },
+    { id: "rabbit", row: 2, column: 1 },
+    { id: "panda", row: 2, column: 2 },
+    { id: "donkey", row: 2, column: 3 },
+    { id: "dog", row: 3, column: 0 },
+    { id: "skunk", row: 3, column: 1 },
+    { id: "raccoon", row: 3, column: 2 },
+    { id: "frog-prince", row: 3, column: 3 },
+    { id: "giraffe", row: 4, column: 0 },
+    { id: "penguin", row: 4, column: 1 },
+    { id: "fox", row: 4, column: 2 },
+    { id: "chick", row: 4, column: 3 },
 ];
 
 export function buildDeck(

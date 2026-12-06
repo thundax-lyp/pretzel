@@ -13,6 +13,11 @@ export const MAZE_LIMITS: Record<DifficultyLevel, MazeLimits> = {
     5: { size: 10, timeLimitMs: 55000 },
 };
 
+export interface MazeCell {
+    x: number;
+    y: number;
+}
+
 export interface Maze {
     size: number;
     right: boolean[][];
@@ -65,6 +70,45 @@ export function generateMaze(
     }
 
     return { size: safeSize, right, down };
+}
+
+export function findMazePath(
+    maze: Maze,
+    goal: MazeCell = { x: maze.size - 1, y: maze.size - 1 },
+): MazeCell[] {
+    const queue: MazeCell[] = [{ x: 0, y: 0 }];
+    const previous = new Map<string, MazeCell>();
+    const seen = new Set(["0,0"]);
+    for (let head = 0; head < queue.length; head += 1) {
+        const current = queue[head];
+        if (current.x === goal.x && current.y === goal.y) {
+            const path: MazeCell[] = [];
+            let cursor: MazeCell | undefined = current;
+            while (cursor !== undefined) {
+                path.unshift(cursor);
+                cursor = previous.get(`${cursor.x},${cursor.y}`);
+            }
+            return path;
+        }
+        const next = [
+            { x: current.x + 1, y: current.y },
+            { x: current.x - 1, y: current.y },
+            { x: current.x, y: current.y + 1 },
+            { x: current.x, y: current.y - 1 },
+        ];
+        next.forEach((candidate) => {
+            const key = `${candidate.x},${candidate.y}`;
+            if (
+                !seen.has(key) &&
+                canMove(maze, current.x, current.y, candidate.x, candidate.y)
+            ) {
+                seen.add(key);
+                previous.set(key, current);
+                queue.push(candidate);
+            }
+        });
+    }
+    return [];
 }
 
 export function canMove(

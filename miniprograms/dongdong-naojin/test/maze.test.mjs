@@ -2,43 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
     canMove,
+    findMazePath,
     generateMaze,
     MAZE_LIMITS,
 } from "../assets/scripts/mini-games/maze/maze.ts";
 import { MazeGame } from "../assets/scripts/mini-games/maze/maze-game.ts";
-
-function bfsPath(maze, goal) {
-    const queue = [{ x: 0, y: 0 }];
-    const previous = new Map();
-    const seen = new Set(["0,0"]);
-    while (queue.length > 0) {
-        const current = queue.shift();
-        if (current.x === goal.x && current.y === goal.y) {
-            const path = [];
-            let cursor = current;
-            while (cursor !== undefined) {
-                path.unshift(cursor);
-                cursor = previous.get(`${cursor.x},${cursor.y}`);
-            }
-            return path;
-        }
-        const next = [
-            { x: current.x + 1, y: current.y },
-            { x: current.x - 1, y: current.y },
-            { x: current.x, y: current.y + 1 },
-            { x: current.x, y: current.y - 1 },
-        ];
-        next.forEach((candidate) => {
-            const key = `${candidate.x},${candidate.y}`;
-            if (!seen.has(key) && canMove(maze, current.x, current.y, candidate.x, candidate.y)) {
-                seen.add(key);
-                previous.set(key, current);
-                queue.push(candidate);
-            }
-        });
-    }
-    return [];
-}
 
 function createGame(difficulty, clock) {
     return new MazeGame({ gameId: "G10", difficulty }, () => clock.value);
@@ -61,10 +29,36 @@ test("generated mazes connect every cell", () => {
         let reachable = 0;
         for (let y = 0; y < size; y += 1) {
             for (let x = 0; x < size; x += 1) {
-                if (bfsPath(maze, { x, y }).length > 0) reachable += 1;
+                if (findMazePath(maze, { x, y }).length > 0) reachable += 1;
             }
         }
         assert.equal(reachable, size * size);
+    }
+});
+
+test("automatic solution is complete and follows open corridors", () => {
+    for (const level of [1, 2, 3, 4, 5]) {
+        const maze = generateMaze(MAZE_LIMITS[level].size, () => 0.37);
+        const goal = { x: maze.size - 1, y: maze.size - 1 };
+        const path = findMazePath(maze);
+        assert.ok(path.length > 1);
+        assert.deepEqual(path[0], { x: 0, y: 0 });
+        assert.deepEqual(path[path.length - 1], goal);
+        const visited = new Set();
+        path.forEach((cell, index) => {
+            visited.add(`${cell.x},${cell.y}`);
+            if (index === 0) return;
+            const previous = path[index - 1];
+            assert.equal(
+                Math.abs(cell.x - previous.x) + Math.abs(cell.y - previous.y),
+                1,
+            );
+            assert.equal(
+                canMove(maze, previous.x, previous.y, cell.x, cell.y),
+                true,
+            );
+        });
+        assert.equal(visited.size, path.length);
     }
 });
 
@@ -87,7 +81,7 @@ test("walking the generated path reaches the goal", () => {
     const maze = generateMaze(MAZE_LIMITS[3].size, () => 0.42);
     game.loadMaze(maze);
     game.start();
-    const path = bfsPath(maze, game.getGoal());
+    const path = findMazePath(maze, game.getGoal());
     assert.ok(path.length > 1);
     let outcome = "moved";
     path.slice(1).forEach((cell) => {
@@ -123,7 +117,7 @@ test("releasing the finger resets progress to the start", () => {
     const maze = generateMaze(5, () => 0.42);
     game.loadMaze(maze);
     game.start();
-    const path = bfsPath(maze, game.getGoal());
+    const path = findMazePath(maze, game.getGoal());
     game.moveTo(path[1].x, path[1].y);
     assert.notDeepEqual(game.getPosition(), { x: 0, y: 0 });
     game.reset();
