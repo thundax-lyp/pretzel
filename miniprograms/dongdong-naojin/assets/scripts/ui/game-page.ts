@@ -69,6 +69,9 @@ import { WordRecallGame } from "../mini-games/words/word-recall-game.ts";
 import { WordRecallBoard } from "./word-recall-board.ts";
 import { generateMaze, MAZE_LIMITS } from "../mini-games/maze/maze.ts";
 import { MazeGame } from "../mini-games/maze/maze-game.ts";
+import { buildRotationQuestions, ROTATION_LIMITS } from "../mini-games/rotation/rotation-questions.ts";
+import { RotationGame } from "../mini-games/rotation/rotation-game.ts";
+import { RotationBoard } from "./rotation-board.ts";
 import { MazeBoard } from "./maze-board.ts";
 import {
     FIND_DIFFERENCE_LIMITS,
@@ -327,6 +330,21 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
             },
         ],
     },
+    G12: {
+        frame: false,
+        statusPanel: false,
+        showDivider: false,
+        timerLabel: "本题剩余",
+        timerPrefix: "",
+        footerLines: [
+            {
+                text: "看清箭头和指令，转完后点下面的方向",
+                size: 26,
+                color: new Color().fromHEX("#A89680"),
+                y: -545,
+            },
+        ],
+    },
 };
 
 const DEFAULT_LAYOUT: PageLayout = {
@@ -357,6 +375,7 @@ export const PLAYABLE_GAMES: GameId[] = [
     "G09",
     "G10",
     "G11",
+    "G12",
 ];
 
 interface PlayableGame {
@@ -584,6 +603,8 @@ export class GamePageUI extends Component {
                     this.setStatus("玩法加载失败");
                     this.openResultDialog(undefined, "玩法加载失败，请稍后再试");
                 });
+            } else if (options.gameId === "G12") {
+                this.startRotation(options.difficulty);
             } else {
                 throw new Error(`game not playable yet: ${options.gameId}`);
             }
@@ -792,6 +813,25 @@ export class GamePageUI extends Component {
         });
         this.renderTimer(this.timeLimitMs);
         this.setStatus("记住动物，再选出刚才出现过的名称");
+    }
+
+    private startRotation(difficulty: DifficultyLevel): void {
+        const game = createBrainGame({
+            gameId: "G12",
+            difficulty,
+        }) as RotationGame;
+        const limits = ROTATION_LIMITS[difficulty];
+        game.loadQuestions(buildRotationQuestions(difficulty));
+        this.game = game;
+        this.timeLimitMs = limits.perQuestionMs;
+        game.start();
+        const boardNode = this.ensureBoardNode();
+        this.board = new RotationBoard(boardNode, game, {
+            onSolved: () => this.finish(),
+            onFailed: () => this.finish(),
+        });
+        this.renderTimer(this.timeLimitMs);
+        this.setStatus("看清箭头，按指令转动后选出方向");
     }
 
     private startMaze(difficulty: DifficultyLevel): void {

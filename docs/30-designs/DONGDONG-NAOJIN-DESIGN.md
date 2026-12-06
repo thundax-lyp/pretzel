@@ -6,7 +6,7 @@
 
 单 Cocos Creator 工程，同一份场景、本地题目数据和 TypeScript 核心构建 Web Demo 和微信小游戏。Web Demo 用于本地调参与调试，微信构建用于开发者工具验收和发布，产物分别输出到 `build/web-mobile` 与 `build/wechatgame`。
 
-11 款玩法由统一的游戏会话调度：每局由 `GameFactory` 按随机玩法 ID 与隐藏难度创建，玩法实现只关心题目生成与交互判定，计分、音效、广告、分享与存储由平台层统一承接。新增玩法只需在 `mini-games/` 下新增模块并注册到工厂，不改动主框架。
+12 款玩法由统一的游戏会话调度：每局由 `GameFactory` 按随机玩法 ID 与隐藏难度创建，玩法实现只关心题目生成与交互判定，计分、音效、广告、分享与存储由平台层统一承接。新增玩法只需在 `mini-games/` 下新增模块并注册到工厂，不改动主框架。
 
 ```text
 assets/
@@ -14,7 +14,7 @@ assets/
 ├── scripts/
 │   ├── core/        game-manager、audio-manager、storage-manager、event-manager
 │   ├── game/        game-factory、game-session、score-manager、difficulty-manager
-│   ├── mini-games/  base-game 与 G01～G11 各玩法实现
+│   ├── mini-games/  base-game 与 G01～G12 各玩法实现
 │   ├── ui/          dialog 基类、设置、排行榜、结算对话框
 │   ├── platform/    wx-manager、wx-share-manager、banner-ad-manager、rank-manager、cloud-manager、image-cache-manager
 │   └── data/        game-config、local-defaults、question-factory、local-question-data
@@ -93,12 +93,12 @@ class DifficultyManager {
 | ---- | ---- | ---- |
 | `date` | string | 上次进入游戏的本地日期 `YYYY-MM-DD`，用于判定每日重置 |
 | `cycleLevel` | 1～5 | 当前周期难度等级，每日首次进入重置为 1 |
-| `cleared` | GameId[] | 当前周期已成功通关的玩法 id（去重），集齐 11 种即完成一轮 |
+| `cleared` | GameId[] | 当前周期已成功通关的玩法 id（去重），集齐 12 种即完成一轮 |
 
 **状态流转**：
 
 1. **每日重置**：每次读取状态时若 `date !== 今天`，写回 `{ date: today, cycleLevel: 1, cleared: [] }`，从最简单层级 L1 重新开始。
-2. **下一局决策** `nextChallenge()`：候选 = 11 种玩法中不在 `cleared` 内的项；若候选为空，说明本轮已集齐，`cycleLevel = min(cycleLevel + 1, 5)`、清空 `cleared` 并持久化（升轮），候选重置为全部 11 种；再从候选随机选 `gameId`，难度取当前 `cycleLevel`。
+2. **下一局决策** `nextChallenge()`：候选 = 12 种玩法中不在 `cleared` 内的项；若候选为空，说明本轮已集齐，`cycleLevel = min(cycleLevel + 1, 5)`、清空 `cleared` 并持久化（升轮），候选重置为全部 12 种；再从候选随机选 `gameId`，难度取当前 `cycleLevel`。
 3. **通关登记** `markCleared(gameId)`：仅在 `GameResult.success === true` 时由游戏页调用，去重加入 `cleared` 并持久化；失败不调用、不推进。
 4. **难度上限**：`cycleLevel` 达到 5 后继续通关不再提升。
 
@@ -121,6 +121,7 @@ class DifficultyManager {
 | G09 | 词语速记 | 3动物 6选3/8s → 3动物/6s → 4动物 8选4/6s → 5动物 9选5/6s → 5动物 9选5/5s | 头像依次飞入、统一飞出后复现名称，详见 [G09 模块设计](DONGDONG-NAOJIN-G09-WORD-RECALL.md) |
 | G10 | 迷宫寻路 | 5×5/35s → 6×6/35s → 8×8/45s → 9×9/50s → 10×10/55s | 单指滑动到终点 |
 | G11 | 找不同 | 3处/70s → 3处/60s → 4处/60s → 5处/60s → 5处/50s | 点击两图差异处，素材规格见 `DONGDONG-NAOJIN-ASSET-INVENTORY.md` |
+| G12 | 方向反转 | 4题/9s → 5题/8s → 6题/7s → 7题/6s → 8题/5s | 上方随机初始箭头 + 顺向/逆向 90°～360° 指令，下方四个箭头选项乱序；每题仅一次机会，答错或超时本局失败，详见 [G12 模块设计](DONGDONG-NAOJIN-G12-ROTATION.md) |
 
 ## 单局流程与计分
 

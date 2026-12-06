@@ -18,6 +18,7 @@
 
 - [每日动动脑游戏设计](30-designs/DONGDONG-NAOJIN-DESIGN.md)
 - [每日动动脑 G09 词语速记模块设计](30-designs/DONGDONG-NAOJIN-G09-WORD-RECALL.md)
+- [每日动动脑 G12 方向反转模块设计](30-designs/DONGDONG-NAOJIN-G12-ROTATION.md)
 - [每日动动脑素材清单](30-designs/DONGDONG-NAOJIN-ASSET-INVENTORY.md)
 - [三缺一吗素材清单](30-designs/MAHJONG-MATCH-ASSET-INVENTORY.md)
 - [三缺一吗音频设计](30-designs/MAHJONG-MATCH-AUDIO.md)

@@ -8,6 +8,7 @@ import { ReactionGame } from "./reaction/reaction-game.ts";
 import { SchulteGame } from "./schulte/schulte-game.ts";
 import { SequenceTraceGame } from "./sequence-trace/sequence-trace-game.ts";
 import { NumberSeriesGame } from "./series/number-series-game.ts";
+import { RotationGame } from "./rotation/rotation-game.ts";
 import { StroopGame } from "./stroop/stroop-game.ts";
 import { WordRecallGame } from "./words/word-recall-game.ts";
 
@@ -26,5 +27,6 @@ export function registerBuiltInGames(): void {
     registerGame("G09", WordRecallGame);
     registerGame("G10", MazeGame);
     registerGame("G11", FindDifferenceGame);
+    registerGame("G12", RotationGame);
     registered = true;
 }

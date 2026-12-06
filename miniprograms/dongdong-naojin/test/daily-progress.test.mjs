@@ -40,7 +40,7 @@ test("formatLocalDate 输出本地时区 YYYY-MM-DD", () => {
     assert.equal(formatLocalDate(new Date(2026, 11, 31)), "2026-12-31");
 });
 
-test("一个周期内 11 局覆盖全部玩法且不重复，难度恒为当前周期等级", () => {
+test("一个周期内 12 局覆盖全部玩法且不重复，难度恒为当前周期等级", () => {
     const dp = new DailyProgressManager(new StorageManager(makeBackend()), {
         clock: DAY1,
         random: () => 0,
@@ -69,7 +69,7 @@ test("未通关（失败）不推进进度，下一局仍可能重复同一玩�
     assert.deepEqual(dp.getSnapshot().cleared, []);
 });
 
-test("通关全部 11 种后整体难度提升一级并开启新一轮", () => {
+test("通关全部 12 种后整体难度提升一级并开启新一轮", () => {
     const dp = new DailyProgressManager(new StorageManager(makeBackend()), {
         clock: DAY1,
         random: () => 0,
