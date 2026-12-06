@@ -10,6 +10,7 @@ export type WordSubmitOutcome = "correct" | "wrong" | "ignored";
 
 export class WordRecallGame extends BaseGame {
     private set: WordSet | null = null;
+    private recallStartedAtMs: number | null = null;
     private solved = false;
     private failed = false;
 
@@ -17,6 +18,9 @@ export class WordRecallGame extends BaseGame {
         const limits = WORD_LIMITS[this.config.difficulty];
         if (set.words.length !== limits.words) {
             throw new Error(`word recall needs ${limits.words} words`);
+        }
+        if (new Set(set.words).size !== set.words.length) {
+            throw new Error("word recall target words must be unique");
         }
         if (set.options.length !== limits.options) {
             throw new Error(`word recall needs ${limits.options} options`);
@@ -30,6 +34,7 @@ export class WordRecallGame extends BaseGame {
             }
         });
         this.set = { words: [...set.words], options: [...set.options] };
+        this.recallStartedAtMs = null;
         this.solved = false;
         this.failed = false;
         this.correctCount = 0;
@@ -54,12 +59,18 @@ export class WordRecallGame extends BaseGame {
     }
 
     getTimeLimitMs(): number {
-        return this.getMemorizeMs() + WORD_RECALL_BUDGET_MS;
+        return WORD_RECALL_BUDGET_MS;
+    }
+
+    beginRecall(): void {
+        if (this.set === null) throw new Error("word recall set is not loaded");
+        if (this.recallStartedAtMs === null) {
+            this.recallStartedAtMs = this.currentElapsedMs();
+        }
     }
 
     isMemorizing(): boolean {
-        if (this.set === null) return false;
-        return this.currentElapsedMs() < this.getMemorizeMs();
+        return this.set !== null && this.recallStartedAtMs === null;
     }
 
     submit(selected: string[]): WordSubmitOutcome {
@@ -76,7 +87,7 @@ export class WordRecallGame extends BaseGame {
         this.totalCount += 1;
         const chosen = new Set(selected);
         const target = new Set(this.set.words);
-        if (selected.length !== target.size) {
+        if (selected.length !== target.size || chosen.size !== selected.length) {
             this.failed = true;
             this.errorCount += 1;
             return "wrong";
@@ -103,12 +114,13 @@ export class WordRecallGame extends BaseGame {
 
     getRemainingMs(): number {
         if (this.set === null) return 0;
-        return Math.max(0, this.getTimeLimitMs() - this.currentElapsedMs());
+        if (this.recallStartedAtMs === null) return WORD_RECALL_BUDGET_MS;
+        const recallElapsedMs = this.currentElapsedMs() - this.recallStartedAtMs;
+        return Math.max(0, WORD_RECALL_BUDGET_MS - recallElapsedMs);
     }
 
     isTimeout(): boolean {
-        if (this.set === null) return false;
-        return this.getRemainingMs() <= 0;
+        return this.set !== null && this.recallStartedAtMs !== null && this.getRemainingMs() <= 0;
     }
 
     protected buildScoreInput(): ScoreInput {
@@ -120,7 +132,7 @@ export class WordRecallGame extends BaseGame {
             errorCount: this.errorCount,
             toleranceLimit: 1,
             timeRule: "timed",
-            remainingTimeRatio: remaining / this.getTimeLimitMs(),
+            remainingTimeRatio: remaining / WORD_RECALL_BUDGET_MS,
             averageReactionMs: 0,
             difficulty: this.config.difficulty,
         };

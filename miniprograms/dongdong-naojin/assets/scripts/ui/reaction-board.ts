@@ -82,6 +82,7 @@ export class ReactionBoard {
         });
         this.subtitle = addLabel(parent, "在屏幕任意位置点击", 30, SUBTLE_WHITE, 0, CENTER_Y - 40, {
             width: 520,
+            align: HorizontalTextAlignment.CENTER,
         });
 
         this.buildChips(parent);

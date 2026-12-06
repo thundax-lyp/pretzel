@@ -1,4 +1,5 @@
 import type { DifficultyLevel } from "../../data/game-config.ts";
+import { ANIMAL_PORTRAITS } from "../../data/animal-portraits.ts";
 
 export interface WordLimits {
     words: number;
@@ -16,62 +17,29 @@ export const WORD_LIMITS: Record<DifficultyLevel, WordLimits> = {
 
 export const WORD_RECALL_BUDGET_MS = 30000;
 
-export const WORD_POOL: readonly string[] = [
-    "苹果",
-    "雨伞",
-    "老花镜",
-    "公园",
-    "公交",
-    "香蕉",
-    "毛衣",
-    "医院",
-    "电视",
-    "桌子",
-    "钥匙",
-    "牛奶",
-    "火车",
-    "书包",
-    "邮局",
-    "篮球",
-    "西瓜",
-    "台灯",
-    "袜子",
-    "铅笔",
-    "窗帘",
-    "鸡蛋",
-    "沙发",
-    "手套",
-    "地图",
-    "杯子",
-    "空调",
-    "面条",
-    "报纸",
-    "花园",
-    "银行",
-    "帽子",
-    "蜡烛",
-    "相机",
-    "毛巾",
-    "火锅",
-    "高兴",
-    "美丽",
-    "立刻",
-    "安静",
-    "温暖",
-    "调皮",
-    "明白",
-    "仔细",
-];
+export const ANIMAL_NAME_POOL: readonly string[] = ANIMAL_PORTRAITS.map(
+    (portrait) => portrait.name,
+);
 
-export const SYNONYM_PAIRS: readonly [string, string][] = [
-    ["高兴", "开心"],
-    ["美丽", "漂亮"],
-    ["立刻", "马上"],
-    ["安静", "宁静"],
-    ["温暖", "暖和"],
-    ["调皮", "顽皮"],
-    ["明白", "清楚"],
-    ["仔细", "认真"],
+export const ANIMAL_DISTRACTOR_POOL: readonly string[] = [
+    "豹",
+    "犀牛",
+    "河马",
+    "斑马",
+    "大白鲨",
+    "小熊猫",
+    "马",
+    "蜗牛",
+    "松鼠",
+    "熊",
+    "骆驼",
+    "梅花鹿",
+    "袋鼠",
+    "金丝猴",
+    "猴",
+    "猩猩",
+    "考拉",
+    "龟",
 ];
 
 export interface WordSet {
@@ -79,44 +47,29 @@ export interface WordSet {
     options: string[];
 }
 
+function drawContiguous(
+    pool: readonly string[],
+    count: number,
+    random: () => number,
+): string[] {
+    const start = Math.floor(random() * pool.length);
+    return Array.from(
+        { length: count },
+        (_, offset) => pool[(start + offset) % pool.length],
+    );
+}
+
 export function buildWordSet(
     difficulty: DifficultyLevel,
     random: () => number = Math.random,
 ): WordSet {
     const limits = WORD_LIMITS[difficulty];
-    const start = Math.floor(random() * WORD_POOL.length);
-    const words: string[] = [];
-    for (let offset = 0; words.length < limits.words; offset += 1) {
-        const word = WORD_POOL[(start + offset) % WORD_POOL.length];
-        if (!words.includes(word)) words.push(word);
-    }
-
-    const distractors: string[] = [];
-    if (difficulty === 5) {
-        for (const [left, right] of SYNONYM_PAIRS) {
-            if (words.includes(left) && !words.includes(right)) {
-                distractors.push(right);
-                break;
-            }
-            if (words.includes(right) && !words.includes(left)) {
-                distractors.push(left);
-                break;
-            }
-        }
-    }
-
-    const gaps = limits.options - limits.words;
-    for (
-        let offset = limits.words;
-        distractors.length < gaps;
-        offset += 1
-    ) {
-        const word = WORD_POOL[(start + offset) % WORD_POOL.length];
-        if (!words.includes(word) && !distractors.includes(word)) {
-            distractors.push(word);
-        }
-    }
-
+    const words = drawContiguous(ANIMAL_NAME_POOL, limits.words, random);
+    const distractors = drawContiguous(
+        ANIMAL_DISTRACTOR_POOL,
+        limits.options - limits.words,
+        random,
+    );
     const options = [...words, ...distractors];
     for (let index = options.length - 1; index > 0; index -= 1) {
         const target = Math.floor(random() * (index + 1));

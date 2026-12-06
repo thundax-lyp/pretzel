@@ -3,23 +3,14 @@ import {
     Graphics,
     Label,
     Node,
-    Rect,
-    resources,
-    Size,
     Sprite,
     SpriteFrame,
-    Texture2D,
     tween,
     Vec3,
     view,
 } from "cc";
 import { addLabel, addNode, addPressFeedback, BAR_BORDER, GREEN, WHITE } from "./ui-builder.ts";
 import { FLIP_BACK_DELAY_MS, MemoryFlipGame } from "../mini-games/memory-flip/memory-flip-game.ts";
-import {
-    FLIP_ATLAS,
-    FLIP_PATTERNS,
-    getFlipPatternRect,
-} from "../mini-games/memory-flip/deck.ts";
 
 const PLACEHOLDER = new Color().fromHEX("#C9B69C");
 
@@ -39,34 +30,6 @@ interface CardRef {
     size: number;
     baseX: number;
     baseY: number;
-}
-
-function loadAtlas(): Promise<Texture2D> {
-    return new Promise((resolve, reject) => {
-        resources.load(`memory-flip/${FLIP_ATLAS.id}/texture`, Texture2D, (error, texture) => {
-            if (error) {
-                reject(error);
-                return;
-            }
-            resolve(texture);
-        });
-    });
-}
-
-export async function loadMemoryFlipFrames(): Promise<ReadonlyMap<string, SpriteFrame>> {
-    const texture = await loadAtlas();
-    const frames = new Map<string, SpriteFrame>();
-    FLIP_PATTERNS.forEach((pattern) => {
-        const { x, y, width, height } = getFlipPatternRect(pattern);
-        const frame = new SpriteFrame(`memory-flip-${pattern.id}`);
-        frame.reset({
-            texture,
-            rect: new Rect(x, y, width, height),
-            originalSize: new Size(width, height),
-        });
-        frames.set(pattern.id, frame);
-    });
-    return frames;
 }
 
 export interface BoardCallbacks {

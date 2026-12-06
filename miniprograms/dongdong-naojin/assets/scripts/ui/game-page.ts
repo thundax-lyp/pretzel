@@ -23,7 +23,8 @@ import {
 } from "../mini-games/memory-flip/memory-flip-game.ts";
 import { buildDeck } from "../mini-games/memory-flip/deck.ts";
 import { registerBuiltInGames } from "../mini-games/register-games.ts";
-import { loadMemoryFlipFrames, MemoryFlipBoard } from "./memory-flip-board.ts";
+import { MemoryFlipBoard } from "./memory-flip-board.ts";
+import { loadAnimalPortraitFrames } from "./animal-portrait-frames.ts";
 import {
     SEQUENCE_TRACE_LIMITS,
     SequenceTraceGame,
@@ -567,7 +568,13 @@ export class GamePageUI extends Component {
             } else if (options.gameId === "G08") {
                 this.startColorPlate(options.difficulty);
             } else if (options.gameId === "G09") {
-                this.startWordRecall(options.difficulty);
+                this.setStatus("动物图案加载中…");
+                void this.startWordRecall(options.difficulty, roundVersion).catch(() => {
+                    if (!this.isCurrentRound(roundVersion)) return;
+                    this.ended = true;
+                    this.setStatus("玩法加载失败");
+                    this.openResultDialog(undefined, "玩法加载失败，请稍后再试");
+                });
             } else if (options.gameId === "G10") {
                 this.startMaze(options.difficulty);
             } else if (options.gameId === "G11") {
@@ -595,7 +602,7 @@ export class GamePageUI extends Component {
         difficulty: DifficultyLevel,
         roundVersion: number,
     ): Promise<void> {
-        const frames = await loadMemoryFlipFrames();
+        const frames = await loadAnimalPortraitFrames();
         if (!this.isCurrentRound(roundVersion)) return;
         const game = createBrainGame({
             gameId: "G01",
@@ -764,7 +771,12 @@ export class GamePageUI extends Component {
         this.setStatus("图中藏着 1 个数字");
     }
 
-    private startWordRecall(difficulty: DifficultyLevel): void {
+    private async startWordRecall(
+        difficulty: DifficultyLevel,
+        roundVersion: number,
+    ): Promise<void> {
+        const frames = await loadAnimalPortraitFrames();
+        if (!this.isCurrentRound(roundVersion)) return;
         const game = createBrainGame({
             gameId: "G09",
             difficulty,
@@ -774,12 +786,12 @@ export class GamePageUI extends Component {
         this.timeLimitMs = game.getTimeLimitMs();
         game.start();
         const boardNode = this.ensureBoardNode();
-        this.board = new WordRecallBoard(boardNode, game, {
+        this.board = new WordRecallBoard(boardNode, game, frames, {
             onSolved: () => this.finish(),
             onFailed: () => this.finish(),
         });
         this.renderTimer(this.timeLimitMs);
-        this.setStatus("先记住出现的词");
+        this.setStatus("记住动物，再选出刚才出现过的名称");
     }
 
     private startMaze(difficulty: DifficultyLevel): void {
