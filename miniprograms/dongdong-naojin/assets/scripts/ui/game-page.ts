@@ -72,6 +72,7 @@ import { MazeGame } from "../mini-games/maze/maze-game.ts";
 import { buildRotationQuestions, ROTATION_LIMITS } from "../mini-games/rotation/rotation-questions.ts";
 import { RotationGame } from "../mini-games/rotation/rotation-game.ts";
 import { RotationBoard } from "./rotation-board.ts";
+import type { TrainingAudio } from "../core/training-audio.ts";
 import { MazeBoard } from "./maze-board.ts";
 import {
     FIND_DIFFERENCE_LIMITS,
@@ -392,6 +393,8 @@ export interface GamePageOptions {
     difficulty: DifficultyLevel;
     /** 默认 true：正式训练计入每日进度；debug 手动选局传 false 保持原随机行为 */
     trackProgress?: boolean;
+    /** 训练流程音频：背景音乐在开始训练时播放，胜负音效随结果触发 */
+    audio?: TrainingAudio | null;
     onHome?: () => void;
     onFinish?: (result: GameResult) => void;
 }
@@ -920,6 +923,11 @@ export class GamePageUI extends Component {
         this.board?.dispose();
         this.board = null;
         this.setStatus(result.success ? "全部完成，你真棒！" : "时间到，还得多练");
+        if (result.success) {
+            this.options?.audio?.playVictory();
+        } else {
+            this.options?.audio?.playFailure();
+        }
         this.openResultDialog(result);
         this.options?.onFinish?.(result);
     }
@@ -1037,6 +1045,7 @@ export class GamePageUI extends Component {
             },
             onClosed: () => {
                 this.settingsDialog = null;
+                this.options?.audio?.syncVolumes();
                 if (!this.ended) this.game?.resume();
             },
         });

@@ -1035,7 +1035,7 @@
 assets/
 ├── scenes/            (Loading、Home、Game)
 ├── scripts/
-│   ├── core/          (game-manager、audio-manager、storage-manager、event-manager)
+│   ├── core/          (game-manager、training-audio、storage-manager、event-manager)
 │   ├── game/          (game-factory、game-session、score-manager、difficulty-manager)
 │   ├── mini-games/
 │   │   ├── memory-flip/       G01 记忆翻牌

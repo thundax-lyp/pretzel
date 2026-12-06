@@ -31,6 +31,7 @@ import { SettingsDialog } from "./settings-dialog.ts";
 import { RankDialog } from "./rank-dialog.ts";
 import { GamePageUI } from "./game-page.ts";
 import { DailyProgressManager } from "../game/daily-progress.ts";
+import { TrainingAudio } from "../core/training-audio.ts";
 
 const { ccclass } = _decorator;
 
@@ -44,11 +45,18 @@ export class HomeUI extends Component {
     private debugDialog: DebugGameDialog | null = null;
     private rootNode: Node | null = null;
     private gameNode: Node | null = null;
+    private audio: TrainingAudio | null = null;
     private fontScale = 1;
 
     onLoad(): void {
         this.fontScale = this.store.getFontScale();
+        this.audio = new TrainingAudio(this.node);
         this.buildRoot();
+    }
+
+    onDestroy(): void {
+        this.audio?.dispose();
+        this.audio = null;
     }
 
     private rebuild(): void {
@@ -64,6 +72,7 @@ export class HomeUI extends Component {
             onFontScaleChanged: () => this.rebuild(),
             onClosed: () => {
                 this.dialog = null;
+                this.audio?.syncVolumes();
             },
         });
         this.dialog.open();
@@ -71,6 +80,7 @@ export class HomeUI extends Component {
 
     private startTraining(): void {
         if (this.gameNode !== null) return;
+        this.audio?.startMusic();
         this.rootNode?.destroy();
         this.rootNode = null;
         const node = addNode(this.node, "game-page", 0, 0, 0, 0);
@@ -79,7 +89,9 @@ export class HomeUI extends Component {
         page.open({
             gameId: challenge.gameId,
             difficulty: challenge.difficulty,
+            audio: this.audio,
             onHome: () => {
+                this.audio?.stopMusic();
                 node.destroy();
                 this.gameNode = null;
                 this.rebuild();
@@ -229,6 +241,7 @@ export class HomeUI extends Component {
 
     private startDebugGame(gameId: GameId, difficulty: DifficultyLevel): void {
         if (this.gameNode !== null) return;
+        this.audio?.startMusic();
         this.rootNode?.destroy();
         this.rootNode = null;
         const node = addNode(this.node, "game-page", 0, 0, 0, 0);
@@ -237,7 +250,9 @@ export class HomeUI extends Component {
             gameId,
             difficulty,
             trackProgress: false,
+            audio: this.audio,
             onHome: () => {
+                this.audio?.stopMusic();
                 node.destroy();
                 this.gameNode = null;
                 this.rebuild();

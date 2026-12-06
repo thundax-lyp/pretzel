@@ -47,3 +47,13 @@ V1.0 需要制作的图片资源：
 | 分享默认图 | 1 | 后台配置不可用时的兜底卡片 |
 
 音效与背景音乐柔和可独立调节，随工程资源目录本地化交付。
+
+## 音频素材
+
+| 素材 | 路径 | 用途 |
+| ---- | ---- | ---- |
+| 背景音乐 | `assets/music/shared/background-music.mp3`（`music` bundle） | 训练流程循环播放 |
+| 胜利音效 | `assets/resources/shared/audio/victory.wav` | 结算成功一次性播放，结束自动销毁 |
+| 失败音效 | `assets/resources/shared/audio/failure.wav` | 结算失败一次性播放，结束自动销毁 |
+
+两段结算音效为本地合成的柔和提示音，可后续替换为同路径的正式音频文件，无需改代码。

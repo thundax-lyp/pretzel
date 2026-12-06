@@ -8,11 +8,13 @@
 
 12 款玩法由统一的游戏会话调度：每局由 `GameFactory` 按随机玩法 ID 与隐藏难度创建，玩法实现只关心题目生成与交互判定，计分、音效、广告、分享与存储由平台层统一承接。新增玩法只需在 `mini-games/` 下新增模块并注册到工厂，不改动主框架。
 
+训练音频由 `core/training-audio.ts` 统一承接：首页阶段预载 `music` bundle 中的 `shared/background-music`，点击开始训练后循环播放；胜利/失败结算分别播放 `resources/shared/audio/victory` 与 `failure`，使用独立 `AudioSource` 实例，播放结束自动销毁，不中断背景音乐。音乐与音效音量取自设置存储，修改后实时同步；退到后台暂停背景音乐，返回首页停止播放。
+
 ```text
 assets/
 ├── scenes/start.scene
 ├── scripts/
-│   ├── core/        game-manager、audio-manager、storage-manager、event-manager
+│   ├── core/        game-manager、training-audio、storage-manager、event-manager
 │   ├── game/        game-factory、game-session、score-manager、difficulty-manager
 │   ├── mini-games/  base-game 与 G01～G12 各玩法实现
 │   ├── ui/          dialog 基类、设置、排行榜、结算对话框
