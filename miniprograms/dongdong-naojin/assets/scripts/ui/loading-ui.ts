@@ -1,13 +1,17 @@
 import {
+    BlockInputEvents,
     Component,
     Graphics,
     Label,
     Node,
     ResolutionPolicy,
-    view,
+    UIOpacity,
     Widget,
     _decorator,
+    tween,
+    view,
 } from "cc";
+import type { Tween } from "cc";
 import {
     addGraphics,
     addLabel,
@@ -28,6 +32,7 @@ import {
 } from "./ui-builder.ts";
 import { drawBulbIcon } from "./icons.ts";
 import { HomeUI } from "./home-ui.ts";
+import { LOADING_DURATION_MS, LoadingClock } from "./loading-clock.ts";
 
 const { ccclass } = _decorator;
 
@@ -40,23 +45,19 @@ const HEALTH_NOTICES = [
 
 const COMPANY_NAME = "上海四象无忧数字娱乐科技有限公司";
 
+function nowMs(): number {
+    return globalThis.performance?.now?.() ?? Date.now();
+}
+
 @ccclass("LoadingUI")
 export class LoadingUI extends Component {
     private rootNode: Node | null = null;
-    private progress = 0;
     private finished = false;
     private barFill: Graphics | null = null;
     private percentLabel: Label | null = null;
-
-    private readonly tick = (): void => {
-        if (this.finished) {
-            this.unschedule(this.tick);
-            this.showHome();
-            return;
-        }
-        this.setProgress(Math.min(100, this.progress + 1.5));
-        if (this.progress >= 100) this.finished = true;
-    };
+    private readonly clock = new LoadingClock();
+    private fadeTween: Tween<UIOpacity> | null = null;
+    private transitionTimer: ReturnType<typeof setTimeout> | null = null;
 
     onLoad(): void {
         view.setDesignResolutionSize(750, 1334, ResolutionPolicy.FIXED_HEIGHT);
@@ -65,12 +66,30 @@ export class LoadingUI extends Component {
 
     start(): void {
         this.setProgress(0);
-        this.schedule(this.tick, 0.03);
+        this.clock.start(nowMs());
+        this.transitionTimer = setTimeout(this.onDeadline, LOADING_DURATION_MS);
+    }
+
+    update(): void {
+        this.advanceLoading();
+    }
+
+    private readonly onDeadline = (): void => {
+        this.transitionTimer = null;
+        this.advanceLoading();
+    };
+
+    private advanceLoading(): void {
+        if (this.finished) return;
+        const frame = this.clock.sample(nowMs());
+        this.setProgress(frame.progress);
+        if (!frame.shouldEnterHome) return;
+        this.finished = true;
+        this.beginHomeTransition();
     }
 
     setProgress(value: number): void {
         const clamped = Math.max(0, Math.min(100, value));
-        this.progress = clamped;
         if (this.percentLabel !== null) {
             this.percentLabel.string = `${Math.floor(clamped)}%`;
         }
@@ -86,11 +105,41 @@ export class LoadingUI extends Component {
         }
     }
 
-    private showHome(): void {
-        this.rootNode?.destroy();
-        this.rootNode = null;
+    private beginHomeTransition(): void {
+        const root = this.rootNode;
+        if (root === null) return;
+
         this.node.addComponent(HomeUI);
+        root.setSiblingIndex(this.node.children.length - 1);
+        root.addComponent(BlockInputEvents);
+        const opacity = root.addComponent(UIOpacity);
+        this.fadeTween = tween(opacity)
+            .to(0.24, { opacity: 0 }, { easing: "sineOut" })
+            .call(() => this.completeHomeTransition())
+            .start();
+    }
+
+    private completeHomeTransition(): void {
+        const root = this.rootNode;
+        this.rootNode = null;
+        this.fadeTween = null;
+        root?.destroy();
         this.destroy();
+    }
+
+    onDestroy(): void {
+        if (this.transitionTimer !== null) {
+            clearTimeout(this.transitionTimer);
+            this.transitionTimer = null;
+        }
+        this.clock.stop();
+        this.fadeTween?.stop();
+        this.fadeTween = null;
+        const root = this.rootNode;
+        this.rootNode = null;
+        root?.destroy();
+        this.barFill = null;
+        this.percentLabel = null;
     }
 
     private buildRoot(): void {
@@ -143,7 +192,7 @@ export class LoadingUI extends Component {
         drawBulbIcon(bulb, 112, WHITE);
 
         addTitle(root, 0, 316, 86);
-        addLabel(root, "每天动动脑，快乐每一天", 34, BROWN, 0, 220);
+        addLabel(root, "清醒活到老", 34, BROWN, 0, 220);
     }
 
     private paintProgress(root: Node): void {

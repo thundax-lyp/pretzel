@@ -1,6 +1,6 @@
-# 动动脑筋 游戏设计
+# 每日动动脑 游戏设计
 
-《动动脑筋》是面向 55～75 岁用户的微信小游戏，竖屏 750×1334 设计基准，使用 Cocos Creator 3.8.8 与 TypeScript 构建。全部玩法逻辑、题目、图片与音效本地化，启动与游玩全程不依赖网络；联网能力仅作为后台增强，失败或不可用时静默降级。需求范围见 `DONGDONG-NAOJIN-REQUIREMENTS.md`。
+《每日动动脑》是面向 55～75 岁用户的微信小游戏，竖屏 750×1334 设计基准，使用 Cocos Creator 3.8.8 与 TypeScript 构建。全部玩法逻辑、题目、图片与音效本地化，启动与游玩全程不依赖网络；联网能力仅作为后台增强，失败或不可用时静默降级。需求范围见 `DONGDONG-NAOJIN-REQUIREMENTS.md`。
 
 ## 客户端组织
 
@@ -76,12 +76,33 @@ class DifficultyManager {
 
 ## 隐藏难度策略
 
-难度级别 L1～L5 由本地随机等概率生成，仅后台生效，不向前端暴露：界面、弹窗、语音与分享文案均不得出现难度字样、星级或倍率提示。倍率与满分如下。
+难度级别 L1～L5 由本地「每日进度」驱动，仅后台生效，不向前端暴露：界面、弹窗、语音与分享文案均不得出现难度字样、星级或倍率提示。倍率与满分如下。
 
 | 难度 | L1 | L2 | L3 | L4 | L5 |
 | ---- | ---- | ---- | ---- | ---- | ---- |
 | 倍率 | 1.0 | 1.1 | 1.2 | 1.3 | 1.5 |
 | 满分 | 100 | 110 | 120 | 130 | 150 |
+
+## 每日进度状态机
+
+`assets/scripts/game/daily-progress.ts` 的 `DailyProgressManager` 决定每一局的玩法与难度，全部状态保存在本地 `StorageManager`，不请求远程、不与后端同步。
+
+**存储字段**（键 `dongdong-naojin/daily-progress`）：
+
+| 字段 | 类型 | 含义 |
+| ---- | ---- | ---- |
+| `date` | string | 上次进入游戏的本地日期 `YYYY-MM-DD`，用于判定每日重置 |
+| `cycleLevel` | 1～5 | 当前周期难度等级，每日首次进入重置为 1 |
+| `cleared` | GameId[] | 当前周期已成功通关的玩法 id（去重），集齐 11 种即完成一轮 |
+
+**状态流转**：
+
+1. **每日重置**：每次读取状态时若 `date !== 今天`，写回 `{ date: today, cycleLevel: 1, cleared: [] }`，从最简单层级 L1 重新开始。
+2. **下一局决策** `nextChallenge()`：候选 = 11 种玩法中不在 `cleared` 内的项；若候选为空，说明本轮已集齐，`cycleLevel = min(cycleLevel + 1, 5)`、清空 `cleared` 并持久化（升轮），候选重置为全部 11 种；再从候选随机选 `gameId`，难度取当前 `cycleLevel`。
+3. **通关登记** `markCleared(gameId)`：仅在 `GameResult.success === true` 时由游戏页调用，去重加入 `cleared` 并持久化；失败不调用、不推进。
+4. **难度上限**：`cycleLevel` 达到 5 后继续通关不再提升。
+
+**接入点**：首页 `startTraining()` 取首局挑战；`GamePageUI` 在 `finish()` 成功分支登记通关、在结算对话框与 `restart()` 中取下一局挑战。debug 手动选局（`trackProgress: false`）绕过该状态机，保持原随机行为，不污染正式进度。损坏的存储值（非法 `cycleLevel`、非法 / 重复 `cleared` 项、缺失 `date`）在读取时自动规范化，不会崩溃。
 
 ## 玩法规格与难度递进
 
@@ -103,7 +124,7 @@ class DifficultyManager {
 
 ## 单局流程与计分
 
-1. 会话开始时 `DifficultyManager.roll()` 得到隐藏难度。
+1. 会话开始时由 `DailyProgressManager.nextChallenge()` 得到隐藏难度与下一局玩法；仅 debug 手动选局才使用 `DifficultyManager.roll()`。
 2. `GameFactory.create(gameId, difficulty)` 创建玩法实例并调用 `start()`。
 3. 游戏页打开设置对话框时调用 `pause()`，关闭后 `resume()`，倒计时同步暂停。
 4. 结束时 `finish()` 返回 `GameResult`；`ScoreManager` 按下式计分并送入结算对话框。
@@ -140,6 +161,10 @@ A/T/P 为 0～1 的比率。失败不扣分、不惩罚，失败结算展示鼓�
 
 分享优先使用本地内置图片与文案，后台分享配置可用时覆盖默认卡片；分享文案不得出现难度与倍率信息。分享入口：首页分享按钮与结算对话框「分享」。
 
+## 启动页时序与生命周期
+
+`LoadingClock` 以单调毫秒时钟计算展示进度，1000ms 到期回调只触发一次首页切换，帧更新仅负责刷新进度。首页先在启动页下层构建，启动页通过 `UIOpacity` 在 0.24 秒内淡出，过渡期间阻止输入。`LoadingUI.onDestroy()` 清除到期回调、停止时钟和 tween，销毁 `loading-root` 并清空引用，避免残留回调与节点。
+
 ## 弱后台降级
 
 `CloudManager.call<T>(fn)` 以 3 秒超时（`Promise.race`）加 try/catch 兜底，失败返回 `null`；`warmupInBackground()` 在启动后静默预热，启动页不等待任何网络请求。
@@ -161,6 +186,7 @@ A/T/P 为 0～1 的比率。失败不扣分、不惩罚，失败结算展示鼓�
 | ---- | ---- |
 | 设置 | 字号档位、音效音量、音乐音量 |
 | 累计分 | 历史训练累计得分 |
+| 每日进度 | 当日周期难度等级与已通关玩法集合（`DailyProgressManager`，键 `dongdong-naojin/daily-progress`），每日首次进入重置 |
 | 本地排行 | 无开放数据域时的本地成绩记录 |
 | 图片缓存 | G08 下发色觉图片（`ImageCacheManager`） |
 

@@ -1,36 +1,76 @@
-import { Color, Graphics, Label, Node, tween, Vec3 } from "cc";
+import {
+    Color,
+    Graphics,
+    Label,
+    Node,
+    Rect,
+    resources,
+    Size,
+    Sprite,
+    SpriteFrame,
+    Texture2D,
+    tween,
+    Vec3,
+    view,
+} from "cc";
 import { addLabel, addNode, addPressFeedback, BAR_BORDER, GREEN, WHITE } from "./ui-builder.ts";
 import { FLIP_BACK_DELAY_MS, MemoryFlipGame } from "../mini-games/memory-flip/memory-flip-game.ts";
-import { FLIP_SYMBOLS } from "../mini-games/memory-flip/deck.ts";
+import { FLIP_PATTERNS } from "../mini-games/memory-flip/deck.ts";
+import type { FlipAtlasId } from "../mini-games/memory-flip/deck.ts";
 
 const PLACEHOLDER = new Color().fromHEX("#C9B69C");
-const SYMBOL_COLORS = [
-    "#FF7A00",
-    "#1AAD19",
-    "#4A7EA8",
-    "#B26A00",
-    "#6A4C93",
-    "#A64D4D",
-    "#2E7D32",
-    "#D2691E",
-    "#4682B4",
-    "#8B5CF6",
-].map((hex) => new Color().fromHEX(hex));
 
 const BOARD_INNER_WIDTH = 606;
 const BOARD_INNER_HEIGHT = 632;
 const CARD_GAP = 16;
 const CARD_MAX_SIZE = 240;
+const ICON_MAX_RATIO = 0.78;
 
 interface CardRef {
     index: number;
     node: Node;
     graphics: Graphics;
-    label: Label;
+    backLabel: Label;
+    icon: Node;
     check: Node;
     size: number;
     baseX: number;
     baseY: number;
+}
+
+function loadAtlas(atlas: FlipAtlasId): Promise<Texture2D> {
+    return new Promise((resolve, reject) => {
+        resources.load(`memory-flip/${atlas}/texture`, Texture2D, (error, texture) => {
+            if (error) {
+                reject(error);
+                return;
+            }
+            resolve(texture);
+        });
+    });
+}
+
+export async function loadMemoryFlipFrames(): Promise<ReadonlyMap<string, SpriteFrame>> {
+    const [fourLegTexture, zeroLegTexture] = await Promise.all([
+        loadAtlas("4leg"),
+        loadAtlas("0leg"),
+    ]);
+    const textures: Record<FlipAtlasId, Texture2D> = {
+        "4leg": fourLegTexture,
+        "0leg": zeroLegTexture,
+    };
+    const frames = new Map<string, SpriteFrame>();
+    FLIP_PATTERNS.forEach((pattern) => {
+        const { width, height } = pattern.rect;
+        const frame = new SpriteFrame(`memory-flip-${pattern.id}`);
+        frame.reset({
+            texture: textures[pattern.atlas],
+            rect: new Rect(pattern.rect.x, pattern.rect.y, width, height),
+            originalSize: new Size(width, height),
+        });
+        frames.set(pattern.id, frame);
+    });
+    return frames;
 }
 
 export interface BoardCallbacks {
@@ -41,6 +81,7 @@ export interface BoardCallbacks {
 export class MemoryFlipBoard {
     private readonly game: MemoryFlipGame;
     private readonly deck: readonly string[];
+    private readonly frames: ReadonlyMap<string, SpriteFrame>;
     private readonly callbacks: BoardCallbacks;
     private readonly cards: CardRef[] = [];
     private readonly matched = new Set<number>();
@@ -52,12 +93,14 @@ export class MemoryFlipBoard {
         parent: Node,
         game: MemoryFlipGame,
         deck: readonly string[],
+        frames: ReadonlyMap<string, SpriteFrame>,
         rows: number,
         cols: number,
         callbacks: BoardCallbacks,
     ) {
         this.game = game;
         this.deck = deck;
+        this.frames = frames;
         this.callbacks = callbacks;
         this.build(parent, rows, cols);
     }
@@ -71,8 +114,12 @@ export class MemoryFlipBoard {
     }
 
     private build(parent: Node, rows: number, cols: number): void {
+        const availableWidth = Math.min(
+            BOARD_INNER_WIDTH,
+            view.getVisibleSize().width - CARD_GAP * 2,
+        );
         const size = Math.min(
-            (BOARD_INNER_WIDTH - CARD_GAP * (cols - 1)) / cols,
+            (availableWidth - CARD_GAP * (cols - 1)) / cols,
             (BOARD_INNER_HEIGHT - CARD_GAP * (rows - 1)) / rows,
             CARD_MAX_SIZE,
         );
@@ -95,14 +142,32 @@ export class MemoryFlipBoard {
     ): CardRef {
         const node = addNode(parent, `card-${index}`, size, size, x, y);
         const graphics = node.addComponent(Graphics);
-        const label = addLabel(node, "?", size * 0.4, PLACEHOLDER, 0, 0);
+        const patternId = this.deck[index];
+        const frame = patternId === undefined ? undefined : this.frames.get(patternId);
+        if (frame === undefined) throw new Error(`animal frame missing: ${patternId ?? index}`);
+        const maxIconSize = size * ICON_MAX_RATIO;
+        const { width, height } = frame.rect;
+        const scale = Math.min(maxIconSize / width, maxIconSize / height);
+        const icon = addNode(
+            node,
+            `animal-${patternId}`,
+            width * scale,
+            height * scale,
+            0,
+            0,
+        );
+        const sprite = icon.addComponent(Sprite);
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        sprite.spriteFrame = frame;
+        const backLabel = addLabel(node, "?", size * 0.38, PLACEHOLDER, 0, 0);
         const check = addLabel(node, "✓", 28, GREEN, size / 2 - 24, size / 2 - 24).node;
         check.active = false;
         const card: CardRef = {
             index,
             node,
             graphics,
-            label,
+            backLabel,
+            icon,
             check,
             size,
             baseX: x,
@@ -154,7 +219,7 @@ export class MemoryFlipBoard {
                 const firstCard = this.cards[first];
                 if (firstCard !== undefined) this.renderCard(firstCard);
             }
-            this.callbacks.onStatus("翻牌配对，找到相同的图案");
+            this.callbacks.onStatus("翻牌配对，找到相同的动物头像");
         }, FLIP_BACK_DELAY_MS);
     }
 
@@ -169,16 +234,10 @@ export class MemoryFlipBoard {
         card.graphics.roundRect(-side / 2, -side / 2, side, side, 20);
         card.graphics.fill();
         card.graphics.stroke();
-        const symbol = this.deck[card.index] ?? "?";
-        card.label.string = faceUp ? symbol : "?";
-        card.label.fontSize = faceUp ? side * 0.42 : side * 0.38;
-        card.label.color = faceUp ? this.colorFor(symbol) : PLACEHOLDER;
+        card.icon.active = faceUp;
+        card.backLabel.node.active = !faceUp;
+        card.backLabel.fontSize = side * 0.38;
         card.check.active = isMatched;
-    }
-
-    private colorFor(symbol: string): Color {
-        const index = FLIP_SYMBOLS.indexOf(symbol);
-        return SYMBOL_COLORS[(index >= 0 ? index : 0) % SYMBOL_COLORS.length];
     }
 
     private pop(card: CardRef): void {

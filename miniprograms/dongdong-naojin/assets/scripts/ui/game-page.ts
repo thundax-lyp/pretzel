@@ -12,6 +12,10 @@ import type { GameId, GameResult, DifficultyLevel } from "../data/game-config.ts
 import { createBrainGame } from "../game/game-factory.ts";
 import { pickNextGame } from "../game/game-picker.ts";
 import { DifficultyManager } from "../game/difficulty-manager.ts";
+import {
+    DailyProgressManager,
+    type DailyChallenge,
+} from "../game/daily-progress.ts";
 import { GameManager } from "../core/game-manager.ts";
 import {
     MEMORY_FLIP_LAYOUTS,
@@ -19,7 +23,7 @@ import {
 } from "../mini-games/memory-flip/memory-flip-game.ts";
 import { buildDeck } from "../mini-games/memory-flip/deck.ts";
 import { registerBuiltInGames } from "../mini-games/register-games.ts";
-import { MemoryFlipBoard } from "./memory-flip-board.ts";
+import { loadMemoryFlipFrames, MemoryFlipBoard } from "./memory-flip-board.ts";
 import {
     SEQUENCE_TRACE_LIMITS,
     SequenceTraceGame,
@@ -69,8 +73,11 @@ import {
     FIND_DIFFERENCE_LIMITS,
     FindDifferenceGame,
 } from "../mini-games/find-difference/find-difference-game.ts";
-import { buildSceneQuestion } from "../mini-games/find-difference/find-difference-scene.ts";
-import { FindDifferenceBoard } from "./find-difference-board.ts";
+import { buildFindDifferenceQuestion } from "../mini-games/find-difference/find-difference-pool.ts";
+import {
+    FindDifferenceBoard,
+    loadFindDifferenceFrames,
+} from "./find-difference-board.ts";
 import { GameSettingsDialog } from "./game-settings-dialog.ts";
 import { ResultDialog } from "./result-dialog.ts";
 import { RankDialog } from "./rank-dialog.ts";
@@ -363,6 +370,8 @@ interface PlayableGame {
 export interface GamePageOptions {
     gameId: GameId;
     difficulty: DifficultyLevel;
+    /** 默认 true：正式训练计入每日进度；debug 手动选局传 false 保持原随机行为 */
+    trackProgress?: boolean;
     onHome?: () => void;
     onFinish?: (result: GameResult) => void;
 }
@@ -370,6 +379,7 @@ export interface GamePageOptions {
 @ccclass("GamePageUI")
 export class GamePageUI extends Component {
     private readonly manager = new GameManager();
+    private readonly daily = new DailyProgressManager();
     private options: GamePageOptions | null = null;
     private game: PlayableGame | null = null;
     private board: { dispose(): void } | null = null;
@@ -388,12 +398,15 @@ export class GamePageUI extends Component {
     private pendingNextGameId: GameId | null = null;
     private pendingNextDifficulty: DifficultyLevel | null = null;
     private ended = false;
+    private roundVersion = 0;
+    private lastFindDifferenceId: string | null = null;
     private timeLimitMs = 1;
     private lastRatio = -1;
     private lastSecond = -1;
 
     open(options: GamePageOptions): void {
         this.options = options;
+        this.lastFindDifferenceId = null;
         this.manager.restoreSessionScore();
         this.buildUi();
         this.beginRound();
@@ -407,6 +420,7 @@ export class GamePageUI extends Component {
     }
 
     onDestroy(): void {
+        this.roundVersion += 1;
         this.board?.dispose();
         this.board = null;
         this.game?.destroy();
@@ -516,6 +530,7 @@ export class GamePageUI extends Component {
     private beginRound(): void {
         const options = this.options;
         if (options === null) return;
+        const roundVersion = ++this.roundVersion;
         registerBuiltInGames();
         this.ended = false;
         this.lastRatio = -1;
@@ -530,7 +545,13 @@ export class GamePageUI extends Component {
 
         try {
             if (options.gameId === "G01") {
-                this.startMemoryFlip(options.difficulty);
+                this.setStatus("动物图案加载中…");
+                void this.startMemoryFlip(options.difficulty, roundVersion).catch(() => {
+                    if (!this.isCurrentRound(roundVersion)) return;
+                    this.ended = true;
+                    this.setStatus("玩法加载失败");
+                    this.openResultDialog(undefined, "玩法加载失败，请稍后再试");
+                });
             } else if (options.gameId === "G02") {
                 this.startSequenceTrace(options.difficulty);
             } else if (options.gameId === "G03") {
@@ -550,7 +571,12 @@ export class GamePageUI extends Component {
             } else if (options.gameId === "G10") {
                 this.startMaze(options.difficulty);
             } else if (options.gameId === "G11") {
-                this.startFindDifference(options.difficulty);
+                void this.startFindDifference(options.difficulty, roundVersion).catch(() => {
+                    if (!this.isCurrentRound(roundVersion)) return;
+                    this.ended = true;
+                    this.setStatus("玩法加载失败");
+                    this.openResultDialog(undefined, "玩法加载失败，请稍后再试");
+                });
             } else {
                 throw new Error(`game not playable yet: ${options.gameId}`);
             }
@@ -561,7 +587,16 @@ export class GamePageUI extends Component {
         }
     }
 
-    private startMemoryFlip(difficulty: DifficultyLevel): void {
+    private isCurrentRound(roundVersion: number): boolean {
+        return roundVersion === this.roundVersion && this.node.isValid;
+    }
+
+    private async startMemoryFlip(
+        difficulty: DifficultyLevel,
+        roundVersion: number,
+    ): Promise<void> {
+        const frames = await loadMemoryFlipFrames();
+        if (!this.isCurrentRound(roundVersion)) return;
         const game = createBrainGame({
             gameId: "G01",
             difficulty,
@@ -572,13 +607,21 @@ export class GamePageUI extends Component {
         this.game = game;
         this.timeLimitMs = layout.timeLimitMs;
         const boardNode = this.ensureBoardNode();
-        this.board = new MemoryFlipBoard(boardNode, game, deck, layout.rows, layout.cols, {
-            onStatus: (text) => this.setStatus(text),
-            onSolved: () => this.finish(),
-        });
+        this.board = new MemoryFlipBoard(
+            boardNode,
+            game,
+            deck,
+            frames,
+            layout.rows,
+            layout.cols,
+            {
+                onStatus: (text) => this.setStatus(text),
+                onSolved: () => this.finish(),
+            },
+        );
         game.start();
         this.renderTimer(this.timeLimitMs);
-        this.setStatus("翻牌配对，找到相同的图案");
+        this.setStatus("翻牌配对，找到相同的动物头像");
     }
 
     private startSequenceTrace(difficulty: DifficultyLevel): void {
@@ -757,22 +800,39 @@ export class GamePageUI extends Component {
         this.setStatus("按住左上角小老头，滑到右下角");
     }
 
-    private startFindDifference(difficulty: DifficultyLevel): void {
+    private async startFindDifference(
+        difficulty: DifficultyLevel,
+        roundVersion: number,
+    ): Promise<void> {
+        const built = buildFindDifferenceQuestion(
+            difficulty,
+            Math.random,
+            this.lastFindDifferenceId,
+        );
+        const frames = await loadFindDifferenceFrames(built.entry);
+        if (!this.isCurrentRound(roundVersion)) return;
+        this.lastFindDifferenceId = built.entry.id;
         const game = createBrainGame({
             gameId: "G11",
             difficulty,
         }) as FindDifferenceGame;
-        const scene = buildSceneQuestion(difficulty);
-        game.loadQuestion(scene.question);
+        game.loadQuestion(built.question);
         this.game = game;
         this.timeLimitMs = FIND_DIFFERENCE_LIMITS[difficulty].timeLimitMs;
         game.start();
         const boardNode = this.ensureBoardNode();
-        this.board = new FindDifferenceBoard(boardNode, game, scene.base, scene.variant, {
-            onSolved: () => this.finish(),
-        });
+        this.board = new FindDifferenceBoard(
+            boardNode,
+            game,
+            built.entry,
+            built.swap,
+            frames,
+            {
+                onSolved: () => this.finish(),
+            },
+        );
         this.renderTimer(this.timeLimitMs);
-        this.setStatus("找一找两幅图哪里不一样");
+        this.setStatus(`找一找「${built.entry.name}」两幅图哪里不一样`);
     }
 
     private renderTimer(remainingMs: number): void {
@@ -801,6 +861,9 @@ export class GamePageUI extends Component {
         if (result.success) {
             this.manager.addSessionScore(result.score);
             this.updateScoreLabel();
+            if (this.options?.trackProgress !== false) {
+                this.daily.markCleared(result.gameId);
+            }
         }
         this.board?.dispose();
         this.board = null;
@@ -812,10 +875,18 @@ export class GamePageUI extends Component {
     private openResultDialog(result?: GameResult, errorMessage?: string): void {
         this.closeResultDialog();
         const current = this.options?.gameId;
-        this.pendingNextGameId =
-            current === undefined ? null : pickNextGame(current, PLAYABLE_GAMES);
-        this.pendingNextDifficulty =
-            this.pendingNextGameId === null ? null : DifficultyManager.roll();
+        const trackProgress = this.options?.trackProgress !== false;
+        let next: DailyChallenge | null = null;
+        if (trackProgress) {
+            next = this.daily.nextChallenge();
+        } else if (current !== undefined) {
+            next = {
+                gameId: pickNextGame(current, PLAYABLE_GAMES),
+                difficulty: DifficultyManager.roll(),
+            };
+        }
+        this.pendingNextGameId = next === null ? null : next.gameId;
+        this.pendingNextDifficulty = next === null ? null : next.difficulty;
         this.resultDialog = new ResultDialog(this.node, {
             success: result?.success ?? false,
             result,
@@ -842,9 +913,21 @@ export class GamePageUI extends Component {
         this.closeResultDialog();
         const options = this.options;
         if (options === null) return;
-        options.gameId =
-            this.pendingNextGameId ?? pickNextGame(options.gameId, PLAYABLE_GAMES);
-        options.difficulty = this.pendingNextDifficulty ?? DifficultyManager.roll();
+        const trackProgress = options.trackProgress !== false;
+        if (
+            this.pendingNextGameId !== null &&
+            this.pendingNextDifficulty !== null
+        ) {
+            options.gameId = this.pendingNextGameId;
+            options.difficulty = this.pendingNextDifficulty;
+        } else if (trackProgress) {
+            const next = this.daily.nextChallenge();
+            options.gameId = next.gameId;
+            options.difficulty = next.difficulty;
+        } else {
+            options.gameId = pickNextGame(options.gameId, PLAYABLE_GAMES);
+            options.difficulty = DifficultyManager.roll();
+        }
         this.pendingNextGameId = null;
         this.pendingNextDifficulty = null;
         this.rebuildUi();
@@ -882,7 +965,7 @@ export class GamePageUI extends Component {
     }
 
     private share(): void {
-        shareGame("动动脑筋，一起来挑战！", (message) =>
+        shareGame("每日动动脑，一起来挑战！", (message) =>
             showToast(this.node, message),
         );
     }

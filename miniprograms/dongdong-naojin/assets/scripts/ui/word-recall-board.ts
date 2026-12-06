@@ -194,7 +194,7 @@ export class WordRecallBoard {
     private handleSubmit(): void {
         if (this.disposed || this.locked || this.phase !== "recall") return;
         const options = this.game.getOptions();
-        const chosen = [...this.selected].map((index) => options[index]);
+        const chosen = Array.from(this.selected).map((index) => options[index]);
         const outcome = this.game.submit(chosen);
         if (outcome === "ignored") return;
         this.locked = true;

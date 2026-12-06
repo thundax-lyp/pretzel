@@ -34,7 +34,7 @@ function buildOptions(answer: number, random: () => number): number[] {
         options.add(fallback);
         fallback += 1;
     }
-    const list = [...options];
+    const list = Array.from(options);
     for (let index = list.length - 1; index > 0; index -= 1) {
         const target = Math.floor(random() * (index + 1));
         const swap = list[index];

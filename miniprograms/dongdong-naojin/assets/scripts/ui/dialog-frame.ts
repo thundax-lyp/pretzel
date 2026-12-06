@@ -66,13 +66,15 @@ export function showToast(host: Node, message: string): void {
     const previous = host.getChildByName("dialog-toast");
     if (previous !== null) previous.destroy();
     const toast = addGraphics(host, 420, 88, 0, -500);
-    toast.node.name = "dialog-toast";
+    const toastNode = toast.node;
+    if (toastNode === null || !toastNode.isValid) return;
+    toastNode.name = "dialog-toast";
     toast.fillColor = new Color(31, 31, 31, 235);
     toast.roundRect(-210, -44, 420, 88, 20);
     toast.fill();
-    toast.node.addComponent(BlockInputEvents);
-    addLabel(toast.node, message, 30, WHITE, 0, 0);
+    toastNode.addComponent(BlockInputEvents);
+    addLabel(toastNode, message, 30, WHITE, 0, 0);
     setTimeout(() => {
-        if (toast.node.isValid) toast.node.destroy();
+        if (toastNode.isValid) toastNode.destroy();
     }, 1600);
 }

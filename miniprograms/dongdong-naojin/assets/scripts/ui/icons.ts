@@ -181,3 +181,29 @@ export function drawSprout(g: Graphics, radius: number): void {
     g.roundRect(-38 * f, -92 * f, 76 * f, 10 * f, 5 * f);
     g.fill();
 }
+
+export function drawBugIcon(g: Graphics, size: number, color: Color): void {
+    const f = size / 48;
+    g.strokeColor = color;
+    g.lineWidth = 3.5 * f;
+    g.lineCap = Graphics.LineCap.ROUND;
+    g.ellipse(0, 2 * f, 11 * f, 14 * f);
+    g.stroke();
+    g.moveTo(0, -11 * f);
+    g.lineTo(0, 16 * f);
+    g.stroke();
+    g.moveTo(-4 * f, -11 * f);
+    g.lineTo(-9 * f, -19 * f);
+    g.moveTo(4 * f, -11 * f);
+    g.lineTo(9 * f, -19 * f);
+    g.stroke();
+    g.moveTo(-11 * f, 0);
+    g.lineTo(-18 * f, -3 * f);
+    g.moveTo(-11 * f, 6 * f);
+    g.lineTo(-18 * f, 9 * f);
+    g.moveTo(11 * f, 0);
+    g.lineTo(18 * f, -3 * f);
+    g.moveTo(11 * f, 6 * f);
+    g.lineTo(18 * f, 9 * f);
+    g.stroke();
+}

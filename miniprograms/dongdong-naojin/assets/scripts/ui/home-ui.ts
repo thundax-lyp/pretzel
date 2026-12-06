@@ -17,16 +17,20 @@ import {
     WHITE,
 } from "./ui-builder.ts";
 import {
+    drawBugIcon,
     drawBulbIcon,
     drawGearIcon,
     drawRankingIcon,
     drawShareIcon,
 } from "./icons.ts";
+import { DebugGameDialog } from "./debug-game-dialog.ts";
+import { isDevEnvironment } from "../platform/dev-env.ts";
+import type { DifficultyLevel, GameId } from "../data/game-config.ts";
 import { SettingsStore } from "./settings-store.ts";
 import { SettingsDialog } from "./settings-dialog.ts";
 import { RankDialog } from "./rank-dialog.ts";
-import { GamePageUI, PLAYABLE_GAMES } from "./game-page.ts";
-import { DifficultyManager } from "../game/difficulty-manager.ts";
+import { GamePageUI } from "./game-page.ts";
+import { DailyProgressManager } from "../game/daily-progress.ts";
 
 const { ccclass } = _decorator;
 
@@ -37,6 +41,7 @@ export class HomeUI extends Component {
     private readonly store = new SettingsStore();
     private dialog: SettingsDialog | null = null;
     private rankDialog: RankDialog | null = null;
+    private debugDialog: DebugGameDialog | null = null;
     private rootNode: Node | null = null;
     private gameNode: Node | null = null;
     private fontScale = 1;
@@ -70,10 +75,10 @@ export class HomeUI extends Component {
         this.rootNode = null;
         const node = addNode(this.node, "game-page", 0, 0, 0, 0);
         const page = node.addComponent(GamePageUI);
-        const gameId = PLAYABLE_GAMES[Math.floor(Math.random() * PLAYABLE_GAMES.length)];
+        const challenge = new DailyProgressManager().nextChallenge();
         page.open({
-            gameId,
-            difficulty: DifficultyManager.roll(),
+            gameId: challenge.gameId,
+            difficulty: challenge.difficulty,
             onHome: () => {
                 node.destroy();
                 this.gameNode = null;
@@ -94,6 +99,7 @@ export class HomeUI extends Component {
     }
 
     private buildRoot(): void {
+        new DailyProgressManager().getSnapshot();
         const root = addNode(this.node, "home-root", 0, 0, 0, 0);
         const widget = root.addComponent(Widget);
         widget.isAlignLeft = true;
@@ -109,6 +115,7 @@ export class HomeUI extends Component {
         this.paintSettingsPill(root);
         this.paintLogo(root);
         this.paintActions(root);
+        if (isDevEnvironment()) this.paintDebugButton(root);
     }
 
     private paintBackground(root: Node): void {
@@ -163,7 +170,7 @@ export class HomeUI extends Component {
         drawBulbIcon(bulb, 96, WHITE);
 
         addTitle(root, 0, 43, 88 * this.fontScale);
-        addLabel(root, "每天动动脑，快乐每一天", 36 * this.fontScale, BROWN, 0, -33);
+        addLabel(root, "清醒活到老", 36 * this.fontScale, BROWN, 0, -33);
     }
 
     private paintActions(root: Node): void {
@@ -195,5 +202,47 @@ export class HomeUI extends Component {
         const rankingIcon = addGraphics(ranking, 38, 38, -66, 0);
         drawRankingIcon(rankingIcon, 38, ORANGE);
         addLabel(ranking, "排行榜", 40 * this.fontScale, ORANGE, 25, 0);
+    }
+
+    private paintDebugButton(root: Node): void {
+        const pill = addButton(root, "debug-button", 216, 104, 186, 559, {
+            radius: 52,
+            fill: INK,
+            onPress: () => this.openDebugDialog(),
+        });
+        const bug = addGraphics(pill, 40, 40, -58, 0);
+        drawBugIcon(bug, 40, WHITE);
+        addLabel(pill, "调试模式", 30 * this.fontScale, WHITE, 28, 0);
+    }
+
+    private openDebugDialog(): void {
+        if (this.debugDialog !== null && this.debugDialog.isOpen()) return;
+        this.debugDialog = new DebugGameDialog(this.node, {
+            onSelect: (selection) =>
+                this.startDebugGame(selection.gameId, selection.difficulty),
+            onClosed: () => {
+                this.debugDialog = null;
+            },
+        });
+        this.debugDialog.open();
+    }
+
+    private startDebugGame(gameId: GameId, difficulty: DifficultyLevel): void {
+        if (this.gameNode !== null) return;
+        this.rootNode?.destroy();
+        this.rootNode = null;
+        const node = addNode(this.node, "game-page", 0, 0, 0, 0);
+        const page = node.addComponent(GamePageUI);
+        page.open({
+            gameId,
+            difficulty,
+            trackProgress: false,
+            onHome: () => {
+                node.destroy();
+                this.gameNode = null;
+                this.rebuild();
+            },
+        });
+        this.gameNode = node;
     }
 }

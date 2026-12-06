@@ -12,12 +12,12 @@
 
 - [Flip Zoo 玩法与产品需求](01-requirements/FLIP-ZOO-REQUIREMENTS.md)
 - [三缺一吗玩法与产品需求](01-requirements/MAHJONG-MATCH-REQUIREMENTS.md)
-- [动动脑筋玩法与产品需求](01-requirements/DONGDONG-NAOJIN-REQUIREMENTS.md)
+- [每日动动脑玩法与产品需求](01-requirements/DONGDONG-NAOJIN-REQUIREMENTS.md)
 
 ## 设计
 
-- [动动脑筋游戏设计](30-designs/DONGDONG-NAOJIN-DESIGN.md)
-- [动动脑筋素材清单](30-designs/DONGDONG-NAOJIN-ASSET-INVENTORY.md)
+- [每日动动脑游戏设计](30-designs/DONGDONG-NAOJIN-DESIGN.md)
+- [每日动动脑素材清单](30-designs/DONGDONG-NAOJIN-ASSET-INVENTORY.md)
 - [三缺一吗素材清单](30-designs/MAHJONG-MATCH-ASSET-INVENTORY.md)
 - [三缺一吗音频设计](30-designs/MAHJONG-MATCH-AUDIO.md)
 - [Flip Zoo 游戏设计](30-designs/FLIP-ZOO-DESIGN.md)

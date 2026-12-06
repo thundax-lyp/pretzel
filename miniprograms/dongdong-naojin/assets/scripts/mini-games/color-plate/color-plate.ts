@@ -49,7 +49,7 @@ export function buildColorPlateQuestions(
         for (let offset = 1; offset <= 9 && options.size < 4; offset += 1) {
             options.add((digit + offset) % 10);
         }
-        const list = [...options];
+        const list = Array.from(options);
         for (let cursor = list.length - 1; cursor > 0; cursor -= 1) {
             const target = Math.floor(random() * (cursor + 1));
             const swap = list[cursor];
