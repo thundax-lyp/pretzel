@@ -68,14 +68,23 @@ export class HomeUI extends Component {
 
     private openSettings(): void {
         if (this.dialog !== null && this.dialog.isOpen()) return;
-        this.dialog = new SettingsDialog(this.node, this.store, {
-            onFontScaleChanged: () => this.rebuild(),
+        let fontChanged = false;
+        const dialog = new SettingsDialog(this.node, this.store, {
+            onFontScaleChanged: () => {
+                // 字体变更推迟到对话框关闭后再重建，避免首页根节点盖住仍打开的对话框。
+                fontChanged = true;
+            },
             onClosed: () => {
-                this.dialog = null;
+                if (this.dialog === dialog) this.dialog = null;
                 this.audio?.syncVolumes();
+                if (fontChanged) {
+                    fontChanged = false;
+                    this.rebuild();
+                }
             },
         });
-        this.dialog.open();
+        this.dialog = dialog;
+        dialog.open();
     }
 
     private startTraining(): void {
@@ -113,6 +122,7 @@ export class HomeUI extends Component {
     private buildRoot(): void {
         new DailyProgressManager().getSnapshot();
         const root = addNode(this.node, "home-root", 0, 0, 0, 0);
+        root.setSiblingIndex(0);
         const widget = root.addComponent(Widget);
         widget.isAlignLeft = true;
         widget.isAlignRight = true;
