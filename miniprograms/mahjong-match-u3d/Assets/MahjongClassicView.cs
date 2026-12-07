@@ -16,6 +16,8 @@ internal sealed class MahjongClassicView
     private readonly Texture2D tools = Load("Classic/tools");
     private readonly Texture2D parityType = Load("Classic/parity-type");
     private readonly Texture2D labels = Load("Classic/labels");
+    private MahjongBoard measuredBoard;
+    private Vector2Int measuredViewport;
     private Rect board;
     private float tileScale;
     private float centerX;
@@ -43,18 +45,26 @@ internal sealed class MahjongClassicView
     internal static Rect Slot(int index) => At(119 + index * 60, 164, 55, 82);
     internal static Rect Tool(int index) => At(73 + index * 153, 1119, 145, 99);
 
-    public void Measure(MahjongBoard data)
+    public void Measure(MahjongBoard data) => Measure(data, new Vector2Int(Screen.width, Screen.height));
+
+    internal void Measure(MahjongBoard data, Vector2Int viewport)
     {
+        if (measuredBoard == data && measuredViewport == viewport) return;
+        measuredBoard = data;
+        measuredViewport = viewport;
+
         int minX = data.tiles.Min(tile => tile.x), maxX = data.tiles.Max(tile => tile.x);
         int minY = data.tiles.Min(tile => tile.y), maxY = data.tiles.Max(tile => tile.y);
         centerX = (minX + maxX) / 2f;
         centerY = (minY + maxY) / 2f;
         tileWidth = data.tileWidth;
         tileHeight = data.tileHeight;
-        Rect available = At(24, 310, 544, 758);
+        float horizontal = viewport.x / 592f;
+        float vertical = viewport.y / 1280f;
+        var available = new Rect(24 * horizontal, 310 * vertical, 544 * horizontal, 758 * vertical);
         float width = maxX - minX + tileWidth + 72;
         float height = maxY - minY + tileHeight + 72;
-        tileScale = Mathf.Min(available.width / width, At(0, 0, 0, 766).height / height);
+        tileScale = Mathf.Min(available.width / width, 766 * vertical / height);
         float frameHeight = Mathf.Min(height * tileScale, available.height);
         board = new Rect(available.x, available.center.y - frameHeight / 2, available.width, frameHeight);
     }

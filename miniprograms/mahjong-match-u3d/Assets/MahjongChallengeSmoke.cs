@@ -26,6 +26,21 @@ public static class MahjongChallengeSmoke
         }
 
         var board = MahjongChallenge.Deal(layouts[0], random);
+        var classic = new MahjongClassicView();
+        classic.Measure(board, new Vector2Int(592, 1280));
+        var original = classic.TileRect(board.tiles.Last());
+        classic.Measure(board, new Vector2Int(296, 640));
+        var resized = classic.TileRect(board.tiles.Last());
+        Require(Vector2.Distance(resized.center, original.center / 2) < 0.01f &&
+            Vector2.Distance(resized.size, original.size / 2) < 0.01f,
+            "Tile drawing and hit bounds must follow the current viewport");
+        classic.Measure(board, new Vector2Int(296, 1280));
+        Require(board.tiles.All(tile => {
+            var rect = classic.TileRect(tile);
+            return rect.xMin > 0 && rect.xMax < 296 && rect.yMin > 0 && rect.yMax < 1280;
+        }), "A narrow viewport must keep the entire pile reachable");
+        Debug.Log("MAHJONG_LAYOUT_OK: viewport resize updates the shared tile bounds.");
+
         var tools = new MahjongRound(board, false);
         var picked = board.tiles.Last();
         Require(tools.TryPick(picked) == null, "Could not take top tile");

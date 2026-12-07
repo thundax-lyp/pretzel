@@ -133,7 +133,6 @@ public sealed class MahjongTable : MonoBehaviour
         platform.CloseRank();
         resultRankRequested = false;
         round = new MahjongRound(initialBoard, tutorial, platform.SupportsToolShare());
-        classic.Measure(initialBoard);
         runs = 0;
         triples = 0;
         flying = null;
@@ -530,6 +529,7 @@ public sealed class MahjongTable : MonoBehaviour
     private void PickAt(Vector2 pointer)
     {
         if (flying != null) return;
+        classic.Measure(initialBoard);
         var guiPoint = new Vector2(pointer.x, Screen.height - pointer.y);
         var tiles = MahjongClassicView.PaintOrder(round);
         MahjongTile tile = null;
@@ -589,8 +589,11 @@ public sealed class MahjongTable : MonoBehaviour
         if (atHome)
             homeView.DrawHome(platformNotice);
         else
+        {
+            classic.Measure(initialBoard);
             classic.Draw(round, new MahjongDisplay(Face, tutorial, Hint(), flying,
                 (Time.unscaledTime - flightStart) / FlightTime));
+        }
 
         if (ShowingResult && !atHome)
         {
