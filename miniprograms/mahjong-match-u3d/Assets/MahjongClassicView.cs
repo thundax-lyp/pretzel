@@ -134,18 +134,29 @@ internal sealed class MahjongClassicView
         }
         else
         {
-            var counts = new[] { round.ShuffleUses, round.ClearUses, round.UndoUses };
             var available = new[] { round.CanShuffle, round.CanClear, round.CanUndo };
             for (int index = 0; index < 3; index++)
             {
                 Rect target = Tool(index);
-                if (!available[index]) GUI.color = new Color(0.63f, 0.68f, 0.65f);
+                var tool = (MahjongTool)index;
+                bool claimable = round.CanClaimTool(tool);
+                if (!available[index] && !claimable) GUI.color = new Color(0.63f, 0.68f, 0.65f);
                 Atlas(target, tools, new Rect(index * 320, 156, 320, 220));
                 GUI.color = Color.white;
                 Rounded(new Rect(target.xMax - target.width * 0.23f, target.y + 3, target.width * 0.18f,
                     target.height * 0.27f), 10, Jade);
-                Digit((char)('0' + counts[index]), new Rect(target.xMax - target.width * 0.18f, target.y + 6,
-                    target.width * 0.09f, target.height * 0.22f), Color.white);
+                var digit = new Rect(target.xMax - target.width * 0.18f, target.y + 6,
+                    target.width * 0.09f, target.height * 0.22f);
+                if (claimable)
+                {
+                    float stroke = digit.width * 0.12f;
+                    float plusX = digit.x - stroke * 0.5f;
+                    float y = digit.center.y;
+                    float size = stroke * 4;
+                    Rounded(new Rect(plusX - size / 2, y - stroke / 2, size, stroke), 0, Color.white);
+                    Rounded(new Rect(plusX - stroke / 2, y - size / 2, stroke, size), 0, Color.white);
+                }
+                Digit(claimable ? '1' : (char)('0' + round.ToolUses(tool)), digit, Color.white);
             }
         }
     }

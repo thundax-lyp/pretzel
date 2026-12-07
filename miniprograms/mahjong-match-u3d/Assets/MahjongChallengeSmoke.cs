@@ -57,6 +57,43 @@ public static class MahjongChallengeSmoke
             failed.FinishPick();
         }
         Require(failed.Stuck && !failed.CanUndo && !failed.CanClear, "Full tray must end the challenge");
+        var recoverable = new MahjongRound(failBoard, false, true);
+        for (int i = 0; i < 3; i++)
+        {
+            Require(recoverable.TryPick(failBoard.tiles[0]) == null, "Could not pick for undo");
+            recoverable.FinishPick();
+            Require(recoverable.Undo(), "Could not exhaust the free undo uses");
+        }
+        Require(recoverable.TryPick(failBoard.tiles[0]) == null, "Could not pick for clear");
+        recoverable.FinishPick();
+        Require(recoverable.ClearTray() == 1, "Could not exhaust the free clear use");
+        foreach (var tile in failBoard.tiles.Skip(1))
+        {
+            Require(recoverable.TryPick(tile) == null, "Could not construct empty pile");
+            recoverable.FinishPick();
+        }
+        Require(recoverable.Board.Count == 0 && recoverable.Tray.Count == 5 &&
+            !recoverable.CanClear && !recoverable.CanUndo && !recoverable.Stuck,
+            "An empty pile must allow a share recovery");
+        Require(recoverable.ClaimTool(MahjongTool.Clear) && recoverable.ClearTray() == 3,
+            "A share return must restore one clear use");
+        Require(!recoverable.ClaimTool(MahjongTool.Clear) && recoverable.Stuck,
+            "A consumed share reward cannot be claimed again");
+        var replay = new MahjongRound(board, false, true);
+        Require(replay.ShuffleBoard() && replay.ShuffleBoard(), "Could not exhaust shuffle");
+        Require(replay.ClaimTool(MahjongTool.Shuffle) && replay.ShuffleBoard() &&
+            !replay.ClaimTool(MahjongTool.Shuffle), "Shuffle reward must be single-use");
+        for (int i = 0; i < 4; i++)
+        {
+            Require(replay.TryPick(replay.Board.Last()) == null, "Could not pick for rewarded undo");
+            replay.FinishPick();
+            if (i == 3) Require(replay.ClaimTool(MahjongTool.Undo), "Could not claim exhausted undo");
+            Require(replay.Undo(), "Could not use undo");
+        }
+        Require(replay.TryPick(replay.Board.Last()) == null, "Could not verify exhausted undo");
+        replay.FinishPick();
+        Require(!replay.ClaimTool(MahjongTool.Undo), "Undo reward must be single-use");
+        Debug.Log("MAHJONG_TOOL_SHARE_OK: empty pile recovery and one claim per tool.");
         Debug.Log("MAHJONG_CHALLENGE_OK: random layouts, solvable deals, tools, repair, and failure.");
     }
 

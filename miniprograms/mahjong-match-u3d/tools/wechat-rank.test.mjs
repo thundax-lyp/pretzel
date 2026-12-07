@@ -32,7 +32,7 @@ function setup() {
     vm.runInContext(bridge, context);
     const platform = library.$MahjongPlatform;
     context.MahjongPlatform = platform;
-    return { library, platform, writes, messages };
+    return { library, platform, writes, messages, wx: context.wx };
 }
 
 test("settlement waits for the latest clear write and sends only the current preview", async () => {
@@ -70,4 +70,45 @@ test("the preview can load without a write in progress", async () => {
     await Promise.resolve();
     assert.equal(writes.length, 0);
     assert.equal(messages[0].type, "mahjong-rank-preview");
+});
+
+test("a native share return is consumed once", () => {
+    const { library, wx } = setup();
+    let listener;
+    wx.onShow = (callback) => {
+        listener = callback;
+    };
+    wx.offShow = (callback) => assert.equal(callback, listener);
+    wx.shareAppMessage = () => {};
+
+    assert.equal(library.MahjongToolShareStart(), 1);
+    assert.equal(library.MahjongToolShareStart(), 0);
+    assert.equal(library.MahjongToolShareTakeReturn(), 0);
+    listener();
+    listener();
+    assert.equal(library.MahjongToolShareTakeReturn(), 1);
+    assert.equal(library.MahjongToolShareTakeReturn(), 0);
+});
+
+test("retry cancels the old listener and cannot credit a replacement share", () => {
+    const { library, wx } = setup();
+    let listener;
+    let cancelled;
+    wx.onShow = (callback) => {
+        listener = callback;
+    };
+    wx.offShow = (callback) => {
+        cancelled = callback;
+    };
+    wx.shareAppMessage = () => {};
+
+    assert.equal(library.MahjongToolShareStart(), 1);
+    const oldListener = listener;
+    library.MahjongToolShareCancel();
+    assert.equal(cancelled, oldListener);
+    assert.equal(library.MahjongToolShareStart(), 1);
+    oldListener();
+    assert.equal(library.MahjongToolShareTakeReturn(), 0);
+    listener();
+    assert.equal(library.MahjongToolShareTakeReturn(), 1);
 });

@@ -18,6 +18,10 @@ internal sealed class MahjongPlatform
     [DllImport("__Internal")] private static extern void MahjongRecordClear();
     [DllImport("__Internal")] private static extern int MahjongTotalClears();
     [DllImport("__Internal")] private static extern int MahjongShare();
+    [DllImport("__Internal")] private static extern int MahjongCanShareTool();
+    [DllImport("__Internal")] private static extern int MahjongToolShareStart();
+    [DllImport("__Internal")] private static extern int MahjongToolShareTakeReturn();
+    [DllImport("__Internal")] private static extern void MahjongToolShareCancel();
     [DllImport("__Internal")] private static extern int MahjongSettingsService(int privacy);
     [DllImport("__Internal")] private static extern int MahjongSettingsServiceFailed();
     [DllImport("__Internal")] private static extern int MahjongFeedback(float x, float y, float width, float height);
@@ -110,6 +114,40 @@ internal sealed class MahjongPlatform
     {
 #if (UNITY_WEBGL || WEIXINMINIGAME) && !UNITY_EDITOR
         MahjongFeedbackClose();
+#endif
+    }
+
+    public bool SupportsToolShare()
+    {
+#if (UNITY_WEBGL || WEIXINMINIGAME) && !UNITY_EDITOR
+        return MahjongCanShareTool() != 0;
+#else
+        return false;
+#endif
+    }
+
+    public bool StartToolShare()
+    {
+#if (UNITY_WEBGL || WEIXINMINIGAME) && !UNITY_EDITOR
+        return MahjongToolShareStart() != 0;
+#else
+        return false;
+#endif
+    }
+
+    public bool TakeToolShareReturn()
+    {
+#if (UNITY_WEBGL || WEIXINMINIGAME) && !UNITY_EDITOR
+        return MahjongToolShareTakeReturn() != 0;
+#else
+        return false;
+#endif
+    }
+
+    public void CancelToolShare()
+    {
+#if (UNITY_WEBGL || WEIXINMINIGAME) && !UNITY_EDITOR
+        MahjongToolShareCancel();
 #endif
     }
 

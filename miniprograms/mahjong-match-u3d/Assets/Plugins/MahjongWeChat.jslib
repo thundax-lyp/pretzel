@@ -52,6 +52,10 @@ mergeInto(LibraryManager.library, {
         request: 0,
         pending: null,
 
+        canShareTool: function () {
+            return !!(wx.shareAppMessage && wx.onShow && wx.offShow);
+        },
+
         stats: function () {
             var week = Math.floor((Date.now() - (Date.UTC(1970, 0, 5) - 28800000)) / 604800000);
             try {
@@ -119,6 +123,49 @@ mergeInto(LibraryManager.library, {
 
     MahjongTotalClears__deps: ["$MahjongPlatform"],
     MahjongTotalClears: function () { return MahjongPlatform.stats().total; },
+
+    MahjongCanShareTool__deps: ["$MahjongPlatform"],
+    MahjongCanShareTool: function () { return MahjongPlatform.canShareTool() ? 1 : 0; },
+
+    MahjongToolShareStart__deps: ["$MahjongPlatform"],
+    MahjongToolShareStart: function () {
+        var platform = MahjongPlatform;
+        if (!platform.canShareTool() || platform.toolShare) return 0;
+        var request = {
+            returned: false,
+            onShow: function () {
+                if (platform.toolShare !== request || request.returned) return;
+                request.returned = true;
+                wx.offShow(request.onShow);
+            }
+        };
+        platform.toolShare = request;
+        try {
+            wx.onShow(request.onShow);
+            wx.shareAppMessage({ title: "三缺一吗 · 来挑战清台" });
+            return 1;
+        } catch (_) {
+            platform.toolShare = null;
+            if (!request.returned) wx.offShow(request.onShow);
+            return 0;
+        }
+    },
+
+    MahjongToolShareTakeReturn__deps: ["$MahjongPlatform"],
+    MahjongToolShareTakeReturn: function () {
+        var platform = MahjongPlatform;
+        if (!platform.toolShare || !platform.toolShare.returned) return 0;
+        platform.toolShare = null;
+        return 1;
+    },
+
+    MahjongToolShareCancel__deps: ["$MahjongPlatform"],
+    MahjongToolShareCancel: function () {
+        var platform = MahjongPlatform;
+        var request = platform.toolShare;
+        platform.toolShare = null;
+        if (request && !request.returned) wx.offShow(request.onShow);
+    },
 
     MahjongShare: function () {
         try {

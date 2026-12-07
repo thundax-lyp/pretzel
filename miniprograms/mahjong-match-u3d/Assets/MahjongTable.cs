@@ -52,6 +52,7 @@ public sealed class MahjongTable : MonoBehaviour
     private bool showingRank;
     private bool confirmHome;
     private bool completionRecorded;
+    private MahjongTool? pendingToolShare;
     private int rankTab;
     private string platformNotice;
     private bool ShowingResult => !tutorial && flying == null && (round.Cleared || round.Stuck);
@@ -128,9 +129,10 @@ public sealed class MahjongTable : MonoBehaviour
 
     private void RestartRound()
     {
+        CancelToolShare();
         platform.CloseRank();
         resultRankRequested = false;
-        round = new MahjongRound(initialBoard, tutorial);
+        round = new MahjongRound(initialBoard, tutorial, platform.SupportsToolShare());
         classic.Measure(initialBoard);
         runs = 0;
         triples = 0;
@@ -269,8 +271,15 @@ public sealed class MahjongTable : MonoBehaviour
                 RefreshGuides();
         }
 
+        if (pendingToolShare.HasValue && platform.TakeToolShareReturn())
+        {
+            round.ClaimTool(pendingToolShare.Value);
+            pendingToolShare = null;
+        }
+
         if (ShowingResult && !resultRankRequested)
         {
+            CancelToolShare();
             resultRankRequested = true;
             platform.ShowRank(0, true);
         }
@@ -373,6 +382,7 @@ public sealed class MahjongTable : MonoBehaviour
         }
         else if (!tutorial && MahjongClassicView.Tool(0).Contains(guiPointer))
         {
+            if (TryShareForTool(MahjongTool.Shuffle)) return;
             if (round.ShuffleBoard())
             {
                 message = "Board shuffled. Tray kept.";
@@ -381,6 +391,7 @@ public sealed class MahjongTable : MonoBehaviour
         }
         else if (!tutorial && MahjongClassicView.Tool(1).Contains(guiPointer))
         {
+            if (TryShareForTool(MahjongTool.Clear)) return;
             int removed = round.ClearTray();
             if (removed > 0)
             {
@@ -392,6 +403,7 @@ public sealed class MahjongTable : MonoBehaviour
         }
         else if (!tutorial && MahjongClassicView.Tool(2).Contains(guiPointer))
         {
+            if (TryShareForTool(MahjongTool.Undo)) return;
             if (round.Undo())
             {
                 runs = round.Runs;
@@ -465,6 +477,7 @@ public sealed class MahjongTable : MonoBehaviour
 
     private void ReturnHome()
     {
+        CancelToolShare();
         platform.CloseRank();
         atHome = true;
         CloseSettings();
@@ -494,7 +507,25 @@ public sealed class MahjongTable : MonoBehaviour
         else platform.RecordClear();
     }
 
-    private void OnDestroy() => platform.CloseRank();
+    private bool TryShareForTool(MahjongTool tool)
+    {
+        if (!round.CanClaimTool(tool)) return false;
+        if (!pendingToolShare.HasValue && platform.StartToolShare()) pendingToolShare = tool;
+        return true;
+    }
+
+    private void CancelToolShare()
+    {
+        if (!pendingToolShare.HasValue) return;
+        pendingToolShare = null;
+        platform.CancelToolShare();
+    }
+
+    private void OnDestroy()
+    {
+        CancelToolShare();
+        platform.CloseRank();
+    }
 
     private void PickAt(Vector2 pointer)
     {

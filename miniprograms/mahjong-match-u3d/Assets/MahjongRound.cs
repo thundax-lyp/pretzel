@@ -24,10 +24,14 @@ public sealed class MahjongTile
 
 public enum MahjongMatch { None, Run, Triple }
 
+public enum MahjongTool { Shuffle, Clear, Undo }
+
 public sealed class MahjongRound
 {
     private readonly MahjongBoard data;
     private readonly bool tutorial;
+    private readonly bool supportsToolShare;
+    private readonly bool[] claimedTools = new bool[3];
     private readonly List<MahjongTile> board;
     private readonly List<MahjongTile> tray = new List<MahjongTile>();
     private bool settling;
@@ -43,23 +47,59 @@ public sealed class MahjongRound
     public int ClearUses { get; private set; } = 1;
     public int UndoUses { get; private set; } = 3;
     public bool Repaired { get; private set; }
-    public bool CanShuffle => CanUseTool && ShuffleUses > 0 && board.Exists(tile =>
-        tile.suit != board[0].suit || tile.rank != board[0].rank);
-    public bool CanClear => CanUseTool && ClearUses > 0 && tray.Count > 0;
-    public bool CanUndo => CanUseTool && UndoUses > 0 && previousBoard != null;
-    private bool CanUseTool => !tutorial && !settling && !Cleared && tray.Count < data.slotCapacity;
+    public bool CanShuffle => CanApplyTool(MahjongTool.Shuffle) && ShuffleUses > 0;
+    public bool CanClear => CanApplyTool(MahjongTool.Clear) && ClearUses > 0;
+    public bool CanUndo => CanApplyTool(MahjongTool.Undo) && UndoUses > 0;
 
-    public MahjongRound(MahjongBoard data, bool tutorial)
+    public int ToolUses(MahjongTool tool) => tool switch
+    {
+        MahjongTool.Shuffle => ShuffleUses,
+        MahjongTool.Clear => ClearUses,
+        MahjongTool.Undo => UndoUses,
+        _ => throw new ArgumentOutOfRangeException(nameof(tool))
+    };
+
+    private bool CanApplyTool(MahjongTool tool)
+    {
+        if (tutorial || settling || Cleared || tray.Count >= data.slotCapacity) return false;
+        return tool switch
+        {
+            MahjongTool.Shuffle => board.Exists(tile => tile.suit != board[0].suit || tile.rank != board[0].rank),
+            MahjongTool.Clear => tray.Count > 0,
+            MahjongTool.Undo => previousBoard != null,
+            _ => false
+        };
+    }
+
+    public bool CanClaimTool(MahjongTool tool) =>
+        supportsToolShare && CanApplyTool(tool) && ToolUses(tool) == 0 && !claimedTools[(int)tool];
+
+    public bool ClaimTool(MahjongTool tool)
+    {
+        if (!CanClaimTool(tool)) return false;
+        claimedTools[(int)tool] = true;
+        switch (tool)
+        {
+            case MahjongTool.Shuffle: ShuffleUses++; break;
+            case MahjongTool.Clear: ClearUses++; break;
+            case MahjongTool.Undo: UndoUses++; break;
+        }
+        return true;
+    }
+
+    public MahjongRound(MahjongBoard data, bool tutorial, bool supportsToolShare = false)
     {
         this.data = data;
         this.tutorial = tutorial;
+        this.supportsToolShare = supportsToolShare;
         board = new List<MahjongTile>(data.tiles);
- }
+    }
 
     public IReadOnlyList<MahjongTile> Board => board;
     public IReadOnlyList<MahjongTile> Tray => tray;
     public bool Cleared => board.Count == 0 && tray.Count == 0;
-    public bool Stuck => !settling && !Cleared && (tray.Count >= data.slotCapacity || (board.Count == 0 && !CanClear && !CanUndo));
+    public bool Stuck => !settling && !Cleared && (tray.Count >= data.slotCapacity || (board.Count == 0 && !CanClear && !CanUndo &&
+        !CanClaimTool(MahjongTool.Clear) && !CanClaimTool(MahjongTool.Undo)));
 
     public string GuidedSuit
     {
