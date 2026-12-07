@@ -40,4 +40,4 @@ CI 比较 PR 与目标分支的共同祖先，按改动目录选择 Flip Zoo 和
 
 ## main 分支保护
 
-node scripts/configure-branch-protection.mjs 将 .github/main-protection.json 应用到 GitHub main 分支，需要 gh 登录、仓库管理员权限和支持私有分支保护的套餐。当前账号的 API 请求被套餐限制拒绝，升级后可重新执行；仓库保持 private。脚本失败返回非零，不冒充配置成功。
+node scripts/configure-branch-protection.mjs 将 .github/main-protection.json 应用到 GitHub main 分支，需要 gh 登录和仓库管理员权限。脚本失败返回非零。

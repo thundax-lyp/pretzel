@@ -16,9 +16,11 @@
 
 统一 CI 入口为 .github/workflows/ci.yml。仓库工具任务分别执行必过检查，应用任务复用本地 `npm run check`，并在步骤名称列明该应用实际执行的检查。工作流在面向 main 的 PR 上运行，以 PR 分支与目标分支的共同祖先为起点检测改动。各应用任务独立启动：
 
-- 修改 `miniprograms/flip-zoo/` 或 `miniprograms/mahjong-match/` 时，分别运行对应的检查。改动涉及多个应用时，并行运行。
-- 修改根目录 `package.json`、`package-lock.json`、`.github/workflows/`、`.editorconfig`、`eslint.config.mjs`、`.prettierrc.json` 或 `.prettierignore` 时，运行所有小游戏检查。
-- 仓库级工具检查在每个 PR 上运行。路径检测失败时，工具检查也会失败。
+- 修改 `miniprograms/flip-zoo/`、`miniprograms/mahjong-match/` 或 `miniprograms/dongdong-naojin/` 时，分别运行对应工程的 `npm run check`。
+- 奇闻之境解谜器按客户端目录独立运行。修改 `apps/talebound-solver/` 触发 Web 构建，修改 `miniprograms/talebound-solver/` 触发微信构建。改动共享求解器或构建脚本时，两端并行构建。
+- 修改 `packages/talebound-solver/` 或对应共享测试时，运行独立的求解器和交互测试任务。
+- 修改根目录 `package.json`、`package-lock.json`、`.github/workflows/`、`.editorconfig`、`eslint.config.mjs`、`.prettierrc.json` 或 `.prettierignore` 时，运行所有客户端和共享包检查。
+- 仓库级工具检查在每个 PR 上运行。必过的 `tooling` 汇总路径检测、仓库检查和各客户端及共享包任务。受影响的任务必须成功，未受影响的任务应跳过。
 
 - `miniprograms/<工程名>/` 下每款游戏使用 Node 22、独立 npm 锁文件和 Creator 3.8.8 引擎声明。在游戏目录执行 `npm ci` 和 `npm run check`，在仓库根目录统一执行 `npm run format:check`。场景预览和微信小游戏构建使用 Creator，构建输出导入微信开发者工具验收。
 - 项目工具使用 Node.js 22 和 `.mjs`，由仓库工具任务执行格式、结构、lint 和测试检查。
@@ -38,6 +40,6 @@ Code Review 的覆盖范围、finding 门槛与 P0–P3 标准统一由根 AGENT
 
 目标配置保存在 .github/main-protection.json：main 必须通过 PR 合并，分支需更新到最新基线，miniprogram、miniprogram (mahjong-match)、tooling 三个检查名称保持稳定。未受影响的应用由任务条件跳过，受影响的应用和工具检查必须通过。管理员也遵守规则，禁止强推和删除，合并前解决讨论。单人仓库暂不要求额外审批人数，不绕过 PR 与 CI。
 
-GitHub 私有仓库分支保护依赖账号套餐。当前套餐不支持本仓库分支保护，远端保护尚未生效；仓库保持私有。规则文件不是 GitHub 自动执行的配置，不能把已提交配置当作已启用保护。
+GitHub 分支保护规则由远端执行。仓库配置文件用于记录并应用规则。
 
-账号具备能力后，执行 node scripts/configure-branch-protection.mjs 应用配置，并读取 main 分支保护 API 核对。配置失败必须报告，不自动放宽检查、不更改仓库可见性。
+执行 `node scripts/configure-branch-protection.mjs` 应用配置，并读取 main 分支保护 API 核对。配置失败必须报告，不自动放宽检查、不更改仓库可见性。

@@ -13,6 +13,10 @@ jobs:
         outputs:
             flip-zoo: ${{ steps.paths.outputs.flip-zoo }}
             mahjong-match: ${{ steps.paths.outputs.mahjong-match }}
+            dongdong-naojin: ${{ steps.paths.outputs.dongdong-naojin }}
+            talebound-web: ${{ steps.paths.outputs.talebound-web }}
+            talebound-wechat: ${{ steps.paths.outputs.talebound-wechat }}
+            talebound-package: ${{ steps.paths.outputs.talebound-package }}
         steps:
             - uses: actions/checkout@v4
               with:
@@ -40,15 +44,15 @@ jobs:
                   shared=(package.json package-lock.json .github/workflows/ .editorconfig eslint.config.mjs .prettierrc.json .prettierignore)
                   changed flip-zoo miniprograms/flip-zoo/ "${shared[@]}"
                   changed mahjong-match miniprograms/mahjong-match/ "${shared[@]}"
-    tooling:
+                  changed dongdong-naojin miniprograms/dongdong-naojin/ "${shared[@]}"
+                  talebound_shared=(packages/talebound-solver/ scripts/build-talebound-solver.mjs)
+                  changed talebound-web apps/talebound-solver/ "${talebound_shared[@]}" "${shared[@]}"
+                  changed talebound-wechat miniprograms/talebound-solver/ "${talebound_shared[@]}" "${shared[@]}"
+                  changed talebound-package packages/talebound-solver/ scripts/talebound-board-stroke.test.mjs scripts/talebound-flow.test.mjs scripts/tetromino-solver.test.mjs "${shared[@]}"
+    repository:
         needs: changes
-        if: always() && !cancelled()
         runs-on: ubuntu-latest
         steps:
-            - name: Require successful path detection
-              env:
-                  DETECTION_RESULT: ${{ needs.changes.result }}
-              run: test "$DETECTION_RESULT" = success
             - uses: actions/checkout@v4
             - uses: actions/setup-node@v4
               with:
@@ -60,10 +64,8 @@ jobs:
               run: npm run format:check
             - name: Tool lint
               run: npm run lint
-            - name: Build Talebound Web and WeChat
-              run: npm run build:talebound
             - name: Structure and review helper tests
-              run: npm test
+              run: node --test scripts/check-structure.test.mjs scripts/review-skills.test.mjs
     flip-zoo:
         # Check names are also registered in .github/main-protection.json.
         name: miniprogram
@@ -109,3 +111,97 @@ jobs:
             - run: npm ci
             - name: Type check and lint
               run: npm run check
+    dongdong-naojin:
+        name: miniprogram (dongdong-naojin)
+        needs: changes
+        if: needs.changes.outputs.dongdong-naojin == 'true'
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: miniprograms/dongdong-naojin
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: npm
+                  cache-dependency-path: |
+                      package-lock.json
+                      miniprograms/dongdong-naojin/package-lock.json
+            - run: npm ci
+              working-directory: .
+            - run: npm ci
+            - name: Type check, lint and tests
+              run: npm run check
+
+    talebound-web:
+        name: app (talebound-solver)
+        needs: changes
+        if: needs.changes.outputs.talebound-web == 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: npm
+            - run: npm ci
+            - name: Build Talebound Web
+              run: npm run build:talebound -- web
+
+    talebound-wechat:
+        name: miniprogram (talebound-solver)
+        needs: changes
+        if: needs.changes.outputs.talebound-wechat == 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+                  cache: npm
+            - run: npm ci
+            - name: Build Talebound WeChat
+              run: npm run build:talebound -- wechat
+
+    talebound-package:
+        name: package (talebound-solver)
+        needs: changes
+        if: needs.changes.outputs.talebound-package == 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: "22"
+            - name: Solver and interaction tests
+              run: node --test scripts/talebound-board-stroke.test.mjs scripts/talebound-flow.test.mjs scripts/tetromino-solver.test.mjs
+
+    tooling:
+        # Keep the required check stable while scoped jobs run by path.
+        needs:
+            [
+                changes,
+                repository,
+                flip-zoo,
+                mahjong-match,
+                dongdong-naojin,
+                talebound-web,
+                talebound-wechat,
+                talebound-package,
+            ]
+        if: always()
+        runs-on: ubuntu-latest
+        steps:
+            - name: Require successful checks for affected scopes
+              env:
+                  RESULTS: ${{ toJSON(needs) }}
+              run: |
+                  jq -e '
+                    . as $jobs
+                    | $jobs.changes.result == "success"
+                      and $jobs.repository.result == "success"
+                      and ([$jobs | to_entries[] | select(.key != "changes" and .key != "repository")]
+                        | all(($jobs.changes.outputs[.key] == "true" and .value.result == "success")
+                           or ($jobs.changes.outputs[.key] == "false" and .value.result == "skipped")))
+                  ' <<< "$RESULTS"
