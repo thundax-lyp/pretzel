@@ -132,7 +132,11 @@ mergeInto(LibraryManager.library, {
         var platform = MahjongPlatform;
         var request = ++platform.request;
         if (preview) {
-            platform.post({ type: "mahjong-rank-preview", week: platform.stats().week });
+            // Reuse the clear's queued write without writing again for each preview.
+            (platform.pending || Promise.resolve()).then(function () {
+                if (request !== platform.request) return;
+                platform.post({ type: "mahjong-rank-preview", week: platform.stats().week });
+            });
             return;
         }
         var success = function () {
