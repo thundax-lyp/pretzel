@@ -24,7 +24,7 @@ check-structure 检查自定义目录的小写 kebab-case 命名、小游戏目�
 
 在游戏目录运行 `npm run check` 执行类型检查、lint 和已有测试。CI 使用同一个入口。
 
-游戏专用脚本随各自工程维护。Flip Zoo 的构建、Web 预览、难度模拟和云函数打包均位于 `miniprograms/flip-zoo/scripts/`，具体命令见 [Flip Zoo 工程说明](../miniprograms/flip-zoo/README.md#脚本索引)。三缺一吗通过自身的 npm scripts 和 Creator 运行，命令见 [三缺一吗工程说明](../miniprograms/mahjong-match/README.md)。
+游戏专用脚本随各自工程维护。Flip Zoo 的构建、Web 预览、难度模拟和云函数打包均位于 `miniprograms/flip-zoo/scripts/`，具体命令见 [Flip Zoo 工程说明](../miniprograms/flip-zoo/README.md#脚本索引)。三缺一吗团结引擎版的本地微信构建见 [U3D 工程说明](../miniprograms/mahjong-match-u3d/README.md)。Cocos 版的命令见 [Cocos 工程说明](../miniprograms/mahjong-match/README.md)。
 
 ## 私有环境加载
 

@@ -1,0 +1,2167 @@
+{
+    "tileWidth": 100,
+    "tileHeight": 144,
+    "slotCapacity": 6,
+    "tiles": [
+        {
+            "id": 0,
+            "x": 196,
+            "y": 473,
+            "layer": 0,
+            "suit": "条",
+            "rank": 2,
+            "face": "bamboo-2"
+        },
+        {
+            "id": 1,
+            "x": 98,
+            "y": -177,
+            "layer": 0,
+            "suit": "条",
+            "rank": 3,
+            "face": "bamboo-3"
+        },
+        {
+            "id": 2,
+            "x": -98,
+            "y": -307,
+            "layer": 0,
+            "suit": "条",
+            "rank": 1,
+            "face": "bamboo-1"
+        },
+        {
+            "id": 3,
+            "x": 294,
+            "y": 213,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 8,
+            "face": "dot-8"
+        },
+        {
+            "id": 4,
+            "x": -196,
+            "y": -437,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 9,
+            "face": "dot-9"
+        },
+        {
+            "id": 5,
+            "x": 294,
+            "y": -177,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 7,
+            "face": "dot-7"
+        },
+        {
+            "id": 6,
+            "x": 98,
+            "y": 343,
+            "layer": 0,
+            "suit": "花",
+            "rank": 1,
+            "face": "plum"
+        },
+        {
+            "id": 7,
+            "x": 0,
+            "y": 473,
+            "layer": 0,
+            "suit": "花",
+            "rank": 1,
+            "face": "plum"
+        },
+        {
+            "id": 8,
+            "x": 294,
+            "y": -307,
+            "layer": 0,
+            "suit": "花",
+            "rank": 1,
+            "face": "plum"
+        },
+        {
+            "id": 9,
+            "x": 294,
+            "y": 343,
+            "layer": 0,
+            "suit": "字",
+            "rank": 6,
+            "face": "wind-west"
+        },
+        {
+            "id": 10,
+            "x": -196,
+            "y": 83,
+            "layer": 0,
+            "suit": "字",
+            "rank": 6,
+            "face": "wind-west"
+        },
+        {
+            "id": 11,
+            "x": -98,
+            "y": -47,
+            "layer": 0,
+            "suit": "字",
+            "rank": 6,
+            "face": "wind-west"
+        },
+        {
+            "id": 12,
+            "x": -196,
+            "y": 473,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 4,
+            "face": "dot-4"
+        },
+        {
+            "id": 13,
+            "x": -98,
+            "y": -437,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 5,
+            "face": "dot-5"
+        },
+        {
+            "id": 14,
+            "x": 294,
+            "y": -437,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 6,
+            "face": "dot-6"
+        },
+        {
+            "id": 15,
+            "x": 0,
+            "y": -307,
+            "layer": 0,
+            "suit": "万",
+            "rank": 2,
+            "face": "character-2"
+        },
+        {
+            "id": 16,
+            "x": 294,
+            "y": -47,
+            "layer": 0,
+            "suit": "万",
+            "rank": 4,
+            "face": "character-4"
+        },
+        {
+            "id": 17,
+            "x": 0,
+            "y": -47,
+            "layer": 0,
+            "suit": "万",
+            "rank": 3,
+            "face": "character-3"
+        },
+        {
+            "id": 18,
+            "x": -294,
+            "y": 473,
+            "layer": 0,
+            "suit": "万",
+            "rank": 6,
+            "face": "character-6"
+        },
+        {
+            "id": 19,
+            "x": 196,
+            "y": 213,
+            "layer": 0,
+            "suit": "万",
+            "rank": 4,
+            "face": "character-4"
+        },
+        {
+            "id": 20,
+            "x": -196,
+            "y": -47,
+            "layer": 0,
+            "suit": "万",
+            "rank": 5,
+            "face": "character-5"
+        },
+        {
+            "id": 21,
+            "x": -98,
+            "y": 343,
+            "layer": 0,
+            "suit": "万",
+            "rank": 4,
+            "face": "character-4"
+        },
+        {
+            "id": 22,
+            "x": -294,
+            "y": -307,
+            "layer": 0,
+            "suit": "万",
+            "rank": 6,
+            "face": "character-6"
+        },
+        {
+            "id": 23,
+            "x": 196,
+            "y": -307,
+            "layer": 0,
+            "suit": "万",
+            "rank": 5,
+            "face": "character-5"
+        },
+        {
+            "id": 24,
+            "x": -294,
+            "y": -177,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 5,
+            "face": "dot-5"
+        },
+        {
+            "id": 25,
+            "x": 196,
+            "y": -437,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 5,
+            "face": "dot-5"
+        },
+        {
+            "id": 26,
+            "x": -196,
+            "y": 343,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 5,
+            "face": "dot-5"
+        },
+        {
+            "id": 27,
+            "x": 98,
+            "y": -47,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 8,
+            "face": "dot-8"
+        },
+        {
+            "id": 28,
+            "x": 196,
+            "y": -177,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 7,
+            "face": "dot-7"
+        },
+        {
+            "id": 29,
+            "x": -98,
+            "y": 473,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 9,
+            "face": "dot-9"
+        },
+        {
+            "id": 30,
+            "x": 98,
+            "y": 473,
+            "layer": 0,
+            "suit": "字",
+            "rank": 4,
+            "face": "wind-east"
+        },
+        {
+            "id": 31,
+            "x": 294,
+            "y": 473,
+            "layer": 0,
+            "suit": "字",
+            "rank": 4,
+            "face": "wind-east"
+        },
+        {
+            "id": 32,
+            "x": 196,
+            "y": 83,
+            "layer": 0,
+            "suit": "字",
+            "rank": 4,
+            "face": "wind-east"
+        },
+        {
+            "id": 33,
+            "x": 0,
+            "y": -437,
+            "layer": 0,
+            "suit": "万",
+            "rank": 9,
+            "face": "character-9"
+        },
+        {
+            "id": 34,
+            "x": 0,
+            "y": 343,
+            "layer": 0,
+            "suit": "万",
+            "rank": 9,
+            "face": "character-9"
+        },
+        {
+            "id": 35,
+            "x": 98,
+            "y": 213,
+            "layer": 0,
+            "suit": "万",
+            "rank": 9,
+            "face": "character-9"
+        },
+        {
+            "id": 36,
+            "x": 294,
+            "y": 83,
+            "layer": 0,
+            "suit": "条",
+            "rank": 3,
+            "face": "bamboo-3"
+        },
+        {
+            "id": 37,
+            "x": -98,
+            "y": 83,
+            "layer": 0,
+            "suit": "条",
+            "rank": 4,
+            "face": "bamboo-4"
+        },
+        {
+            "id": 38,
+            "x": -294,
+            "y": -437,
+            "layer": 0,
+            "suit": "条",
+            "rank": 2,
+            "face": "bamboo-2"
+        },
+        {
+            "id": 39,
+            "x": -98,
+            "y": -177,
+            "layer": 0,
+            "suit": "万",
+            "rank": 6,
+            "face": "character-6"
+        },
+        {
+            "id": 40,
+            "x": -196,
+            "y": 213,
+            "layer": 0,
+            "suit": "万",
+            "rank": 6,
+            "face": "character-6"
+        },
+        {
+            "id": 41,
+            "x": -294,
+            "y": 213,
+            "layer": 0,
+            "suit": "万",
+            "rank": 6,
+            "face": "character-6"
+        },
+        {
+            "id": 42,
+            "x": -294,
+            "y": 83,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 6,
+            "face": "dot-6"
+        },
+        {
+            "id": 43,
+            "x": -98,
+            "y": 213,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 4,
+            "face": "dot-4"
+        },
+        {
+            "id": 44,
+            "x": -196,
+            "y": -177,
+            "layer": 0,
+            "suit": "筒",
+            "rank": 5,
+            "face": "dot-5"
+        },
+        {
+            "id": 45,
+            "x": 0,
+            "y": -177,
+            "layer": 0,
+            "suit": "季",
+            "rank": 1,
+            "face": "spring"
+        },
+        {
+            "id": 46,
+            "x": 98,
+            "y": -307,
+            "layer": 0,
+            "suit": "季",
+            "rank": 1,
+            "face": "spring"
+        },
+        {
+            "id": 47,
+            "x": 196,
+            "y": 343,
+            "layer": 0,
+            "suit": "季",
+            "rank": 1,
+            "face": "spring"
+        },
+        {
+            "id": 48,
+            "x": 98,
+            "y": 83,
+            "layer": 0,
+            "suit": "万",
+            "rank": 6,
+            "face": "character-6"
+        },
+        {
+            "id": 49,
+            "x": -196,
+            "y": -307,
+            "layer": 0,
+            "suit": "万",
+            "rank": 4,
+            "face": "character-4"
+        },
+        {
+            "id": 50,
+            "x": -294,
+            "y": 343,
+            "layer": 0,
+            "suit": "万",
+            "rank": 5,
+            "face": "character-5"
+        },
+        {
+            "id": 51,
+            "x": 98,
+            "y": -437,
+            "layer": 0,
+            "suit": "条",
+            "rank": 6,
+            "face": "bamboo-6"
+        },
+        {
+            "id": 52,
+            "x": -294,
+            "y": -47,
+            "layer": 0,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 53,
+            "x": 0,
+            "y": 83,
+            "layer": 0,
+            "suit": "条",
+            "rank": 4,
+            "face": "bamboo-4"
+        },
+        {
+            "id": 54,
+            "x": 0,
+            "y": 213,
+            "layer": 0,
+            "suit": "万",
+            "rank": 4,
+            "face": "character-4"
+        },
+        {
+            "id": 55,
+            "x": 196,
+            "y": -47,
+            "layer": 0,
+            "suit": "万",
+            "rank": 6,
+            "face": "character-6"
+        },
+        {
+            "id": 56,
+            "x": 147,
+            "y": 408,
+            "layer": 1,
+            "suit": "万",
+            "rank": 5,
+            "face": "character-5"
+        },
+        {
+            "id": 57,
+            "x": -49,
+            "y": -112,
+            "layer": 1,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 58,
+            "x": -245,
+            "y": -112,
+            "layer": 1,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 59,
+            "x": -245,
+            "y": 18,
+            "layer": 1,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 60,
+            "x": -147,
+            "y": 18,
+            "layer": 1,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 61,
+            "x": 49,
+            "y": 148,
+            "layer": 1,
+            "suit": "条",
+            "rank": 6,
+            "face": "bamboo-6"
+        },
+        {
+            "id": 62,
+            "x": 49,
+            "y": 408,
+            "layer": 1,
+            "suit": "条",
+            "rank": 4,
+            "face": "bamboo-4"
+        },
+        {
+            "id": 63,
+            "x": -147,
+            "y": 408,
+            "layer": 1,
+            "suit": "条",
+            "rank": 1,
+            "face": "bamboo-1"
+        },
+        {
+            "id": 64,
+            "x": 245,
+            "y": -112,
+            "layer": 1,
+            "suit": "条",
+            "rank": 2,
+            "face": "bamboo-2"
+        },
+        {
+            "id": 65,
+            "x": -245,
+            "y": -242,
+            "layer": 1,
+            "suit": "条",
+            "rank": 3,
+            "face": "bamboo-3"
+        },
+        {
+            "id": 66,
+            "x": 147,
+            "y": -112,
+            "layer": 1,
+            "suit": "筒",
+            "rank": 3,
+            "face": "dot-3"
+        },
+        {
+            "id": 67,
+            "x": 147,
+            "y": 148,
+            "layer": 1,
+            "suit": "筒",
+            "rank": 1,
+            "face": "dot-1"
+        },
+        {
+            "id": 68,
+            "x": -49,
+            "y": 148,
+            "layer": 1,
+            "suit": "筒",
+            "rank": 2,
+            "face": "dot-2"
+        },
+        {
+            "id": 69,
+            "x": -147,
+            "y": -372,
+            "layer": 1,
+            "suit": "条",
+            "rank": 3,
+            "face": "bamboo-3"
+        },
+        {
+            "id": 70,
+            "x": 49,
+            "y": -242,
+            "layer": 1,
+            "suit": "条",
+            "rank": 2,
+            "face": "bamboo-2"
+        },
+        {
+            "id": 71,
+            "x": -245,
+            "y": 148,
+            "layer": 1,
+            "suit": "条",
+            "rank": 1,
+            "face": "bamboo-1"
+        },
+        {
+            "id": 72,
+            "x": -147,
+            "y": -242,
+            "layer": 1,
+            "suit": "万",
+            "rank": 2,
+            "face": "character-2"
+        },
+        {
+            "id": 73,
+            "x": -49,
+            "y": 278,
+            "layer": 1,
+            "suit": "万",
+            "rank": 1,
+            "face": "character-1"
+        },
+        {
+            "id": 74,
+            "x": -49,
+            "y": -242,
+            "layer": 1,
+            "suit": "万",
+            "rank": 3,
+            "face": "character-3"
+        },
+        {
+            "id": 75,
+            "x": 49,
+            "y": -112,
+            "layer": 1,
+            "suit": "条",
+            "rank": 6,
+            "face": "bamboo-6"
+        },
+        {
+            "id": 76,
+            "x": -245,
+            "y": 278,
+            "layer": 1,
+            "suit": "条",
+            "rank": 4,
+            "face": "bamboo-4"
+        },
+        {
+            "id": 77,
+            "x": -147,
+            "y": -112,
+            "layer": 1,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 78,
+            "x": 147,
+            "y": 18,
+            "layer": 1,
+            "suit": "筒",
+            "rank": 7,
+            "face": "dot-7"
+        },
+        {
+            "id": 79,
+            "x": 147,
+            "y": -242,
+            "layer": 1,
+            "suit": "筒",
+            "rank": 7,
+            "face": "dot-7"
+        },
+        {
+            "id": 80,
+            "x": 147,
+            "y": 278,
+            "layer": 1,
+            "suit": "筒",
+            "rank": 7,
+            "face": "dot-7"
+        },
+        {
+            "id": 81,
+            "x": 245,
+            "y": 148,
+            "layer": 1,
+            "suit": "条",
+            "rank": 8,
+            "face": "bamboo-8"
+        },
+        {
+            "id": 82,
+            "x": -147,
+            "y": 278,
+            "layer": 1,
+            "suit": "条",
+            "rank": 8,
+            "face": "bamboo-8"
+        },
+        {
+            "id": 83,
+            "x": 245,
+            "y": -242,
+            "layer": 1,
+            "suit": "条",
+            "rank": 8,
+            "face": "bamboo-8"
+        },
+        {
+            "id": 84,
+            "x": -49,
+            "y": 408,
+            "layer": 1,
+            "suit": "万",
+            "rank": 2,
+            "face": "character-2"
+        },
+        {
+            "id": 85,
+            "x": -147,
+            "y": 148,
+            "layer": 1,
+            "suit": "万",
+            "rank": 4,
+            "face": "character-4"
+        },
+        {
+            "id": 86,
+            "x": -49,
+            "y": 18,
+            "layer": 1,
+            "suit": "万",
+            "rank": 3,
+            "face": "character-3"
+        },
+        {
+            "id": 87,
+            "x": 245,
+            "y": 18,
+            "layer": 1,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 88,
+            "x": -49,
+            "y": -372,
+            "layer": 1,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 89,
+            "x": 245,
+            "y": 278,
+            "layer": 1,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 90,
+            "x": 49,
+            "y": -372,
+            "layer": 1,
+            "suit": "万",
+            "rank": 9,
+            "face": "character-9"
+        },
+        {
+            "id": 91,
+            "x": 49,
+            "y": 18,
+            "layer": 1,
+            "suit": "万",
+            "rank": 7,
+            "face": "character-7"
+        },
+        {
+            "id": 92,
+            "x": 49,
+            "y": 278,
+            "layer": 1,
+            "suit": "万",
+            "rank": 8,
+            "face": "character-8"
+        },
+        {
+            "id": 93,
+            "x": -294,
+            "y": 83,
+            "layer": 2,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 94,
+            "x": 98,
+            "y": -47,
+            "layer": 2,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 95,
+            "x": 98,
+            "y": 213,
+            "layer": 2,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 96,
+            "x": -98,
+            "y": -307,
+            "layer": 2,
+            "suit": "花",
+            "rank": 3,
+            "face": "bamboo"
+        },
+        {
+            "id": 97,
+            "x": 0,
+            "y": -177,
+            "layer": 2,
+            "suit": "花",
+            "rank": 3,
+            "face": "bamboo"
+        },
+        {
+            "id": 98,
+            "x": 196,
+            "y": -47,
+            "layer": 2,
+            "suit": "花",
+            "rank": 3,
+            "face": "bamboo"
+        },
+        {
+            "id": 99,
+            "x": -196,
+            "y": -47,
+            "layer": 2,
+            "suit": "万",
+            "rank": 2,
+            "face": "character-2"
+        },
+        {
+            "id": 100,
+            "x": 0,
+            "y": 343,
+            "layer": 2,
+            "suit": "万",
+            "rank": 3,
+            "face": "character-3"
+        },
+        {
+            "id": 101,
+            "x": 196,
+            "y": 213,
+            "layer": 2,
+            "suit": "万",
+            "rank": 4,
+            "face": "character-4"
+        },
+        {
+            "id": 102,
+            "x": 98,
+            "y": -177,
+            "layer": 2,
+            "suit": "条",
+            "rank": 7,
+            "face": "bamboo-7"
+        },
+        {
+            "id": 103,
+            "x": -98,
+            "y": 83,
+            "layer": 2,
+            "suit": "条",
+            "rank": 8,
+            "face": "bamboo-8"
+        },
+        {
+            "id": 104,
+            "x": 294,
+            "y": -47,
+            "layer": 2,
+            "suit": "条",
+            "rank": 9,
+            "face": "bamboo-9"
+        },
+        {
+            "id": 105,
+            "x": 196,
+            "y": 343,
+            "layer": 2,
+            "suit": "万",
+            "rank": 7,
+            "face": "character-7"
+        },
+        {
+            "id": 106,
+            "x": -98,
+            "y": -177,
+            "layer": 2,
+            "suit": "万",
+            "rank": 9,
+            "face": "character-9"
+        },
+        {
+            "id": 107,
+            "x": -196,
+            "y": -177,
+            "layer": 2,
+            "suit": "万",
+            "rank": 8,
+            "face": "character-8"
+        },
+        {
+            "id": 108,
+            "x": 0,
+            "y": -307,
+            "layer": 2,
+            "suit": "条",
+            "rank": 4,
+            "face": "bamboo-4"
+        },
+        {
+            "id": 109,
+            "x": -98,
+            "y": 213,
+            "layer": 2,
+            "suit": "条",
+            "rank": 3,
+            "face": "bamboo-3"
+        },
+        {
+            "id": 110,
+            "x": 0,
+            "y": 83,
+            "layer": 2,
+            "suit": "条",
+            "rank": 2,
+            "face": "bamboo-2"
+        },
+        {
+            "id": 111,
+            "x": -196,
+            "y": -307,
+            "layer": 2,
+            "suit": "万",
+            "rank": 7,
+            "face": "character-7"
+        },
+        {
+            "id": 112,
+            "x": 98,
+            "y": 83,
+            "layer": 2,
+            "suit": "万",
+            "rank": 7,
+            "face": "character-7"
+        },
+        {
+            "id": 113,
+            "x": -196,
+            "y": 83,
+            "layer": 2,
+            "suit": "万",
+            "rank": 7,
+            "face": "character-7"
+        },
+        {
+            "id": 114,
+            "x": 0,
+            "y": -47,
+            "layer": 2,
+            "suit": "万",
+            "rank": 2,
+            "face": "character-2"
+        },
+        {
+            "id": 115,
+            "x": 0,
+            "y": 213,
+            "layer": 2,
+            "suit": "万",
+            "rank": 1,
+            "face": "character-1"
+        },
+        {
+            "id": 116,
+            "x": 294,
+            "y": 83,
+            "layer": 2,
+            "suit": "万",
+            "rank": 3,
+            "face": "character-3"
+        },
+        {
+            "id": 117,
+            "x": -196,
+            "y": 343,
+            "layer": 2,
+            "suit": "筒",
+            "rank": 3,
+            "face": "dot-3"
+        },
+        {
+            "id": 118,
+            "x": -98,
+            "y": 343,
+            "layer": 2,
+            "suit": "筒",
+            "rank": 2,
+            "face": "dot-2"
+        },
+        {
+            "id": 119,
+            "x": 98,
+            "y": -307,
+            "layer": 2,
+            "suit": "筒",
+            "rank": 1,
+            "face": "dot-1"
+        },
+        {
+            "id": 120,
+            "x": 196,
+            "y": -177,
+            "layer": 2,
+            "suit": "筒",
+            "rank": 3,
+            "face": "dot-3"
+        },
+        {
+            "id": 121,
+            "x": -196,
+            "y": 213,
+            "layer": 2,
+            "suit": "筒",
+            "rank": 2,
+            "face": "dot-2"
+        },
+        {
+            "id": 122,
+            "x": -98,
+            "y": -47,
+            "layer": 2,
+            "suit": "筒",
+            "rank": 1,
+            "face": "dot-1"
+        },
+        {
+            "id": 123,
+            "x": 98,
+            "y": 343,
+            "layer": 2,
+            "suit": "条",
+            "rank": 7,
+            "face": "bamboo-7"
+        },
+        {
+            "id": 124,
+            "x": 196,
+            "y": 83,
+            "layer": 2,
+            "suit": "条",
+            "rank": 8,
+            "face": "bamboo-8"
+        },
+        {
+            "id": 125,
+            "x": -294,
+            "y": -47,
+            "layer": 2,
+            "suit": "条",
+            "rank": 9,
+            "face": "bamboo-9"
+        },
+        {
+            "id": 126,
+            "x": 49,
+            "y": 278,
+            "layer": 3,
+            "suit": "花",
+            "rank": 2,
+            "face": "orchid"
+        },
+        {
+            "id": 127,
+            "x": 245,
+            "y": 18,
+            "layer": 3,
+            "suit": "花",
+            "rank": 2,
+            "face": "orchid"
+        },
+        {
+            "id": 128,
+            "x": 147,
+            "y": 278,
+            "layer": 3,
+            "suit": "花",
+            "rank": 2,
+            "face": "orchid"
+        },
+        {
+            "id": 129,
+            "x": 245,
+            "y": -112,
+            "layer": 3,
+            "suit": "万",
+            "rank": 3,
+            "face": "character-3"
+        },
+        {
+            "id": 130,
+            "x": -147,
+            "y": -112,
+            "layer": 3,
+            "suit": "万",
+            "rank": 4,
+            "face": "character-4"
+        },
+        {
+            "id": 131,
+            "x": 147,
+            "y": 148,
+            "layer": 3,
+            "suit": "万",
+            "rank": 2,
+            "face": "character-2"
+        },
+        {
+            "id": 132,
+            "x": -49,
+            "y": -242,
+            "layer": 3,
+            "suit": "筒",
+            "rank": 3,
+            "face": "dot-3"
+        },
+        {
+            "id": 133,
+            "x": -49,
+            "y": 18,
+            "layer": 3,
+            "suit": "筒",
+            "rank": 2,
+            "face": "dot-2"
+        },
+        {
+            "id": 134,
+            "x": -147,
+            "y": 148,
+            "layer": 3,
+            "suit": "筒",
+            "rank": 4,
+            "face": "dot-4"
+        },
+        {
+            "id": 135,
+            "x": 245,
+            "y": 148,
+            "layer": 3,
+            "suit": "万",
+            "rank": 7,
+            "face": "character-7"
+        },
+        {
+            "id": 136,
+            "x": -147,
+            "y": 278,
+            "layer": 3,
+            "suit": "万",
+            "rank": 7,
+            "face": "character-7"
+        },
+        {
+            "id": 137,
+            "x": -147,
+            "y": -242,
+            "layer": 3,
+            "suit": "万",
+            "rank": 7,
+            "face": "character-7"
+        },
+        {
+            "id": 138,
+            "x": 49,
+            "y": -242,
+            "layer": 3,
+            "suit": "字",
+            "rank": 5,
+            "face": "wind-south"
+        },
+        {
+            "id": 139,
+            "x": -49,
+            "y": -372,
+            "layer": 3,
+            "suit": "字",
+            "rank": 5,
+            "face": "wind-south"
+        },
+        {
+            "id": 140,
+            "x": -245,
+            "y": 148,
+            "layer": 3,
+            "suit": "字",
+            "rank": 5,
+            "face": "wind-south"
+        },
+        {
+            "id": 141,
+            "x": 49,
+            "y": 408,
+            "layer": 3,
+            "suit": "条",
+            "rank": 9,
+            "face": "bamboo-9"
+        },
+        {
+            "id": 142,
+            "x": -49,
+            "y": 408,
+            "layer": 3,
+            "suit": "条",
+            "rank": 9,
+            "face": "bamboo-9"
+        },
+        {
+            "id": 143,
+            "x": 49,
+            "y": 148,
+            "layer": 3,
+            "suit": "条",
+            "rank": 9,
+            "face": "bamboo-9"
+        },
+        {
+            "id": 144,
+            "x": -147,
+            "y": 18,
+            "layer": 3,
+            "suit": "筒",
+            "rank": 9,
+            "face": "dot-9"
+        },
+        {
+            "id": 145,
+            "x": 147,
+            "y": 18,
+            "layer": 3,
+            "suit": "筒",
+            "rank": 7,
+            "face": "dot-7"
+        },
+        {
+            "id": 146,
+            "x": 49,
+            "y": 18,
+            "layer": 3,
+            "suit": "筒",
+            "rank": 8,
+            "face": "dot-8"
+        },
+        {
+            "id": 147,
+            "x": 49,
+            "y": -112,
+            "layer": 3,
+            "suit": "万",
+            "rank": 8,
+            "face": "character-8"
+        },
+        {
+            "id": 148,
+            "x": 147,
+            "y": -112,
+            "layer": 3,
+            "suit": "万",
+            "rank": 9,
+            "face": "character-9"
+        },
+        {
+            "id": 149,
+            "x": -49,
+            "y": -112,
+            "layer": 3,
+            "suit": "万",
+            "rank": 7,
+            "face": "character-7"
+        },
+        {
+            "id": 150,
+            "x": -49,
+            "y": 148,
+            "layer": 3,
+            "suit": "花",
+            "rank": 4,
+            "face": "chrysanthemum"
+        },
+        {
+            "id": 151,
+            "x": 49,
+            "y": -372,
+            "layer": 3,
+            "suit": "花",
+            "rank": 4,
+            "face": "chrysanthemum"
+        },
+        {
+            "id": 152,
+            "x": -49,
+            "y": 278,
+            "layer": 3,
+            "suit": "花",
+            "rank": 4,
+            "face": "chrysanthemum"
+        },
+        {
+            "id": 153,
+            "x": -245,
+            "y": -112,
+            "layer": 3,
+            "suit": "万",
+            "rank": 9,
+            "face": "character-9"
+        },
+        {
+            "id": 154,
+            "x": -245,
+            "y": 18,
+            "layer": 3,
+            "suit": "万",
+            "rank": 7,
+            "face": "character-7"
+        },
+        {
+            "id": 155,
+            "x": 147,
+            "y": -242,
+            "layer": 3,
+            "suit": "万",
+            "rank": 8,
+            "face": "character-8"
+        },
+        {
+            "id": 156,
+            "x": -98,
+            "y": -177,
+            "layer": 4,
+            "suit": "条",
+            "rank": 7,
+            "face": "bamboo-7"
+        },
+        {
+            "id": 157,
+            "x": 196,
+            "y": -47,
+            "layer": 4,
+            "suit": "条",
+            "rank": 9,
+            "face": "bamboo-9"
+        },
+        {
+            "id": 158,
+            "x": 0,
+            "y": -47,
+            "layer": 4,
+            "suit": "条",
+            "rank": 8,
+            "face": "bamboo-8"
+        },
+        {
+            "id": 159,
+            "x": 0,
+            "y": -307,
+            "layer": 4,
+            "suit": "条",
+            "rank": 4,
+            "face": "bamboo-4"
+        },
+        {
+            "id": 160,
+            "x": 98,
+            "y": -47,
+            "layer": 4,
+            "suit": "条",
+            "rank": 3,
+            "face": "bamboo-3"
+        },
+        {
+            "id": 161,
+            "x": -294,
+            "y": 83,
+            "layer": 4,
+            "suit": "条",
+            "rank": 2,
+            "face": "bamboo-2"
+        },
+        {
+            "id": 162,
+            "x": -98,
+            "y": 83,
+            "layer": 4,
+            "suit": "筒",
+            "rank": 3,
+            "face": "dot-3"
+        },
+        {
+            "id": 163,
+            "x": 196,
+            "y": 213,
+            "layer": 4,
+            "suit": "筒",
+            "rank": 2,
+            "face": "dot-2"
+        },
+        {
+            "id": 164,
+            "x": 98,
+            "y": 343,
+            "layer": 4,
+            "suit": "筒",
+            "rank": 4,
+            "face": "dot-4"
+        },
+        {
+            "id": 165,
+            "x": -98,
+            "y": 213,
+            "layer": 4,
+            "suit": "字",
+            "rank": 1,
+            "face": "green"
+        },
+        {
+            "id": 166,
+            "x": -196,
+            "y": -47,
+            "layer": 4,
+            "suit": "字",
+            "rank": 1,
+            "face": "green"
+        },
+        {
+            "id": 167,
+            "x": 98,
+            "y": 213,
+            "layer": 4,
+            "suit": "字",
+            "rank": 1,
+            "face": "green"
+        },
+        {
+            "id": 168,
+            "x": 98,
+            "y": -177,
+            "layer": 4,
+            "suit": "筒",
+            "rank": 5,
+            "face": "dot-5"
+        },
+        {
+            "id": 169,
+            "x": 98,
+            "y": -307,
+            "layer": 4,
+            "suit": "筒",
+            "rank": 5,
+            "face": "dot-5"
+        },
+        {
+            "id": 170,
+            "x": -196,
+            "y": 83,
+            "layer": 4,
+            "suit": "筒",
+            "rank": 5,
+            "face": "dot-5"
+        },
+        {
+            "id": 171,
+            "x": 196,
+            "y": 83,
+            "layer": 4,
+            "suit": "筒",
+            "rank": 1,
+            "face": "dot-1"
+        },
+        {
+            "id": 172,
+            "x": 0,
+            "y": 83,
+            "layer": 4,
+            "suit": "筒",
+            "rank": 1,
+            "face": "dot-1"
+        },
+        {
+            "id": 173,
+            "x": -196,
+            "y": 213,
+            "layer": 4,
+            "suit": "筒",
+            "rank": 1,
+            "face": "dot-1"
+        },
+        {
+            "id": 174,
+            "x": -98,
+            "y": -307,
+            "layer": 4,
+            "suit": "字",
+            "rank": 3,
+            "face": "white"
+        },
+        {
+            "id": 175,
+            "x": -98,
+            "y": -47,
+            "layer": 4,
+            "suit": "字",
+            "rank": 3,
+            "face": "white"
+        },
+        {
+            "id": 176,
+            "x": 0,
+            "y": 213,
+            "layer": 4,
+            "suit": "字",
+            "rank": 3,
+            "face": "white"
+        },
+        {
+            "id": 177,
+            "x": 196,
+            "y": -177,
+            "layer": 4,
+            "suit": "条",
+            "rank": 6,
+            "face": "bamboo-6"
+        },
+        {
+            "id": 178,
+            "x": -196,
+            "y": -177,
+            "layer": 4,
+            "suit": "条",
+            "rank": 4,
+            "face": "bamboo-4"
+        },
+        {
+            "id": 179,
+            "x": 0,
+            "y": -177,
+            "layer": 4,
+            "suit": "条",
+            "rank": 5,
+            "face": "bamboo-5"
+        },
+        {
+            "id": 180,
+            "x": 98,
+            "y": 83,
+            "layer": 4,
+            "suit": "万",
+            "rank": 2,
+            "face": "character-2"
+        },
+        {
+            "id": 181,
+            "x": -98,
+            "y": 343,
+            "layer": 4,
+            "suit": "万",
+            "rank": 3,
+            "face": "character-3"
+        },
+        {
+            "id": 182,
+            "x": 0,
+            "y": 343,
+            "layer": 4,
+            "suit": "万",
+            "rank": 1,
+            "face": "character-1"
+        },
+        {
+            "id": 183,
+            "x": 147,
+            "y": -112,
+            "layer": 5,
+            "suit": "条",
+            "rank": 9,
+            "face": "bamboo-9"
+        },
+        {
+            "id": 184,
+            "x": -147,
+            "y": -112,
+            "layer": 5,
+            "suit": "条",
+            "rank": 7,
+            "face": "bamboo-7"
+        },
+        {
+            "id": 185,
+            "x": 147,
+            "y": 278,
+            "layer": 5,
+            "suit": "条",
+            "rank": 8,
+            "face": "bamboo-8"
+        },
+        {
+            "id": 186,
+            "x": 49,
+            "y": 18,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 6,
+            "face": "dot-6"
+        },
+        {
+            "id": 187,
+            "x": 49,
+            "y": 148,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 4,
+            "face": "dot-4"
+        },
+        {
+            "id": 188,
+            "x": 147,
+            "y": 18,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 5,
+            "face": "dot-5"
+        },
+        {
+            "id": 189,
+            "x": -49,
+            "y": 18,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 3,
+            "face": "dot-3"
+        },
+        {
+            "id": 190,
+            "x": -49,
+            "y": -112,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 2,
+            "face": "dot-2"
+        },
+        {
+            "id": 191,
+            "x": 49,
+            "y": -242,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 4,
+            "face": "dot-4"
+        },
+        {
+            "id": 192,
+            "x": 147,
+            "y": 148,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 7,
+            "face": "dot-7"
+        },
+        {
+            "id": 193,
+            "x": -245,
+            "y": 18,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 9,
+            "face": "dot-9"
+        },
+        {
+            "id": 194,
+            "x": 245,
+            "y": 18,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 8,
+            "face": "dot-8"
+        },
+        {
+            "id": 195,
+            "x": 49,
+            "y": -112,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 3,
+            "face": "dot-3"
+        },
+        {
+            "id": 196,
+            "x": -147,
+            "y": -242,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 1,
+            "face": "dot-1"
+        },
+        {
+            "id": 197,
+            "x": -49,
+            "y": 148,
+            "layer": 5,
+            "suit": "筒",
+            "rank": 2,
+            "face": "dot-2"
+        },
+        {
+            "id": 198,
+            "x": -49,
+            "y": 278,
+            "layer": 5,
+            "suit": "万",
+            "rank": 5,
+            "face": "character-5"
+        },
+        {
+            "id": 199,
+            "x": -147,
+            "y": 278,
+            "layer": 5,
+            "suit": "万",
+            "rank": 5,
+            "face": "character-5"
+        },
+        {
+            "id": 200,
+            "x": -147,
+            "y": 148,
+            "layer": 5,
+            "suit": "万",
+            "rank": 5,
+            "face": "character-5"
+        },
+        {
+            "id": 201,
+            "x": 49,
+            "y": 278,
+            "layer": 5,
+            "suit": "万",
+            "rank": 3,
+            "face": "character-3"
+        },
+        {
+            "id": 202,
+            "x": -147,
+            "y": 18,
+            "layer": 5,
+            "suit": "万",
+            "rank": 2,
+            "face": "character-2"
+        },
+        {
+            "id": 203,
+            "x": -49,
+            "y": -242,
+            "layer": 5,
+            "suit": "万",
+            "rank": 1,
+            "face": "character-1"
+        },
+        {
+            "id": 204,
+            "x": -98,
+            "y": -47,
+            "layer": 6,
+            "suit": "万",
+            "rank": 6,
+            "face": "character-6"
+        },
+        {
+            "id": 205,
+            "x": 0,
+            "y": 83,
+            "layer": 6,
+            "suit": "万",
+            "rank": 6,
+            "face": "character-6"
+        },
+        {
+            "id": 206,
+            "x": -196,
+            "y": -47,
+            "layer": 6,
+            "suit": "万",
+            "rank": 6,
+            "face": "character-6"
+        },
+        {
+            "id": 207,
+            "x": 0,
+            "y": 343,
+            "layer": 6,
+            "suit": "季",
+            "rank": 4,
+            "face": "winter"
+        },
+        {
+            "id": 208,
+            "x": 0,
+            "y": -177,
+            "layer": 6,
+            "suit": "季",
+            "rank": 4,
+            "face": "winter"
+        },
+        {
+            "id": 209,
+            "x": 0,
+            "y": -47,
+            "layer": 6,
+            "suit": "季",
+            "rank": 4,
+            "face": "winter"
+        },
+        {
+            "id": 210,
+            "x": 98,
+            "y": 83,
+            "layer": 6,
+            "suit": "字",
+            "rank": 7,
+            "face": "wind-north"
+        },
+        {
+            "id": 211,
+            "x": 98,
+            "y": -47,
+            "layer": 6,
+            "suit": "字",
+            "rank": 7,
+            "face": "wind-north"
+        },
+        {
+            "id": 212,
+            "x": 0,
+            "y": 213,
+            "layer": 6,
+            "suit": "字",
+            "rank": 7,
+            "face": "wind-north"
+        },
+        {
+            "id": 213,
+            "x": -196,
+            "y": 213,
+            "layer": 6,
+            "suit": "筒",
+            "rank": 4,
+            "face": "dot-4"
+        },
+        {
+            "id": 214,
+            "x": 196,
+            "y": 83,
+            "layer": 6,
+            "suit": "筒",
+            "rank": 2,
+            "face": "dot-2"
+        },
+        {
+            "id": 215,
+            "x": 196,
+            "y": -47,
+            "layer": 6,
+            "suit": "筒",
+            "rank": 3,
+            "face": "dot-3"
+        },
+        {
+            "id": 216,
+            "x": -196,
+            "y": 83,
+            "layer": 6,
+            "suit": "条",
+            "rank": 4,
+            "face": "bamboo-4"
+        },
+        {
+            "id": 217,
+            "x": -98,
+            "y": 213,
+            "layer": 6,
+            "suit": "条",
+            "rank": 2,
+            "face": "bamboo-2"
+        },
+        {
+            "id": 218,
+            "x": 98,
+            "y": 213,
+            "layer": 6,
+            "suit": "条",
+            "rank": 3,
+            "face": "bamboo-3"
+        },
+        {
+            "id": 219,
+            "x": 98,
+            "y": -177,
+            "layer": 6,
+            "suit": "条",
+            "rank": 3,
+            "face": "bamboo-3"
+        },
+        {
+            "id": 220,
+            "x": -98,
+            "y": 83,
+            "layer": 6,
+            "suit": "条",
+            "rank": 1,
+            "face": "bamboo-1"
+        },
+        {
+            "id": 221,
+            "x": -98,
+            "y": -177,
+            "layer": 6,
+            "suit": "条",
+            "rank": 2,
+            "face": "bamboo-2"
+        },
+        {
+            "id": 222,
+            "x": 49,
+            "y": 18,
+            "layer": 7,
+            "suit": "筒",
+            "rank": 6,
+            "face": "dot-6"
+        },
+        {
+            "id": 223,
+            "x": -49,
+            "y": 18,
+            "layer": 7,
+            "suit": "筒",
+            "rank": 4,
+            "face": "dot-4"
+        },
+        {
+            "id": 224,
+            "x": 49,
+            "y": -112,
+            "layer": 7,
+            "suit": "筒",
+            "rank": 5,
+            "face": "dot-5"
+        },
+        {
+            "id": 225,
+            "x": -147,
+            "y": 148,
+            "layer": 7,
+            "suit": "筒",
+            "rank": 6,
+            "face": "dot-6"
+        },
+        {
+            "id": 226,
+            "x": -49,
+            "y": -112,
+            "layer": 7,
+            "suit": "筒",
+            "rank": 6,
+            "face": "dot-6"
+        },
+        {
+            "id": 227,
+            "x": -49,
+            "y": 148,
+            "layer": 7,
+            "suit": "筒",
+            "rank": 6,
+            "face": "dot-6"
+        },
+        {
+            "id": 228,
+            "x": -147,
+            "y": -112,
+            "layer": 7,
+            "suit": "季",
+            "rank": 3,
+            "face": "autumn"
+        },
+        {
+            "id": 229,
+            "x": 147,
+            "y": 18,
+            "layer": 7,
+            "suit": "季",
+            "rank": 3,
+            "face": "autumn"
+        },
+        {
+            "id": 230,
+            "x": 147,
+            "y": -112,
+            "layer": 7,
+            "suit": "季",
+            "rank": 3,
+            "face": "autumn"
+        },
+        {
+            "id": 231,
+            "x": -147,
+            "y": 18,
+            "layer": 7,
+            "suit": "字",
+            "rank": 2,
+            "face": "red"
+        },
+        {
+            "id": 232,
+            "x": 49,
+            "y": 148,
+            "layer": 7,
+            "suit": "字",
+            "rank": 2,
+            "face": "red"
+        },
+        {
+            "id": 233,
+            "x": 147,
+            "y": 148,
+            "layer": 7,
+            "suit": "字",
+            "rank": 2,
+            "face": "red"
+        },
+        {
+            "id": 234,
+            "x": 0,
+            "y": 83,
+            "layer": 8,
+            "suit": "筒",
+            "rank": 6,
+            "face": "dot-6"
+        },
+        {
+            "id": 235,
+            "x": -98,
+            "y": 83,
+            "layer": 8,
+            "suit": "筒",
+            "rank": 6,
+            "face": "dot-6"
+        },
+        {
+            "id": 236,
+            "x": -98,
+            "y": -47,
+            "layer": 8,
+            "suit": "筒",
+            "rank": 6,
+            "face": "dot-6"
+        },
+        {
+            "id": 237,
+            "x": 0,
+            "y": -47,
+            "layer": 8,
+            "suit": "季",
+            "rank": 2,
+            "face": "summer"
+        },
+        {
+            "id": 238,
+            "x": 98,
+            "y": -47,
+            "layer": 8,
+            "suit": "季",
+            "rank": 2,
+            "face": "summer"
+        },
+        {
+            "id": 239,
+            "x": 98,
+            "y": 83,
+            "layer": 8,
+            "suit": "季",
+            "rank": 2,
+            "face": "summer"
+        }
+    ]
+}

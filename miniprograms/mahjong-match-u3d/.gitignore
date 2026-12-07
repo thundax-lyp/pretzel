@@ -1,0 +1,13 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/TextToolDatas/
+/Build/
+/build/
+/obj/
+/Packages/com.qq.weixin.minigame/
+/Assets/WX-WASM-SDK-V3/Editor/MiniGameConfig.asset
+/Assets/WX-WASM-SDK-V3/Runtime/
+/Assets/WX-WASM-SDK-V3/Runtime.meta
+/Packages/.wechat-sdk-*/
