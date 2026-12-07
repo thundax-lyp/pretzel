@@ -14,3 +14,5 @@ docs/60-human/
 **/*.xml
 **/*.sql
 **/mvnw*
+# Unity .meta files use Unity's serialization format.
+miniprograms/mahjong-match-u3d/**/*.meta

@@ -41,7 +41,7 @@ async function main() {
     createPrivateKey(fs.readFileSync(keyPath));
     const projectPath = path.join(
         root,
-        "miniprograms/mahjong-match/build/wechatgame",
+        "miniprograms/mahjong-match-u3d/build/wechat/minigame",
     );
     const config = JSON.parse(
         fs.readFileSync(path.join(projectPath, "project.config.json"), "utf8"),
@@ -59,7 +59,9 @@ async function main() {
     ) {
         throw new Error("Rebuild the portrait game with its open data context");
     }
-    fs.accessSync(path.join(projectPath, "open-data"), fs.constants.R_OK);
+    for (const file of ["framework.js", "open-data/index.js"]) {
+        fs.accessSync(path.join(projectPath, file), fs.constants.R_OK);
+    }
     const { default: ci } = await import("miniprogram-ci");
     if (values.check) {
         console.log("Upload preflight passed; no upload performed");

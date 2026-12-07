@@ -1,0 +1,8 @@
+{
+    "name": "mahjong-match-u3d",
+    "private": true,
+    "scripts": {
+        "build:wechat": "node ../../scripts/with-env.mjs --env-file ../../.env -- node tools/build-wechat.mjs",
+        "setup:wechat": "node tools/install-wechat-sdk.mjs"
+    }
+}

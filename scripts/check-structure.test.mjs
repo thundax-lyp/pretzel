@@ -241,3 +241,23 @@ test("keeps human work materials outside the navigation", (t) => {
     assert.notEqual(indexed.status, 0);
     assert.match(indexed.stderr, /human work materials must stay out/);
 });
+
+test("accepts Unity engine directories without accepting custom directory names", (t) => {
+    const files = {
+        "miniprograms/sample-u3d/package.json": "{}",
+        "miniprograms/sample-u3d/ProjectSettings/ProjectVersion.txt":
+            "m_EditorVersion: 2022.3.62t19",
+        "miniprograms/sample-u3d/Packages/manifest.json": "{}",
+        "miniprograms/sample-u3d/Assets/Scenes/Start.unity": "",
+        "miniprograms/sample-u3d/Packages/com.qq.weixin.minigame/VendorAssets/sdk.js":
+            "",
+    };
+    const valid = fixture(t, files);
+    assert.equal(valid.status, 0, valid.stderr);
+    const invalid = fixture(t, {
+        ...files,
+        "miniprograms/sample-u3d/Assets/CustomAssets/index.js": "",
+    });
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /CustomAssets: use kebab-case/);
+});
