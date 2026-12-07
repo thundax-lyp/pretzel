@@ -31,10 +31,7 @@ export class ScoreManager {
         if (input.timeRule === "reaction") {
             const baseline = REACTION_BASELINE_MS[input.difficulty];
             if (input.averageReactionMs <= 0) return 0;
-            return Math.max(
-                0,
-                (baseline - input.averageReactionMs) / baseline,
-            );
+            return Math.max(0, (baseline - input.averageReactionMs) / baseline);
         }
         const ratio = Math.min(1, Math.max(0, input.remainingTimeRatio));
         if (input.timeRule === "precision" && input.errorCount === 0) {

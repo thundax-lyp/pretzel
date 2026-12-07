@@ -40,7 +40,9 @@ export class NumberSeriesGame extends BaseGame {
     }
 
     getSeries(): NumberSeries | null {
-        return this.series === null ? null : { ...this.series, terms: [...this.series.terms] };
+        return this.series === null
+            ? null
+            : { ...this.series, terms: [...this.series.terms] };
     }
 
     tapOption(index: number): SeriesTapOutcome {

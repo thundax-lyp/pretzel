@@ -17,36 +17,56 @@ function countPatterns(deck) {
 
 test("patterns are unique animal IDs covering every atlas cell", () => {
     const ids = ANIMAL_PORTRAITS.map((pattern) => pattern.id);
-    assert.equal(ANIMAL_PORTRAITS.length, ANIMAL_PORTRAIT_ATLAS.rows * ANIMAL_PORTRAIT_ATLAS.columns);
+    assert.equal(
+        ANIMAL_PORTRAITS.length,
+        ANIMAL_PORTRAIT_ATLAS.rows * ANIMAL_PORTRAIT_ATLAS.columns,
+    );
     assert.equal(new Set(ids).size, ANIMAL_PORTRAITS.length);
     ids.forEach((id) => assert.match(id, /^[a-z]+(?:-[a-z]+)*$/));
     const cells = new Set(
         ANIMAL_PORTRAITS.map((pattern) => `${pattern.row}:${pattern.column}`),
     );
     const expectedCells = new Set(
-        Array.from({ length: ANIMAL_PORTRAIT_ATLAS.rows * ANIMAL_PORTRAIT_ATLAS.columns }, (_, index) =>
-            `${Math.floor(index / ANIMAL_PORTRAIT_ATLAS.columns)}:${index % ANIMAL_PORTRAIT_ATLAS.columns}`,
+        Array.from(
+            {
+                length:
+                    ANIMAL_PORTRAIT_ATLAS.rows * ANIMAL_PORTRAIT_ATLAS.columns,
+            },
+            (_, index) =>
+                `${Math.floor(index / ANIMAL_PORTRAIT_ATLAS.columns)}:${index % ANIMAL_PORTRAIT_ATLAS.columns}`,
         ),
     );
     assert.deepEqual(cells, expectedCells);
 });
 
 test("every animal crop matches its equal-sized five-row four-column cell", () => {
-    const cellWidth = ANIMAL_PORTRAIT_ATLAS.width / ANIMAL_PORTRAIT_ATLAS.columns;
-    const cellHeight = ANIMAL_PORTRAIT_ATLAS.height / ANIMAL_PORTRAIT_ATLAS.rows;
+    const cellWidth =
+        ANIMAL_PORTRAIT_ATLAS.width / ANIMAL_PORTRAIT_ATLAS.columns;
+    const cellHeight =
+        ANIMAL_PORTRAIT_ATLAS.height / ANIMAL_PORTRAIT_ATLAS.rows;
     assert.equal(cellWidth, 128);
     assert.equal(cellHeight, 128);
     ANIMAL_PORTRAITS.forEach((pattern) => {
         const rect = getAnimalPortraitRect(pattern);
-        assert.deepEqual(rect, {
-            x: pattern.column * cellWidth,
-            y: pattern.row * cellHeight,
-            width: cellWidth,
-            height: cellHeight,
-        }, pattern.id);
+        assert.deepEqual(
+            rect,
+            {
+                x: pattern.column * cellWidth,
+                y: pattern.row * cellHeight,
+                width: cellWidth,
+                height: cellHeight,
+            },
+            pattern.id,
+        );
         assert.ok(rect.x >= 0 && rect.y >= 0, pattern.id);
-        assert.ok(rect.x + rect.width <= ANIMAL_PORTRAIT_ATLAS.width, pattern.id);
-        assert.ok(rect.y + rect.height <= ANIMAL_PORTRAIT_ATLAS.height, pattern.id);
+        assert.ok(
+            rect.x + rect.width <= ANIMAL_PORTRAIT_ATLAS.width,
+            pattern.id,
+        );
+        assert.ok(
+            rect.y + rect.height <= ANIMAL_PORTRAIT_ATLAS.height,
+            pattern.id,
+        );
     });
 });
 

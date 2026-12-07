@@ -68,7 +68,14 @@ export class GameSettingsDialog extends Dialog {
     }
 
     protected onOpen(): void {
-        const container = addNode(this.host, "game-settings-dialog", 0, 0, 0, 0);
+        const container = addNode(
+            this.host,
+            "game-settings-dialog",
+            0,
+            0,
+            0,
+            0,
+        );
         this.container = container;
         addDialogMask(container);
         const panel = addDialogPanel(
@@ -156,10 +163,18 @@ export class GameSettingsDialog extends Dialog {
         addLabel(panel, "字体大小", 36, INK, -CONTENT_HALF + 100, 120, {
             width: 200,
         });
-        const fontValue = addLabel(panel, FONT_LABELS[settings.fontSize], 34, MUTED, CONTENT_HALF - 50, 120, {
-            width: 100,
-            align: HorizontalTextAlignment.RIGHT,
-        });
+        const fontValue = addLabel(
+            panel,
+            FONT_LABELS[settings.fontSize],
+            34,
+            MUTED,
+            CONTENT_HALF - 50,
+            120,
+            {
+                width: 100,
+                align: HorizontalTextAlignment.RIGHT,
+            },
+        );
 
         addFontSegmented(panel, {
             y: 35,
@@ -187,20 +202,36 @@ export class GameSettingsDialog extends Dialog {
         this.paintRow(panel, "问题反馈", -91, () => this.toastFeedback());
         this.paintRow(panel, "联系客服", -219, () => this.toastContact());
 
-        const home = addButton(panel, "home-button", CONTENT_WIDTH, 112, 0, -347, {
-            radius: 24,
-            fill: SURFACE,
-            stroke: SURFACE_BORDER,
-            strokeWidth: 2,
-            onPress: () => this.returnHome(),
-        });
+        const home = addButton(
+            panel,
+            "home-button",
+            CONTENT_WIDTH,
+            112,
+            0,
+            -347,
+            {
+                radius: 24,
+                fill: SURFACE,
+                stroke: SURFACE_BORDER,
+                strokeWidth: 2,
+                onPress: () => this.returnHome(),
+            },
+        );
         addLabel(home, "返回首页", 36, INK, 0, 0);
 
-        const close = addButton(panel, "close-button", CONTENT_WIDTH, 112, 0, -475, {
-            radius: 24,
-            fill: ORANGE,
-            onPress: () => this.close(),
-        });
+        const close = addButton(
+            panel,
+            "close-button",
+            CONTENT_WIDTH,
+            112,
+            0,
+            -475,
+            {
+                radius: 24,
+                fill: ORANGE,
+                onPress: () => this.close(),
+            },
+        );
         addLabel(close, "关闭", 40, WHITE, 0, 0, { bold: true });
     }
 
@@ -217,14 +248,27 @@ export class GameSettingsDialog extends Dialog {
         this.callbacks.onHome();
     }
 
-    private paintRow(panel: Node, text: string, y: number, onPress: () => void): void {
-        const row = addButton(panel, `${text}-button`, CONTENT_WIDTH, 112, 0, y, {
-            radius: 24,
-            fill: SURFACE,
-            stroke: SURFACE_BORDER,
-            strokeWidth: 2,
-            onPress,
-        });
+    private paintRow(
+        panel: Node,
+        text: string,
+        y: number,
+        onPress: () => void,
+    ): void {
+        const row = addButton(
+            panel,
+            `${text}-button`,
+            CONTENT_WIDTH,
+            112,
+            0,
+            y,
+            {
+                radius: 24,
+                fill: SURFACE,
+                stroke: SURFACE_BORDER,
+                strokeWidth: 2,
+                onPress,
+            },
+        );
         addLabel(row, text, 36, INK, 0, 0);
 
         const chevron = addGraphics(row, 20, 20, CONTENT_HALF - 26, 0);

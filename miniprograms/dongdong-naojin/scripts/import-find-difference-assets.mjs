@@ -234,18 +234,18 @@ function main() {
             const id = String(pair.id);
             copyWithMeta(
                 join(SOURCE_ASSETS, pack.name, pair.a),
-                join(pairsDir, `${id}_a.png`),
+                join(pairsDir, `${id}-a.png`),
             );
             copyWithMeta(
                 join(SOURCE_ASSETS, pack.name, pair.b),
-                join(pairsDir, `${id}_b.png`),
+                join(pairsDir, `${id}-b.png`),
             );
             copied.add(pair.a);
             copied.add(pair.b);
             const diffs = [];
             for (const diff of pair.diffs) {
                 const did = String(diff.id);
-                const file = `${id}_${did}.png`;
+                const file = `${id}-${did}.png`;
                 copyWithMeta(
                     join(SOURCE_ASSETS, pack.name, diff.file),
                     join(diffDir, file),
@@ -258,7 +258,7 @@ function main() {
                     label: String(diff.label),
                     center: local,
                     hitRadius: Number(diff.hitRadius),
-                    overlay: `diff/${id}_${did}`,
+                    overlay: `diff/${id}-${did}`,
                 });
             }
             entries.push({
@@ -266,8 +266,8 @@ function main() {
                 name: String(pair.name),
                 pack: pack.name,
                 bundle: pack.bundle,
-                imageA: `pairs/${id}_a`,
-                imageB: `pairs/${id}_b`,
+                imageA: `pairs/${id}-a`,
+                imageB: `pairs/${id}-b`,
                 diffs,
             });
         }

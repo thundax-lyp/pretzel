@@ -21,7 +21,9 @@ function loadAtlas(): Promise<Texture2D> {
     });
 }
 
-export async function loadAnimalPortraitFrames(): Promise<ReadonlyMap<string, SpriteFrame>> {
+export async function loadAnimalPortraitFrames(): Promise<
+    ReadonlyMap<string, SpriteFrame>
+> {
     const texture = await loadAtlas();
     const frames = new Map<string, SpriteFrame>();
     ANIMAL_PORTRAITS.forEach((portrait) => {

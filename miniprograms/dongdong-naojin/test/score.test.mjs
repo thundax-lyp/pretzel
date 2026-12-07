@@ -65,7 +65,11 @@ test("precision rule grants full time on error-free completion", () => {
 
 test("precision rule falls back to remaining time with errors", () => {
     const value = ScoreManager.compute(
-        input({ timeRule: "precision", remainingTimeRatio: 0.5, errorCount: 1 }),
+        input({
+            timeRule: "precision",
+            remainingTimeRatio: 0.5,
+            errorCount: 1,
+        }),
     );
     assert.equal(value, Math.round((40 + 30 + 10 + 8) * 1.0));
 });

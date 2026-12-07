@@ -1,4 +1,11 @@
-import { Color, Graphics, HorizontalTextAlignment, Node, Vec3, tween } from "cc";
+import {
+    Color,
+    Graphics,
+    HorizontalTextAlignment,
+    Node,
+    Vec3,
+    tween,
+} from "cc";
 import { Dialog } from "./dialog.ts";
 import {
     addDialogMask,
@@ -40,9 +47,18 @@ const SELF_ROW_Y = -280;
 const BUTTON_Y = -442;
 
 const AVATAR_PALETTES = [
-    { bg: new Color().fromHEX("#FFE8D6"), text: new Color().fromHEX("#C97A00") },
-    { bg: new Color().fromHEX("#E3F0E8"), text: new Color().fromHEX("#3E7A55") },
-    { bg: new Color().fromHEX("#E8E9F5"), text: new Color().fromHEX("#4B5A8A") },
+    {
+        bg: new Color().fromHEX("#FFE8D6"),
+        text: new Color().fromHEX("#C97A00"),
+    },
+    {
+        bg: new Color().fromHEX("#E3F0E8"),
+        text: new Color().fromHEX("#3E7A55"),
+    },
+    {
+        bg: new Color().fromHEX("#E8E9F5"),
+        text: new Color().fromHEX("#4B5A8A"),
+    },
 ];
 
 export interface ResultDialogOptions {
@@ -119,9 +135,17 @@ export class ResultDialog extends Dialog {
 
     private paintResult(panel: Node): void {
         const success = this.config.success;
-        addLabel(panel, success ? "你真棒" : "还得多练", 56, success ? ORANGE : INK, 0, success ? 458 : 460, {
-            bold: true,
-        });
+        addLabel(
+            panel,
+            success ? "你真棒" : "还得多练",
+            56,
+            success ? ORANGE : INK,
+            0,
+            success ? 458 : 460,
+            {
+                bold: true,
+            },
+        );
 
         const illustration = addGraphics(
             panel,
@@ -136,20 +160,54 @@ export class ResultDialog extends Dialog {
         tweenTo(illustration.node);
 
         if (success) {
-            addLabel(panel, `+${this.config.result?.score ?? 0} 分`, 62, ORANGE, 0, 146, {
+            addLabel(
+                panel,
+                `+${this.config.result?.score ?? 0} 分`,
+                62,
+                ORANGE,
+                0,
+                146,
+                {
+                    bold: true,
+                },
+            );
+            addLabel(
+                panel,
+                `本轮累计 ${this.config.totalScore} 分 · 已计入本周排行`,
+                30,
+                MUTED,
+                0,
+                94,
+                {
+                    width: 560,
+                },
+            );
+        } else {
+            addLabel(panel, "本局未完成，得 0 分", 40, INK, 0, 164, {
                 bold: true,
             });
-            addLabel(panel, `本轮累计 ${this.config.totalScore} 分 · 已计入本周排行`, 30, MUTED, 0, 94, {
-                width: 560,
-            });
-        } else {
-            addLabel(panel, "本局未完成，得 0 分", 40, INK, 0, 164, { bold: true });
-            addLabel(panel, `累计总分不变 · 本轮 ${this.config.totalScore} 分`, 30, MUTED, 0, 124, {
-                width: 560,
-            });
-            addLabel(panel, "没关系，每一次练习都是进步！", 32, GREEN_TEXT, 0, 82, {
-                width: 560,
-            });
+            addLabel(
+                panel,
+                `累计总分不变 · 本轮 ${this.config.totalScore} 分`,
+                30,
+                MUTED,
+                0,
+                124,
+                {
+                    width: 560,
+                },
+            );
+            addLabel(
+                panel,
+                "没关系，每一次练习都是进步！",
+                32,
+                GREEN_TEXT,
+                0,
+                82,
+                {
+                    width: 560,
+                },
+            );
         }
 
         this.paintLeaderboard(panel);
@@ -159,11 +217,21 @@ export class ResultDialog extends Dialog {
     private paintLeaderboard(panel: Node): void {
         const view = loadRankView();
         if (!view.available) {
-            addLabel(panel, "好友排行暂不可用", 30, MUTED, 0, -90, { width: 480 });
-            addLabel(panel, `本地累计 ${this.config.totalScore} 分`, 40, INK, 0, -150, {
-                bold: true,
+            addLabel(panel, "好友排行暂不可用", 30, MUTED, 0, -90, {
                 width: 480,
             });
+            addLabel(
+                panel,
+                `本地累计 ${this.config.totalScore} 分`,
+                40,
+                INK,
+                0,
+                -150,
+                {
+                    bold: true,
+                    width: 480,
+                },
+            );
             return;
         }
 
@@ -171,12 +239,20 @@ export class ResultDialog extends Dialog {
         bar.fillColor = ORANGE;
         bar.roundRect(-3, -14, 6, 28, 3);
         bar.fill();
-        addLabel(panel, "好友本周榜", 30, INK, -CONTENT_HALF + 120, 44, { width: 220 });
+        addLabel(panel, "好友本周榜", 30, INK, -CONTENT_HALF + 120, 44, {
+            width: 220,
+        });
 
         view.rows.slice(0, 3).forEach((row, index) => {
             this.paintTopRow(panel, row, index);
             if (index < 2) {
-                const divider = addGraphics(panel, CONTENT_HALF * 2, 1.5, 0, TOP3_START_Y + TOP3_STEP * index - 38);
+                const divider = addGraphics(
+                    panel,
+                    CONTENT_HALF * 2,
+                    1.5,
+                    0,
+                    TOP3_START_Y + TOP3_STEP * index - 38,
+                );
                 divider.fillColor = ROW_DIVIDER;
                 divider.rect(-CONTENT_HALF, -0.75, CONTENT_HALF * 2, 1.5);
                 divider.fill();
@@ -219,9 +295,17 @@ export class ResultDialog extends Dialog {
         graphics.fill();
         graphics.stroke();
 
-        addLabel(node, row.rank > 0 ? `${row.rank}` : "—", 36, SELF_ACCENT, -264, 0, {
-            width: 60,
-        });
+        addLabel(
+            node,
+            row.rank > 0 ? `${row.rank}` : "—",
+            36,
+            SELF_ACCENT,
+            -264,
+            0,
+            {
+                width: 60,
+            },
+        );
 
         const avatar = addNode(node, "avatar", 64, 64, -189, 0);
         const avatarGraphics = avatar.addComponent(Graphics);
@@ -273,11 +357,19 @@ export class ResultDialog extends Dialog {
         });
         addLabel(home, "首页", 34, INK, 0, 0);
 
-        const restart = addButton(panel, "restart-button", 240, 112, 0, BUTTON_Y, {
-            radius: 24,
-            fill: ORANGE,
-            onPress: () => this.config.onRestart(),
-        });
+        const restart = addButton(
+            panel,
+            "restart-button",
+            240,
+            112,
+            0,
+            BUTTON_Y,
+            {
+                radius: 24,
+                fill: ORANGE,
+                onPress: () => this.config.onRestart(),
+            },
+        );
         if (this.config.nextGameName === undefined) {
             addLabel(restart, "继续挑战", 38, WHITE, 0, 0, { bold: true });
         } else {
@@ -285,13 +377,21 @@ export class ResultDialog extends Dialog {
             addLabel(restart, this.config.nextGameName, 22, WHITE, 0, -24);
         }
 
-        const share = addButton(panel, "share-button", 170, 112, 221, BUTTON_Y, {
-            radius: 24,
-            fill: SURFACE,
-            stroke: SURFACE_BORDER,
-            strokeWidth: 2,
-            onPress: () => this.config.onShare(),
-        });
+        const share = addButton(
+            panel,
+            "share-button",
+            170,
+            112,
+            221,
+            BUTTON_Y,
+            {
+                radius: 24,
+                fill: SURFACE,
+                stroke: SURFACE_BORDER,
+                strokeWidth: 2,
+                onPress: () => this.config.onShare(),
+            },
+        );
         addLabel(share, "分享", 34, INK, 0, 0);
     }
 }

@@ -33,7 +33,10 @@ test("question generation stays inside the palette", () => {
             assert.ok(Number.isInteger(value));
             assert.ok(value >= 0 && value < limits.colors);
         });
-        assert.equal(isStroopTruthful(question), question.ask === question.display);
+        assert.equal(
+            isStroopTruthful(question),
+            question.ask === question.display,
+        );
     });
     assert.deepEqual(
         buildStroopQuestions(limits, () => 0.37),

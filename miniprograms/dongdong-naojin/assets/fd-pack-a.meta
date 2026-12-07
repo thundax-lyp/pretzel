@@ -1,13 +1,13 @@
 {
-  "ver": "1.2.0",
-  "importer": "directory",
-  "imported": true,
-  "uuid": "af9b5497-158b-4bc1-8d35-c6ef0b419f76",
-  "files": [],
-  "subMetas": {},
-  "userData": {
-    "isBundle": true,
-    "bundleName": "fd-pack-a",
-    "priority": 1
-  }
+    "ver": "1.2.0",
+    "importer": "directory",
+    "imported": true,
+    "uuid": "af9b5497-158b-4bc1-8d35-c6ef0b419f76",
+    "files": [],
+    "subMetas": {},
+    "userData": {
+        "isBundle": true,
+        "bundleName": "fd-pack-a",
+        "priority": 1
+    }
 }

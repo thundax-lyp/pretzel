@@ -66,7 +66,10 @@ function buildTwoDigit(random: () => number): { text: string; answer: number } {
     return { text: `${left} - ${right}`, answer: left - right };
 }
 
-function buildTableTimesDivide(random: () => number): { text: string; answer: number } {
+function buildTableTimesDivide(random: () => number): {
+    text: string;
+    answer: number;
+} {
     const left = randomInt(random, 1, 9);
     const right = randomInt(random, 1, 9);
     if (random() < 0.5) {

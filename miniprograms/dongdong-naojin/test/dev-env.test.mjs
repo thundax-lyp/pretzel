@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifyEnvironment, readWxEnvVersion } from "../assets/scripts/platform/dev-env.ts";
+import {
+    classifyEnvironment,
+    readWxEnvVersion,
+} from "../assets/scripts/platform/dev-env.ts";
 
 test("release 环境隐藏调试入口", () => {
     assert.equal(classifyEnvironment("release"), false);
@@ -21,11 +24,15 @@ test("readWxEnvVersion 读取微信 envVersion", () => {
     const original = globalThis.wx;
     try {
         globalThis.wx = {
-            getAccountInfoSync: () => ({ miniProgram: { envVersion: "develop" } }),
+            getAccountInfoSync: () => ({
+                miniProgram: { envVersion: "develop" },
+            }),
         };
         assert.equal(readWxEnvVersion(), "develop");
         globalThis.wx = {
-            getAccountInfoSync: () => ({ miniProgram: { envVersion: "release" } }),
+            getAccountInfoSync: () => ({
+                miniProgram: { envVersion: "release" },
+            }),
         };
         assert.equal(readWxEnvVersion(), "release");
     } finally {

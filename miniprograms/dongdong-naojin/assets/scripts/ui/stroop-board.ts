@@ -1,4 +1,12 @@
-import { Color, Graphics, HorizontalTextAlignment, Label, Node, Vec3, tween } from "cc";
+import {
+    Color,
+    Graphics,
+    HorizontalTextAlignment,
+    Label,
+    Node,
+    Vec3,
+    tween,
+} from "cc";
 import { addButton, addLabel, addNode, WHITE } from "./ui-builder.ts";
 import { StroopGame } from "../mini-games/stroop/stroop-game.ts";
 import { STROOP_COLORS } from "../mini-games/stroop/stroop-questions.ts";
@@ -40,7 +48,11 @@ export class StroopBoard {
     private timer: ReturnType<typeof setTimeout> | null = null;
     private disposed = false;
 
-    constructor(parent: Node, game: StroopGame, callbacks: StroopBoardCallbacks) {
+    constructor(
+        parent: Node,
+        game: StroopGame,
+        callbacks: StroopBoardCallbacks,
+    ) {
         this.game = game;
         this.callbacks = callbacks;
         this.build(parent);
@@ -56,12 +68,25 @@ export class StroopBoard {
     }
 
     private build(parent: Node): void {
-        const card = addNode(parent, "stroop-card", CARD_WIDTH, CARD_HEIGHT, 0, CARD_Y);
+        const card = addNode(
+            parent,
+            "stroop-card",
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            0,
+            CARD_Y,
+        );
         const cardGraphics = card.addComponent(Graphics);
         cardGraphics.fillColor = WHITE;
         cardGraphics.strokeColor = CARD_BORDER;
         cardGraphics.lineWidth = 2;
-        cardGraphics.roundRect(-CARD_WIDTH / 2, -CARD_HEIGHT / 2, CARD_WIDTH, CARD_HEIGHT, 28);
+        cardGraphics.roundRect(
+            -CARD_WIDTH / 2,
+            -CARD_HEIGHT / 2,
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            28,
+        );
         cardGraphics.fill();
         cardGraphics.stroke();
         this.card = card;
@@ -89,7 +114,14 @@ export class StroopBoard {
         this.charLabel = addLabel(card, "红", 280, INK, 0, -20, { bold: true });
         this.charLabel.lineHeight = 300;
 
-        const prompt = addNode(parent, "stroop-prompt", CARD_WIDTH, 152, 0, -300);
+        const prompt = addNode(
+            parent,
+            "stroop-prompt",
+            CARD_WIDTH,
+            152,
+            0,
+            -300,
+        );
         const promptGraphics = prompt.addComponent(Graphics);
         promptGraphics.fillColor = PROMPT_BG;
         promptGraphics.strokeColor = PROMPT_BORDER;
@@ -97,7 +129,14 @@ export class StroopBoard {
         promptGraphics.roundRect(-331, -76, 662, 152, 24);
         promptGraphics.fill();
         promptGraphics.stroke();
-        addLabel(prompt, "请判断这句描述 —— 对还是错？", 26, PROMPT_TITLE, 0, 40);
+        addLabel(
+            prompt,
+            "请判断这句描述 —— 对还是错？",
+            26,
+            PROMPT_TITLE,
+            0,
+            40,
+        );
         this.promptLabel = addLabel(prompt, "", 44, INK, 0, -16, {
             width: 620,
             bold: true,
@@ -111,7 +150,14 @@ export class StroopBoard {
         const total = this.game.getQuestionCount();
         for (let index = 0; index < total; index += 1) {
             const x = DOT_START_X - (total - 1 - index) * DOT_STEP;
-            const dot = addNode(parent, `dot-${index}`, 18, 18, x, CARD_Y + 193);
+            const dot = addNode(
+                parent,
+                `dot-${index}`,
+                18,
+                18,
+                x,
+                CARD_Y + 193,
+            );
             this.dots.push(dot.addComponent(Graphics));
         }
     }

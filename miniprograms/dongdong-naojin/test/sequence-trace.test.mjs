@@ -41,7 +41,10 @@ test("sequence generation keeps unique cells inside the grid", () => {
 });
 
 test("sequence generation is deterministic for an injected random source", () => {
-    assert.deepEqual(buildSequence(5, 9, () => 0), buildSequence(5, 9, () => 0));
+    assert.deepEqual(
+        buildSequence(5, 9, () => 0),
+        buildSequence(5, 9, () => 0),
+    );
 });
 
 test("forward levels accept the displayed order", () => {

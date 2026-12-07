@@ -85,7 +85,10 @@ export class WordRecallBoard {
         this.game = game;
         this.frames = frames;
         this.callbacks = callbacks;
-        this.boardWidth = Math.min(662, Math.max(320, view.getVisibleSize().width - 32));
+        this.boardWidth = Math.min(
+            662,
+            Math.max(320, view.getVisibleSize().width - 32),
+        );
         this.cardWidth = (this.boardWidth - 32) / 3;
         this.build(parent);
         this.playMemorizeSequence();
@@ -100,7 +103,14 @@ export class WordRecallBoard {
     }
 
     private build(parent: Node): void {
-        const strip = addNode(parent, "word-strip", this.boardWidth, STRIP_HEIGHT, 0, STRIP_Y);
+        const strip = addNode(
+            parent,
+            "word-strip",
+            this.boardWidth,
+            STRIP_HEIGHT,
+            0,
+            STRIP_Y,
+        );
         const stripGraphics = strip.addComponent(Graphics);
         stripGraphics.fillColor = STRIP_BG;
         stripGraphics.strokeColor = STRIP_BORDER;
@@ -123,7 +133,7 @@ export class WordRecallBoard {
         this.optionLayer = addNode(parent, "word-option-layer", 0, 0, 0, 0);
         this.optionLayer.active = false;
         for (let index = 0; index < 9; index += 1) {
-            const x = (index % 3 - 1) * (this.cardWidth + this.cardGap);
+            const x = ((index % 3) - 1) * (this.cardWidth + this.cardGap);
             const y = CARD_Y[Math.floor(index / 3)];
             const node = addNode(
                 this.optionLayer,
@@ -163,7 +173,14 @@ export class WordRecallBoard {
             node.on(Node.EventType.TOUCH_END, () => this.handleTap(index));
         }
 
-        const counterNode = addNode(this.optionLayer, "word-counter", 0, 0, 0, COUNTER_Y);
+        const counterNode = addNode(
+            this.optionLayer,
+            "word-counter",
+            0,
+            0,
+            0,
+            COUNTER_Y,
+        );
         this.counter = counterNode.addComponent(RichText);
         this.counter.horizontalAlign = HorizontalTextAlignment.CENTER;
         this.counter.fontSize = 30;
@@ -182,16 +199,22 @@ export class WordRecallBoard {
                 onPress: () => this.handleSubmit(),
             },
         );
-        addLabel(this.submitButton, "确认提交", 48, WHITE, 0, 0, { bold: true });
+        addLabel(this.submitButton, "确认提交", 48, WHITE, 0, 0, {
+            bold: true,
+        });
     }
 
     private playMemorizeSequence(): void {
         this.phase = "flying";
         if (this.strip !== null) {
-            this.strip.string = "<color=#FF7A00><b>第 1 步</b></color>  <color=#1F1F1F>记住飞过的动物</color>";
+            this.strip.string =
+                "<color=#FF7A00><b>第 1 步</b></color>  <color=#1F1F1F>记住飞过的动物</color>";
         }
         const words = this.game.getWords();
-        const slots = buildFlightTimeline(words.length, this.game.getMemorizeMs());
+        const slots = buildFlightTimeline(
+            words.length,
+            this.game.getMemorizeMs(),
+        );
         const width = this.memoryCardWidth();
         // 入场从可视区右侧外飞到目标位置，出场继续向左侧飞出可视区，运动方向全程向左。
         const rightEdge = this.visibleRightEdge();
@@ -215,7 +238,8 @@ export class WordRecallBoard {
                 );
             if (index === words.length - 1) {
                 animation = animation.call(() => {
-                    if (!this.disposed && this.phase === "flying") this.renderRecall();
+                    if (!this.disposed && this.phase === "flying")
+                        this.renderRecall();
                 });
             }
             this.animationTweens.push(animation.start());
@@ -234,9 +258,11 @@ export class WordRecallBoard {
 
     private createMemoryCard(word: string, x: number, y: number): Node {
         const portrait = ANIMAL_PORTRAITS.find((item) => item.name === word);
-        if (portrait === undefined) throw new Error(`animal portrait missing: ${word}`);
+        if (portrait === undefined)
+            throw new Error(`animal portrait missing: ${word}`);
         const frame = this.frames.get(portrait.id);
-        if (frame === undefined) throw new Error(`animal frame missing: ${portrait.id}`);
+        if (frame === undefined)
+            throw new Error(`animal frame missing: ${portrait.id}`);
         const width = this.memoryCardWidth();
         const node = addNode(
             this.memoryLayer as Node,
@@ -250,11 +276,24 @@ export class WordRecallBoard {
         graphics.fillColor = WHITE;
         graphics.strokeColor = CARD_BORDER;
         graphics.lineWidth = 2;
-        graphics.roundRect(-width / 2, -MEMORY_CARD_HEIGHT / 2, width, MEMORY_CARD_HEIGHT, 24);
+        graphics.roundRect(
+            -width / 2,
+            -MEMORY_CARD_HEIGHT / 2,
+            width,
+            MEMORY_CARD_HEIGHT,
+            24,
+        );
         graphics.fill();
         graphics.stroke();
         const iconSize = Math.min(150, width * 0.78);
-        const icon = addNode(node, `animal-${portrait.id}`, iconSize, iconSize, 0, 0);
+        const icon = addNode(
+            node,
+            `animal-${portrait.id}`,
+            iconSize,
+            iconSize,
+            0,
+            0,
+        );
         const sprite = icon.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.spriteFrame = frame;
@@ -270,14 +309,18 @@ export class WordRecallBoard {
         if (this.optionLayer !== null) this.optionLayer.active = true;
         const options = this.game.getOptions();
         if (this.strip !== null) {
-            this.strip.string = "<color=#FF7A00><b>第 2 步</b></color>  <color=#1F1F1F>勾出刚才飞过的动物</color>";
+            this.strip.string =
+                "<color=#FF7A00><b>第 2 步</b></color>  <color=#1F1F1F>勾出刚才飞过的动物</color>";
         }
         this.cards.forEach((card, index) => {
             if (index < options.length) {
                 const option = options[index];
                 card.node.active = true;
                 card.label.string = option;
-                card.label.fontSize = Math.min(48, (this.cardWidth - 24) / option.length);
+                card.label.fontSize = Math.min(
+                    48,
+                    (this.cardWidth - 24) / option.length,
+                );
                 card.badge.active = false;
                 this.paintCard(card, false);
             } else {
@@ -353,7 +396,11 @@ export class WordRecallBoard {
         });
     }
 
-    private paintCard(card: CardRef, selected: boolean, result: CardResult = null): void {
+    private paintCard(
+        card: CardRef,
+        selected: boolean,
+        result: CardResult = null,
+    ): void {
         card.graphics.clear();
         if (result === "correct") {
             card.graphics.fillColor = CORRECT_BG;

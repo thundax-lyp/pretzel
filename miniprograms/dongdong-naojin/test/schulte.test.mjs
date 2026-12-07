@@ -32,11 +32,17 @@ test("G03 difficulty tables match the design", () => {
 test("grid generation is a shuffled permutation", () => {
     const grid = buildSchulteGrid(5);
     assert.equal(grid.length, 25);
-    assert.deepEqual([...grid].sort((a, b) => a - b), [
-        1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-        21, 22, 23, 24, 25,
-    ]);
-    assert.deepEqual(buildSchulteGrid(4, () => 0), buildSchulteGrid(4, () => 0));
+    assert.deepEqual(
+        [...grid].sort((a, b) => a - b),
+        [
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+            20, 21, 22, 23, 24, 25,
+        ],
+    );
+    assert.deepEqual(
+        buildSchulteGrid(4, () => 0),
+        buildSchulteGrid(4, () => 0),
+    );
 });
 
 test("tapping numbers in order solves the round", () => {

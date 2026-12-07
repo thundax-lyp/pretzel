@@ -1,4 +1,12 @@
-import { Color, EventTouch, Graphics, Label, Node, UITransform, Vec3 } from "cc";
+import {
+    Color,
+    EventTouch,
+    Graphics,
+    Label,
+    Node,
+    UITransform,
+    Vec3,
+} from "cc";
 import { Dialog } from "./dialog.ts";
 import {
     addDialogMask,
@@ -116,7 +124,9 @@ export class DebugGameDialog extends Dialog {
         const ui = panel?.getComponent(UITransform) ?? null;
         if (panel === null || ui === null) return;
         const location = event.getUILocation();
-        const local = ui.convertToNodeSpaceAR(new Vec3(location.x, location.y, 0));
+        const local = ui.convertToNodeSpaceAR(
+            new Vec3(location.x, location.y, 0),
+        );
         const insidePanel =
             Math.abs(local.x) <= PANEL_WIDTH / 2 &&
             Math.abs(local.y) <= PANEL_HEIGHT / 2;
@@ -126,16 +136,32 @@ export class DebugGameDialog extends Dialog {
 
     private paintContent(panel: Node): void {
         addLabel(panel, "调试模式", 46, INK, 0, TITLE_Y, { bold: true });
-        addLabel(panel, "选择游戏类型与难度，直接进入对应玩法（仅开发环境可见）", 24, MUTED, 0, HINT_Y, {
-            width: 560,
-        });
+        addLabel(
+            panel,
+            "选择游戏类型与难度，直接进入对应玩法（仅开发环境可见）",
+            24,
+            MUTED,
+            0,
+            HINT_Y,
+            {
+                width: 560,
+            },
+        );
         this.paintDifficultyPicker(panel);
         this.paintGameGrid(panel);
-        const cancel = addButton(panel, "cancel-button", CONTENT_HALF * 2, CANCEL_H, 0, CANCEL_Y, {
-            radius: 24,
-            fill: ORANGE,
-            onPress: () => this.close(),
-        });
+        const cancel = addButton(
+            panel,
+            "cancel-button",
+            CONTENT_HALF * 2,
+            CANCEL_H,
+            0,
+            CANCEL_Y,
+            {
+                radius: 24,
+                fill: ORANGE,
+                onPress: () => this.close(),
+            },
+        );
         addLabel(cancel, "取消", 40, WHITE, 0, 0, { bold: true });
     }
 
@@ -148,7 +174,14 @@ export class DebugGameDialog extends Dialog {
         const total = (DIFFICULTIES.length - 1) * (DIFF_ITEM_W + DIFF_GAP);
         DIFFICULTIES.forEach((level, index) => {
             const x = -total / 2 + index * (DIFF_ITEM_W + DIFF_GAP);
-            const item = addNode(panel, `diff-${level}`, DIFF_ITEM_W, DIFF_ITEM_H, x, DIFF_Y);
+            const item = addNode(
+                panel,
+                `diff-${level}`,
+                DIFF_ITEM_W,
+                DIFF_ITEM_H,
+                x,
+                DIFF_Y,
+            );
             const pill = item.addComponent(Graphics);
             addPressFeedback(item, () => this.selectDifficulty(level));
             this.diffPills.push(pill);
@@ -194,14 +227,24 @@ export class DebugGameDialog extends Dialog {
                 GAME_IDS.length % 2 === 1 && index === GAME_IDS.length - 1;
             const x = lastSingle ? 0 : GRID_COL_X[col];
             const y = GRID_TOP_Y - row * GRID_ROW_STEP;
-            const button = addButton(panel, `game-${gameId}`, GRID_BTN_W, GRID_BTN_H, x, y, {
-                radius: 20,
-                fill: CREAM,
-                stroke: BAR_BORDER,
-                strokeWidth: 2,
-                onPress: () => this.selectGame(gameId),
+            const button = addButton(
+                panel,
+                `game-${gameId}`,
+                GRID_BTN_W,
+                GRID_BTN_H,
+                x,
+                y,
+                {
+                    radius: 20,
+                    fill: CREAM,
+                    stroke: BAR_BORDER,
+                    strokeWidth: 2,
+                    onPress: () => this.selectGame(gameId),
+                },
+            );
+            addLabel(button, GAME_NAMES[gameId], 32, INK, 0, 10, {
+                bold: true,
             });
-            addLabel(button, GAME_NAMES[gameId], 32, INK, 0, 10, { bold: true });
             addLabel(button, gameId, 22, MUTED, 0, -24);
         });
     }

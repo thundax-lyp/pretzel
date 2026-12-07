@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import prettier from "prettier";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ignorePath = path.join(root, ".prettierignore");
 const ignored = new Set([
     ".git",
     "node_modules",
@@ -42,16 +43,17 @@ const privateFiles = new Set(ignoreResult.stdout.split("\0"));
 for (const file of candidates) {
     if (privateFiles.has(file)) continue;
     if (
-        !/\.(?:[cm]?js|tsx?|css|wxss|wxml|json|meta|ya?ml|md)$/.test(file) ||
-        file.endsWith("package-lock.json")
+        !/\.(?:[cm]?js|tsx?|css|html|wxss|wxml|json|meta|scene|ya?ml|md)$/.test(
+            file,
+        )
     )
         continue;
+    const { ignored: ignoredByPrettier } = await prettier.getFileInfo(file, {
+        ignorePath,
+        resolveConfig: false,
+    });
+    if (ignoredByPrettier) continue;
     const options = { ...(await prettier.resolveConfig(file)), filepath: file };
-    if (file.endsWith(".wxss")) options.parser = "css";
-    if (file.endsWith(".wxml")) {
-        options.parser = "html";
-        options.htmlWhitespaceSensitivity = "ignore";
-    }
     const text = fs.readFileSync(file, "utf8");
     if (write) fs.writeFileSync(file, await prettier.format(text, options));
     else if (!(await prettier.check(text, options)))

@@ -21,11 +21,36 @@ export interface PlateColors {
 }
 
 export const PLATE_PALETTES: Record<DifficultyLevel, PlateColors> = {
-    1: { background: "#F2E2C4", base: "#C9784A", target: "#7C9B6B", ring: "#E0C89E" },
-    2: { background: "#F2E2C4", base: "#C9784A", target: "#8FA07A", ring: "#E0C89E" },
-    3: { background: "#F2E2C4", base: "#C07A52", target: "#A98A5E", ring: "#E0C89E" },
-    4: { background: "#F2E2C4", base: "#BE7F58", target: "#B98F63", ring: "#E0C89E" },
-    5: { background: "#F2E2C4", base: "#B87F5C", target: "#B98B66", ring: "#E0C89E" },
+    1: {
+        background: "#F2E2C4",
+        base: "#C9784A",
+        target: "#7C9B6B",
+        ring: "#E0C89E",
+    },
+    2: {
+        background: "#F2E2C4",
+        base: "#C9784A",
+        target: "#8FA07A",
+        ring: "#E0C89E",
+    },
+    3: {
+        background: "#F2E2C4",
+        base: "#C07A52",
+        target: "#A98A5E",
+        ring: "#E0C89E",
+    },
+    4: {
+        background: "#F2E2C4",
+        base: "#BE7F58",
+        target: "#B98F63",
+        ring: "#E0C89E",
+    },
+    5: {
+        background: "#F2E2C4",
+        base: "#B87F5C",
+        target: "#B98B66",
+        ring: "#E0C89E",
+    },
 };
 
 export interface ColorPlateQuestion {
@@ -114,10 +139,18 @@ function distanceToSegment(x: number, y: number, segment: Segment): number {
     return Math.hypot(x - px, y - py);
 }
 
-export function isDigitDot(x: number, y: number, digit: number, halfWidth: number): boolean {
+export function isDigitDot(
+    x: number,
+    y: number,
+    digit: number,
+    halfWidth: number,
+): boolean {
     const names = DIGIT_SEGMENTS[digit] ?? [];
     return names.some((name) => {
         const segment = SEGMENTS[name];
-        return segment !== undefined && distanceToSegment(x, y, segment) <= halfWidth;
+        return (
+            segment !== undefined &&
+            distanceToSegment(x, y, segment) <= halfWidth
+        );
     });
 }

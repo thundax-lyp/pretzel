@@ -1,4 +1,12 @@
-import { Color, Graphics, HorizontalTextAlignment, Label, Node, Vec3, tween } from "cc";
+import {
+    Color,
+    Graphics,
+    HorizontalTextAlignment,
+    Label,
+    Node,
+    Vec3,
+    tween,
+} from "cc";
 import { addLabel, addNode, addPressFeedback, WHITE } from "./ui-builder.ts";
 import { SchulteGame } from "../mini-games/schulte/schulte-game.ts";
 
@@ -45,7 +53,11 @@ export class SchulteBoard {
     private timers: ReturnType<typeof setTimeout>[] = [];
     private disposed = false;
 
-    constructor(parent: Node, game: SchulteGame, callbacks: SchulteBoardCallbacks) {
+    constructor(
+        parent: Node,
+        game: SchulteGame,
+        callbacks: SchulteBoardCallbacks,
+    ) {
         this.game = game;
         this.callbacks = callbacks;
         this.build(parent);
@@ -68,24 +80,56 @@ export class SchulteBoard {
             width: 120,
             align: HorizontalTextAlignment.LEFT,
         });
-        this.foundLabel = addLabel(parent, `0 / ${numbers.length}`, 34, INK, -167, STATUS_Y - 2, {
-            width: 170,
-            align: HorizontalTextAlignment.LEFT,
-        });
-        this.errorLabel = addLabel(parent, "点错 0 次 · 罚 0 秒", 26, MUTED, 161, STATUS_Y, {
-            width: 340,
-            align: HorizontalTextAlignment.RIGHT,
-        });
+        this.foundLabel = addLabel(
+            parent,
+            `0 / ${numbers.length}`,
+            34,
+            INK,
+            -167,
+            STATUS_Y - 2,
+            {
+                width: 170,
+                align: HorizontalTextAlignment.LEFT,
+            },
+        );
+        this.errorLabel = addLabel(
+            parent,
+            "点错 0 次 · 罚 0 秒",
+            26,
+            MUTED,
+            161,
+            STATUS_Y,
+            {
+                width: 340,
+                align: HorizontalTextAlignment.RIGHT,
+            },
+        );
 
         numbers.forEach((number, index) => {
             const row = Math.floor(index / size);
             const col = index % size;
             const x = -half + cellSize / 2 + col * (cellSize + GRID_GAP);
             const y = startY - row * (cellSize + GRID_GAP);
-            const node = addNode(parent, `cell-${index}`, cellSize, cellSize, x, y);
+            const node = addNode(
+                parent,
+                `cell-${index}`,
+                cellSize,
+                cellSize,
+                x,
+                y,
+            );
             const graphics = node.addComponent(Graphics);
-            const label = addLabel(node, `${number}`, 50, INK, 0, 0, { bold: true });
-            const badge = addNode(node, "badge", 30, 30, cellSize / 2 - 20, cellSize / 2 - 20);
+            const label = addLabel(node, `${number}`, 50, INK, 0, 0, {
+                bold: true,
+            });
+            const badge = addNode(
+                node,
+                "badge",
+                30,
+                30,
+                cellSize / 2 - 20,
+                cellSize / 2 - 20,
+            );
             const badgeGraphics = badge.addComponent(Graphics);
             badgeGraphics.fillColor = CHECK_GREEN;
             badgeGraphics.circle(0, 0, 15);

@@ -114,9 +114,7 @@ export class DailyProgressManager {
     /** 决定下一局玩法与难度；集齐 11 种时自动升轮并持久化。 */
     nextChallenge(): DailyChallenge {
         const state = this.load();
-        let candidates = GAME_IDS.filter(
-            (id) => !state.cleared.includes(id),
-        );
+        let candidates = GAME_IDS.filter((id) => !state.cleared.includes(id));
         let cycleLevel = state.cycleLevel;
         if (candidates.length === 0) {
             cycleLevel = Math.min(

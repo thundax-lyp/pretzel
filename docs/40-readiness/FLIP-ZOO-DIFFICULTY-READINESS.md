@@ -10,8 +10,8 @@
 | ---------------- | ----------------------------------------------------- | ---------------------------------------------------------------------- |
 | 布局与牌型       | 40 副通过 240 张结构、绑定位置、前 15% 牌种上限等约束 | `test/board-api.test.mjs`                                              |
 | 六格可解性       | 40 副参考解可清盘，首消与跨层约束通过                 | `test/board-api.test.mjs`                                              |
-| 30% 进度达标率   | 40／40 副满足配置指南目标；整库 75.57%                | `test/fixed-board-calibration.json`、`test/board-calibration.test.mjs` |
-| 通关率           | 40／40 副满足配置指南目标；整库 18.13%                | 同上                                                                   |
+| 30% 进度达标率   | 40／40 副满足牌库与难度设计的目标；整库 75.57%        | `test/fixed-board-calibration.json`、`test/board-calibration.test.mjs` |
+| 通关率           | 40／40 副满足牌库与难度设计的目标；整库 18.13%        | 同上                                                                   |
 | 配置与证据一致性 | 逐副 SHA-256 指纹、样本量和加权汇总通过校验           | `test/board-calibration.test.mjs`                                      |
 
 证据中的 `test/` 路径均相对 `miniprograms/flip-zoo/`。详细条件、逐副结果、配置指纹与复跑命令保存在 `FLIP-ZOO-DIFFICULTY-CALIBRATION.md`，本页只维护验收摘要。目标阈值由 `FLIP-ZOO-LAYOUT-GUIDE.md` 维护。

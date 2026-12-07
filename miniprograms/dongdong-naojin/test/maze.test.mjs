@@ -63,7 +63,10 @@ test("automatic solution is complete and follows open corridors", () => {
 });
 
 test("maze generation is deterministic", () => {
-    assert.deepEqual(generateMaze(6, () => 0.25), generateMaze(6, () => 0.25));
+    assert.deepEqual(
+        generateMaze(6, () => 0.25),
+        generateMaze(6, () => 0.25),
+    );
 });
 
 test("movement respects walls and adjacency", () => {
@@ -138,7 +141,5 @@ test("timeout ends the round with zero score", () => {
 test("maze payloads with the wrong size are rejected", () => {
     const game = createGame(1, { value: 0 });
     assert.throws(() => game.loadMaze(generateMaze(6, () => 0.42)));
-    assert.throws(() =>
-        game.loadMaze({ size: 5, right: [], down: [] }),
-    );
+    assert.throws(() => game.loadMaze({ size: 5, right: [], down: [] }));
 });

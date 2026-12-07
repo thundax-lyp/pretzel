@@ -65,13 +65,25 @@ test("random selection stays uniform across candidates", () => {
 });
 
 test("a single-game pool falls back to that game", () => {
-    assert.equal(pickNextGame("G01", ["G01"], () => 0.5), "G01");
+    assert.equal(
+        pickNextGame("G01", ["G01"], () => 0.5),
+        "G01",
+    );
 });
 
 test("edge random values stay inside the candidate range", () => {
-    assert.equal(pickNextGame("G01", POOL, () => 1), "G11");
-    assert.equal(pickNextGame("G11", POOL, () => 1), "G10");
-    assert.equal(pickNextGame("G05", POOL, () => 0), "G01");
+    assert.equal(
+        pickNextGame("G01", POOL, () => 1),
+        "G11",
+    );
+    assert.equal(
+        pickNextGame("G11", POOL, () => 1),
+        "G10",
+    );
+    assert.equal(
+        pickNextGame("G05", POOL, () => 0),
+        "G01",
+    );
 });
 
 test("unknown current game still yields a pool member", () => {

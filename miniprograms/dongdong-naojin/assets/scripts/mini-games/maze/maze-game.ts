@@ -56,7 +56,12 @@ export class MazeGame extends BaseGame {
     }
 
     moveTo(x: number, y: number): MazeMoveOutcome {
-        if (this.maze === null || !this.running || this.isSolved() || this.isTimeout()) {
+        if (
+            this.maze === null ||
+            !this.running ||
+            this.isSolved() ||
+            this.isTimeout()
+        ) {
             return "ignored";
         }
         if (x === this.positionX && y === this.positionY) return "ignored";

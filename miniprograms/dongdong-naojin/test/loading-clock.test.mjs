@@ -12,10 +12,22 @@ test("loading clock enters home once at exactly one second", () => {
 
     clock.start(0);
     assert.deepEqual(clock.sample(0), { progress: 0, shouldEnterHome: false });
-    assert.deepEqual(clock.sample(500), { progress: 50, shouldEnterHome: false });
-    assert.deepEqual(clock.sample(999), { progress: 99.9, shouldEnterHome: false });
-    assert.deepEqual(clock.sample(1000), { progress: 100, shouldEnterHome: true });
-    assert.deepEqual(clock.sample(1001), { progress: 100, shouldEnterHome: false });
+    assert.deepEqual(clock.sample(500), {
+        progress: 50,
+        shouldEnterHome: false,
+    });
+    assert.deepEqual(clock.sample(999), {
+        progress: 99.9,
+        shouldEnterHome: false,
+    });
+    assert.deepEqual(clock.sample(1000), {
+        progress: 100,
+        shouldEnterHome: true,
+    });
+    assert.deepEqual(clock.sample(1001), {
+        progress: 100,
+        shouldEnterHome: false,
+    });
 });
 
 test("loading clock never fires early across device frame rates", () => {
@@ -34,7 +46,10 @@ test("loading clock never fires early across device frame rates", () => {
             progress: 100,
             shouldEnterHome: true,
         });
-        assert.equal(clock.sample(6000 + 1000 / framesPerSecond).shouldEnterHome, false);
+        assert.equal(
+            clock.sample(6000 + 1000 / framesPerSecond).shouldEnterHome,
+            false,
+        );
     }
 });
 
@@ -48,7 +63,10 @@ test("loading clock uses absolute time for irregular and long frames", () => {
         assert.ok(frame.progress >= previousProgress);
         previousProgress = frame.progress;
     }
-    assert.deepEqual(clock.sample(1000), { progress: 100, shouldEnterHome: true });
+    assert.deepEqual(clock.sample(1000), {
+        progress: 100,
+        shouldEnterHome: true,
+    });
 
     const longFrameClock = new LoadingClock();
     longFrameClock.start(100);
@@ -61,13 +79,25 @@ test("loading clock uses absolute time for irregular and long frames", () => {
 test("stopping the loading clock prevents delayed transition", () => {
     const clock = new LoadingClock();
     clock.start(100);
-    assert.deepEqual(clock.sample(600), { progress: 50, shouldEnterHome: false });
+    assert.deepEqual(clock.sample(600), {
+        progress: 50,
+        shouldEnterHome: false,
+    });
 
     clock.stop();
-    assert.deepEqual(clock.sample(1100), { progress: 0, shouldEnterHome: false });
-    assert.deepEqual(clock.sample(5000), { progress: 0, shouldEnterHome: false });
+    assert.deepEqual(clock.sample(1100), {
+        progress: 0,
+        shouldEnterHome: false,
+    });
+    assert.deepEqual(clock.sample(5000), {
+        progress: 0,
+        shouldEnterHome: false,
+    });
 
     clock.start(2000);
     assert.equal(clock.sample(2999).shouldEnterHome, false);
-    assert.deepEqual(clock.sample(3000), { progress: 100, shouldEnterHome: true });
+    assert.deepEqual(clock.sample(3000), {
+        progress: 100,
+        shouldEnterHome: true,
+    });
 });

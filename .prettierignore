@@ -1,4 +1,6 @@
 backup/
+docs/60-human/
+**/package-lock.json
 **/node_modules/
 **/target/
 **/dist/

@@ -9,7 +9,11 @@ import {
     view,
 } from "cc";
 import { GAME_NAMES } from "../data/game-config.ts";
-import type { GameId, GameResult, DifficultyLevel } from "../data/game-config.ts";
+import type {
+    GameId,
+    GameResult,
+    DifficultyLevel,
+} from "../data/game-config.ts";
 import { createBrainGame } from "../game/game-factory.ts";
 import { pickNextGame } from "../game/game-picker.ts";
 import { DifficultyManager } from "../game/difficulty-manager.ts";
@@ -32,7 +36,10 @@ import {
 } from "../mini-games/sequence-trace/sequence-trace-game.ts";
 import { buildSequence } from "../mini-games/sequence-trace/sequence.ts";
 import { SequenceTraceBoard } from "./sequence-trace-board.ts";
-import { SCHULTE_LIMITS, SchulteGame } from "../mini-games/schulte/schulte-game.ts";
+import {
+    SCHULTE_LIMITS,
+    SchulteGame,
+} from "../mini-games/schulte/schulte-game.ts";
 import { buildSchulteGrid } from "../mini-games/schulte/schulte-grid.ts";
 import { SchulteBoard } from "./schulte-board.ts";
 import { StroopGame } from "../mini-games/stroop/stroop-game.ts";
@@ -70,7 +77,10 @@ import { WordRecallGame } from "../mini-games/words/word-recall-game.ts";
 import { WordRecallBoard } from "./word-recall-board.ts";
 import { generateMaze, MAZE_LIMITS } from "../mini-games/maze/maze.ts";
 import { MazeGame } from "../mini-games/maze/maze-game.ts";
-import { buildRotationQuestions, ROTATION_LIMITS } from "../mini-games/rotation/rotation-questions.ts";
+import {
+    buildRotationQuestions,
+    ROTATION_LIMITS,
+} from "../mini-games/rotation/rotation-questions.ts";
 import { RotationGame } from "../mini-games/rotation/rotation-game.ts";
 import { RotationBoard } from "./rotation-board.ts";
 import type { TrainingAudio } from "../core/training-audio.ts";
@@ -467,7 +477,10 @@ export class GamePageUI extends Component {
 
         // 玩法内容整体挂在 page 下，按可见宽度等比收缩，窄屏手机不会左右裁切。
         const page = addNode(root, "page", 0, 0, 0, 0);
-        const pageScale = computePageScale(BAR_WIDTH, view.getVisibleSize().width);
+        const pageScale = computePageScale(
+            BAR_WIDTH,
+            view.getVisibleSize().width,
+        );
         page.setScale(pageScale, pageScale, 1);
 
         const deco = addGraphics(page, 380, 380, 285, 547);
@@ -475,13 +488,21 @@ export class GamePageUI extends Component {
         deco.circle(0, 0, 190);
         deco.fill();
 
-        const settings = addButton(page, "settings-button", 172, 96, -245, 507, {
-            radius: 48,
-            fill: WHITE,
-            stroke: ROW_BORDER,
-            strokeWidth: 2,
-            onPress: () => this.openSettings(),
-        });
+        const settings = addButton(
+            page,
+            "settings-button",
+            172,
+            96,
+            -245,
+            507,
+            {
+                radius: 48,
+                fill: WHITE,
+                stroke: ROW_BORDER,
+                strokeWidth: 2,
+                onPress: () => this.openSettings(),
+            },
+        );
         const gear = addGraphics(settings, 40, 40, -40, 0);
         drawGearIcon(gear, 40, INK);
         addLabel(settings, "设置", 34, INK, 22, 0);
@@ -506,9 +527,17 @@ export class GamePageUI extends Component {
             divider.fill();
         }
 
-        this.timerLabelRef = addLabel(page, layout.timerLabel, 26, TEXT_MUTED, -231, 378, {
-            width: 200,
-        });
+        this.timerLabelRef = addLabel(
+            page,
+            layout.timerLabel,
+            26,
+            TEXT_MUTED,
+            -231,
+            378,
+            {
+                width: 200,
+            },
+        );
         this.timerPrefix = layout.timerPrefix;
         this.secondsLabel = addLabel(page, "0 秒", 36, INK, 251, 378, {
             width: 160,
@@ -542,9 +571,17 @@ export class GamePageUI extends Component {
             panel.roundRect(-HALF_BAR, -66, BAR_WIDTH, 132, 66);
             panel.fill();
             panel.stroke();
-            this.statusLabel = addLabel(panel.node, "准备开始…", 30, TEXT_MUTED, 0, 0, {
-                width: 600,
-            });
+            this.statusLabel = addLabel(
+                panel.node,
+                "准备开始…",
+                30,
+                TEXT_MUTED,
+                0,
+                0,
+                {
+                    width: 600,
+                },
+            );
         } else {
             this.statusLabel = null;
         }
@@ -577,11 +614,17 @@ export class GamePageUI extends Component {
         try {
             if (options.gameId === "G01") {
                 this.setStatus("动物图案加载中…");
-                void this.startMemoryFlip(options.difficulty, roundVersion).catch(() => {
+                void this.startMemoryFlip(
+                    options.difficulty,
+                    roundVersion,
+                ).catch(() => {
                     if (!this.isCurrentRound(roundVersion)) return;
                     this.ended = true;
                     this.setStatus("玩法加载失败");
-                    this.openResultDialog(undefined, "玩法加载失败，请稍后再试");
+                    this.openResultDialog(
+                        undefined,
+                        "玩法加载失败，请稍后再试",
+                    );
                 });
             } else if (options.gameId === "G02") {
                 this.startSequenceTrace(options.difficulty);
@@ -599,20 +642,32 @@ export class GamePageUI extends Component {
                 this.startColorPlate(options.difficulty);
             } else if (options.gameId === "G09") {
                 this.setStatus("动物图案加载中…");
-                void this.startWordRecall(options.difficulty, roundVersion).catch(() => {
+                void this.startWordRecall(
+                    options.difficulty,
+                    roundVersion,
+                ).catch(() => {
                     if (!this.isCurrentRound(roundVersion)) return;
                     this.ended = true;
                     this.setStatus("玩法加载失败");
-                    this.openResultDialog(undefined, "玩法加载失败，请稍后再试");
+                    this.openResultDialog(
+                        undefined,
+                        "玩法加载失败，请稍后再试",
+                    );
                 });
             } else if (options.gameId === "G10") {
                 this.startMaze(options.difficulty);
             } else if (options.gameId === "G11") {
-                void this.startFindDifference(options.difficulty, roundVersion).catch(() => {
+                void this.startFindDifference(
+                    options.difficulty,
+                    roundVersion,
+                ).catch(() => {
                     if (!this.isCurrentRound(roundVersion)) return;
                     this.ended = true;
                     this.setStatus("玩法加载失败");
-                    this.openResultDialog(undefined, "玩法加载失败，请稍后再试");
+                    this.openResultDialog(
+                        undefined,
+                        "玩法加载失败，请稍后再试",
+                    );
                 });
             } else if (options.gameId === "G12") {
                 this.startRotation(options.difficulty);
@@ -908,7 +963,8 @@ export class GamePageUI extends Component {
             this.secondsLabel.string = `${this.timerPrefix}${seconds} 秒`;
         }
         const ratio = Math.max(0, Math.min(1, safeMs / this.timeLimitMs));
-        if (this.lastRatio >= 0 && Math.abs(ratio - this.lastRatio) < 0.005) return;
+        if (this.lastRatio >= 0 && Math.abs(ratio - this.lastRatio) < 0.005)
+            return;
         this.lastRatio = ratio;
         const fill = this.timerFill;
         if (fill === null) return;
@@ -932,7 +988,9 @@ export class GamePageUI extends Component {
         }
         this.board?.dispose();
         this.board = null;
-        this.setStatus(result.success ? "全部完成，你真棒！" : "时间到，还得多练");
+        this.setStatus(
+            result.success ? "全部完成，你真棒！" : "时间到，还得多练",
+        );
         if (result.success) {
             this.options?.audio?.playVictory();
         } else {
@@ -963,7 +1021,8 @@ export class GamePageUI extends Component {
             totalScore: this.manager.getSessionScore(),
             errorMessage,
             nextGameName:
-                this.pendingNextGameId === null || this.pendingNextDifficulty === null
+                this.pendingNextGameId === null ||
+                this.pendingNextDifficulty === null
                     ? undefined
                     : `${GAME_NAMES[this.pendingNextGameId]} · 难度 ${this.pendingNextDifficulty}`,
             onHome: () => this.options?.onHome?.(),
@@ -1041,7 +1100,8 @@ export class GamePageUI extends Component {
     }
 
     private openSettings(): void {
-        if (this.settingsDialog !== null && this.settingsDialog.isOpen()) return;
+        if (this.settingsDialog !== null && this.settingsDialog.isOpen())
+            return;
         if (!this.ended) this.game?.pause();
         const dialog = new GameSettingsDialog(this.node, new SettingsStore(), {
             onVolumeChanged: () => {

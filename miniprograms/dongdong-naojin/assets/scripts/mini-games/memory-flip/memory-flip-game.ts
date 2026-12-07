@@ -1,6 +1,4 @@
-import {
-    type DifficultyLevel,
-} from "../../data/game-config.ts";
+import { type DifficultyLevel } from "../../data/game-config.ts";
 import { BaseGame } from "../base-game.ts";
 import type { ScoreInput } from "../../game/score-manager.ts";
 
@@ -93,8 +91,7 @@ export class MemoryFlipGame extends BaseGame {
     protected buildScoreInput(): ScoreInput {
         const limit = MEMORY_FLIP_LAYOUTS[this.config.difficulty].timeLimitMs;
         return {
-            success:
-                this.pairCount > 0 && this.isSolved() && !this.isTimeout(),
+            success: this.pairCount > 0 && this.isSolved() && !this.isTimeout(),
             correctCount: this.correctCount,
             totalCount: this.totalCount,
             errorCount: this.errorCount,

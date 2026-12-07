@@ -118,7 +118,10 @@ export async function loadFindDifferenceFrames(
     entry.diffs.forEach((diff, index) => {
         const texture = textures[index + 2];
         if (texture === undefined) return;
-        overlays.set(diff.id, frameFromTexture(`fd-${entry.id}-${diff.id}`, texture));
+        overlays.set(
+            diff.id,
+            frameFromTexture(`fd-${entry.id}-${diff.id}`, texture),
+        );
     });
     return {
         a: frameFromTexture(`fd-${entry.id}-a`, texA),
@@ -166,10 +169,18 @@ export class FindDifferenceBoard {
             width: 120,
             align: HorizontalTextAlignment.LEFT,
         });
-        this.foundLabel = addLabel(parent, "0", 34, ORANGE, -196, PROGRESS_Y - 2, {
-            width: 40,
-            bold: true,
-        });
+        this.foundLabel = addLabel(
+            parent,
+            "0",
+            34,
+            ORANGE,
+            -196,
+            PROGRESS_Y - 2,
+            {
+                width: 40,
+                bold: true,
+            },
+        );
         const total = this.game.getDiffCount();
         addLabel(parent, `/ ${total} 处`, 30, MUTED, -128, PROGRESS_Y, {
             width: 120,
@@ -177,15 +188,36 @@ export class FindDifferenceBoard {
         });
         for (let index = 0; index < total; index += 1) {
             const x = DOT_START_X + index * DOT_STEP;
-            const dot = addNode(parent, `diff-dot-${index}`, 18, 18, x, PROGRESS_Y);
+            const dot = addNode(
+                parent,
+                `diff-dot-${index}`,
+                18,
+                18,
+                x,
+                PROGRESS_Y,
+            );
             this.dots.push(dot.addComponent(Graphics));
         }
     }
 
     private buildPanel(parent: Node, frame: SpriteFrame, y: number): void {
-        const node = addNode(parent, "diff-panel", PANEL_WIDTH, PANEL_HEIGHT, 0, y);
+        const node = addNode(
+            parent,
+            "diff-panel",
+            PANEL_WIDTH,
+            PANEL_HEIGHT,
+            0,
+            y,
+        );
 
-        const image = addNode(node, "panel-image", PANEL_WIDTH, PANEL_HEIGHT, 0, 0);
+        const image = addNode(
+            node,
+            "panel-image",
+            PANEL_WIDTH,
+            PANEL_HEIGHT,
+            0,
+            0,
+        );
         const sprite = image.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.spriteFrame = frame;
@@ -193,7 +225,13 @@ export class FindDifferenceBoard {
         const border = addGraphics(node, PANEL_WIDTH, PANEL_HEIGHT, 0, 0);
         border.strokeColor = BORDER;
         border.lineWidth = 3;
-        border.roundRect(-PANEL_WIDTH / 2, -PANEL_HEIGHT / 2, PANEL_WIDTH, PANEL_HEIGHT, 20);
+        border.roundRect(
+            -PANEL_WIDTH / 2,
+            -PANEL_HEIGHT / 2,
+            PANEL_WIDTH,
+            PANEL_HEIGHT,
+            20,
+        );
         border.stroke();
 
         const overlaySprites: Sprite[] = this.entry.diffs.map((diff) => {
@@ -224,7 +262,9 @@ export class FindDifferenceBoard {
         const transform = node.getComponent(UITransform);
         if (transform === null) return;
         const location = event.getUILocation();
-        const local = transform.convertToNodeSpaceAR(new Vec3(location.x, location.y, 0));
+        const local = transform.convertToNodeSpaceAR(
+            new Vec3(location.x, location.y, 0),
+        );
         const hit = this.game.tap(local.x, local.y);
         if (hit) {
             this.refresh();

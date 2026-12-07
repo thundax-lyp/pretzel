@@ -78,11 +78,27 @@ export class SequenceTraceBoard {
         CELL_X.forEach((x) => {
             CELL_Y.forEach((y) => {
                 const index = this.cells.length;
-                const node = addNode(parent, `cell-${index}`, CELL_SIZE, CELL_SIZE, x, y);
+                const node = addNode(
+                    parent,
+                    `cell-${index}`,
+                    CELL_SIZE,
+                    CELL_SIZE,
+                    x,
+                    y,
+                );
                 const graphics = node.addComponent(Graphics);
-                const check = addLabel(node, "✓", 72, CHECK, 0, 0, { bold: true }).node;
+                const check = addLabel(node, "✓", 72, CHECK, 0, 0, {
+                    bold: true,
+                }).node;
                 check.active = false;
-                this.cells.push({ index, node, graphics, check, baseX: x, baseY: y });
+                this.cells.push({
+                    index,
+                    node,
+                    graphics,
+                    check,
+                    baseX: x,
+                    baseY: y,
+                });
                 this.renderCell(index, "idle");
                 addPressFeedback(node, () => this.handleTap(index));
             });
@@ -98,18 +114,40 @@ export class SequenceTraceBoard {
         card.fill();
         card.stroke();
 
-        this.titleLabel = addLabel(parent, "记住点亮的顺序", 44, CARD_TEXT, 0, NOTICE_Y + 10, {
-            bold: true,
-        });
+        this.titleLabel = addLabel(
+            parent,
+            "记住点亮的顺序",
+            44,
+            CARD_TEXT,
+            0,
+            NOTICE_Y + 10,
+            {
+                bold: true,
+            },
+        );
 
         const steps = this.game.getSteps();
         for (let index = 0; index < steps; index += 1) {
-            const dot = addGraphics(parent, 18, 18, -85 + index * 30, NOTICE_Y - 38);
+            const dot = addGraphics(
+                parent,
+                18,
+                18,
+                -85 + index * 30,
+                NOTICE_Y - 38,
+            );
             this.dotGraphics.push(dot);
         }
-        this.countLabel = addLabel(parent, `0 / ${steps}`, 26, COUNT_TEXT, 105, NOTICE_Y - 48, {
-            width: 100,
-        });
+        this.countLabel = addLabel(
+            parent,
+            `0 / ${steps}`,
+            26,
+            COUNT_TEXT,
+            105,
+            NOTICE_Y - 48,
+            {
+                width: 100,
+            },
+        );
         this.updateNotice();
     }
 
@@ -167,27 +205,51 @@ export class SequenceTraceBoard {
         cell.graphics.clear();
         if (state === "highlight") {
             cell.graphics.fillColor = HIGHLIGHT;
-            cell.graphics.roundRect(-half, -half, CELL_SIZE, CELL_SIZE, CELL_RADIUS);
+            cell.graphics.roundRect(
+                -half,
+                -half,
+                CELL_SIZE,
+                CELL_SIZE,
+                CELL_RADIUS,
+            );
             cell.graphics.fill();
         } else if (state === "correct") {
             cell.graphics.fillColor = DONE_BG;
             cell.graphics.strokeColor = DONE_BORDER;
             cell.graphics.lineWidth = 3;
-            cell.graphics.roundRect(-half, -half, CELL_SIZE, CELL_SIZE, CELL_RADIUS);
+            cell.graphics.roundRect(
+                -half,
+                -half,
+                CELL_SIZE,
+                CELL_SIZE,
+                CELL_RADIUS,
+            );
             cell.graphics.fill();
             cell.graphics.stroke();
         } else if (state === "wrong") {
             cell.graphics.fillColor = WRONG_BG;
             cell.graphics.strokeColor = WRONG_BORDER;
             cell.graphics.lineWidth = 4;
-            cell.graphics.roundRect(-half, -half, CELL_SIZE, CELL_SIZE, CELL_RADIUS);
+            cell.graphics.roundRect(
+                -half,
+                -half,
+                CELL_SIZE,
+                CELL_SIZE,
+                CELL_RADIUS,
+            );
             cell.graphics.fill();
             cell.graphics.stroke();
         } else {
             cell.graphics.fillColor = WHITE;
             cell.graphics.strokeColor = CELL_BORDER;
             cell.graphics.lineWidth = 3;
-            cell.graphics.roundRect(-half, -half, CELL_SIZE, CELL_SIZE, CELL_RADIUS);
+            cell.graphics.roundRect(
+                -half,
+                -half,
+                CELL_SIZE,
+                CELL_SIZE,
+                CELL_RADIUS,
+            );
             cell.graphics.fill();
             cell.graphics.stroke();
         }
@@ -203,7 +265,8 @@ export class SequenceTraceBoard {
             dot.circle(0, 0, 9);
             dot.fill();
         });
-        if (this.countLabel !== null) this.countLabel.string = `${cursor} / ${steps}`;
+        if (this.countLabel !== null)
+            this.countLabel.string = `${cursor} / ${steps}`;
     }
 
     private shake(index: number): void {

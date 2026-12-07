@@ -1,4 +1,12 @@
-import { Color, Graphics, HorizontalTextAlignment, Label, Node, Vec3, tween } from "cc";
+import {
+    Color,
+    Graphics,
+    HorizontalTextAlignment,
+    Label,
+    Node,
+    Vec3,
+    tween,
+} from "cc";
 import { addButton, addLabel, addNode, WHITE } from "./ui-builder.ts";
 import { RotationGame } from "../mini-games/rotation/rotation-game.ts";
 import type { Direction } from "../mini-games/rotation/rotation-questions.ts";
@@ -52,7 +60,11 @@ export class RotationBoard {
     private locked = false;
     private disposed = false;
 
-    constructor(parent: Node, game: RotationGame, callbacks: RotationBoardCallbacks) {
+    constructor(
+        parent: Node,
+        game: RotationGame,
+        callbacks: RotationBoardCallbacks,
+    ) {
         this.game = game;
         this.callbacks = callbacks;
         this.build(parent);

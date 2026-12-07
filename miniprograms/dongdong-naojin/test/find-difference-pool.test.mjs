@@ -28,21 +28,19 @@ test("question pool contains 40 questions across the four asset packs", () => {
         packs.set(entry.pack, (packs.get(entry.pack) ?? 0) + 1);
         assert.equal(entry.diffs.length, 3, `${entry.id} should have 3 diffs`);
     }
-    assert.deepEqual(
-        Object.fromEntries(packs),
-        {
-            "find-difference": 10,
-            "find-difference-2": 10,
-            "find-difference-3": 10,
-            "find-difference-4": 10,
-        },
-    );
+    assert.deepEqual(Object.fromEntries(packs), {
+        "find-difference": 10,
+        "find-difference-2": 10,
+        "find-difference-3": 10,
+        "find-difference-4": 10,
+    });
 });
 
 test("every question references loadable image paths and in-panel centers", () => {
     for (const entry of FIND_DIFFERENCE_QUESTIONS) {
         const expectedBundle =
-            entry.pack === "find-difference" || entry.pack === "find-difference-2"
+            entry.pack === "find-difference" ||
+            entry.pack === "find-difference-2"
                 ? "fd-pack-a"
                 : "fd-pack-b";
         assert.equal(entry.bundle, expectedBundle, entry.id);
@@ -79,7 +77,11 @@ test("excludeId prevents repeating the previous question", () => {
     const seen = new Set();
     for (let i = 0; i < 60; i += 1) {
         const built = buildFindDifferenceQuestion(1, random, previous);
-        assert.notEqual(built.entry.id, previous, "consecutive rounds must not repeat");
+        assert.notEqual(
+            built.entry.id,
+            previous,
+            "consecutive rounds must not repeat",
+        );
         previous = built.entry.id;
         seen.add(built.entry.id);
     }
@@ -116,7 +118,11 @@ test("swap is a boolean and the question keeps the entry identity", () => {
 
 test("higher difficulties still use every available diff (3 per question)", () => {
     for (const level of [1, 2, 3, 4, 5]) {
-        const built = buildFindDifferenceQuestion(level, mulberry32(level * 7 + 1), null);
+        const built = buildFindDifferenceQuestion(
+            level,
+            mulberry32(level * 7 + 1),
+            null,
+        );
         assert.equal(built.question.diffs.length, 3);
     }
 });

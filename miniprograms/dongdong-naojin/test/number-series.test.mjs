@@ -10,7 +10,10 @@ import {
 } from "../assets/scripts/mini-games/series/number-series-game.ts";
 
 function createGame(clock) {
-    return new NumberSeriesGame({ gameId: "G06", difficulty: 3 }, () => clock.value);
+    return new NumberSeriesGame(
+        { gameId: "G06", difficulty: 3 },
+        () => clock.value,
+    );
 }
 
 const SAMPLE = {
@@ -80,7 +83,9 @@ test("a wrong option ends the round with zero score", () => {
     const game = createGame(clock);
     game.loadSeries(SAMPLE);
     game.start();
-    const index = SAMPLE.options.findIndex((option) => option !== SAMPLE.answer);
+    const index = SAMPLE.options.findIndex(
+        (option) => option !== SAMPLE.answer,
+    );
     assert.equal(game.tapOption(index), "wrong");
     assert.equal(game.isFailed(), true);
     assert.equal(game.tapOption(0), "ignored");
@@ -103,6 +108,8 @@ test("invalid series payloads are rejected", () => {
     const game = createGame(clock);
     assert.throws(() => game.loadSeries({ ...SAMPLE, terms: [1, 2, 3] }));
     assert.throws(() => game.loadSeries({ ...SAMPLE, options: [1, 2, 3] }));
-    assert.throws(() => game.loadSeries({ ...SAMPLE, options: [37, 37, 38, 39] }));
+    assert.throws(() =>
+        game.loadSeries({ ...SAMPLE, options: [37, 37, 38, 39] }),
+    );
     assert.throws(() => game.loadSeries({ ...SAMPLE, options: [1, 2, 3, 4] }));
 });

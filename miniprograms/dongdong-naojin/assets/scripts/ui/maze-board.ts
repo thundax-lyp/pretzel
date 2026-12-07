@@ -1,11 +1,4 @@
-import {
-    Color,
-    EventTouch,
-    Graphics,
-    Node,
-    UITransform,
-    Vec3,
-} from "cc";
+import { Color, EventTouch, Graphics, Node, UITransform, Vec3 } from "cc";
 import { addGraphics, addNode, WHITE } from "./ui-builder.ts";
 import { MazeGame } from "../mini-games/maze/maze-game.ts";
 import { type Maze, type MazeCell } from "../mini-games/maze/maze.ts";
@@ -65,12 +58,25 @@ export class MazeBoard {
     }
 
     private build(parent: Node): void {
-        const card = addNode(parent, "maze-card", CARD_WIDTH, CARD_HEIGHT, 0, CARD_Y);
+        const card = addNode(
+            parent,
+            "maze-card",
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            0,
+            CARD_Y,
+        );
         const cardGraphics = card.addComponent(Graphics);
         cardGraphics.fillColor = CARD_BG;
         cardGraphics.strokeColor = CARD_BORDER;
         cardGraphics.lineWidth = 2;
-        cardGraphics.roundRect(-CARD_WIDTH / 2, -CARD_HEIGHT / 2, CARD_WIDTH, CARD_HEIGHT, 28);
+        cardGraphics.roundRect(
+            -CARD_WIDTH / 2,
+            -CARD_HEIGHT / 2,
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            28,
+        );
         cardGraphics.fill();
         cardGraphics.stroke();
         this.card = card;
@@ -107,8 +113,12 @@ export class MazeBoard {
         statusGraphics.fill();
         statusGraphics.stroke();
 
-        card.on(Node.EventType.TOUCH_START, (event: EventTouch) => this.handleStart(event));
-        card.on(Node.EventType.TOUCH_MOVE, (event: EventTouch) => this.handleMove(event));
+        card.on(Node.EventType.TOUCH_START, (event: EventTouch) =>
+            this.handleStart(event),
+        );
+        card.on(Node.EventType.TOUCH_MOVE, (event: EventTouch) =>
+            this.handleMove(event),
+        );
         card.on(Node.EventType.TOUCH_END, () => this.handleRelease());
         card.on(Node.EventType.TOUCH_CANCEL, () => this.handleRelease());
     }
@@ -174,7 +184,12 @@ export class MazeBoard {
         graphics.strokeColor = FACE;
         graphics.lineWidth = 3;
         graphics.moveTo(center.x - 9, center.y - 10);
-        graphics.quadraticCurveTo(center.x, center.y - 18, center.x + 9, center.y - 10);
+        graphics.quadraticCurveTo(
+            center.x,
+            center.y - 18,
+            center.x + 9,
+            center.y - 10,
+        );
         graphics.stroke();
         graphics.strokeColor = ORANGE;
         graphics.lineWidth = 4;
@@ -206,7 +221,8 @@ export class MazeBoard {
         if (this.disposed || this.game.isSolved()) return;
         const local = this.toLocal(event);
         const start = this.cellPosition({ x: 0, y: 0 });
-        if (Math.hypot(local.x - start.x, local.y - start.y) > this.spacing) return;
+        if (Math.hypot(local.x - start.x, local.y - start.y) > this.spacing)
+            return;
         this.tracking = true;
         this.path = [{ x: 0, y: 0 }];
         this.game.reset();
@@ -243,7 +259,10 @@ export class MazeBoard {
         const size = this.maze.size;
         const x = Math.max(
             0,
-            Math.min(size - 1, Math.round((local.x + MAZE_HALF) / this.spacing)),
+            Math.min(
+                size - 1,
+                Math.round((local.x + MAZE_HALF) / this.spacing),
+            ),
         );
         const y = Math.max(
             0,
@@ -258,7 +277,9 @@ export class MazeBoard {
         const transform = card.getComponent(UITransform);
         if (transform === null) return { x: 0, y: 0 };
         const location = event.getUILocation();
-        const local = transform.convertToNodeSpaceAR(new Vec3(location.x, location.y, 0));
+        const local = transform.convertToNodeSpaceAR(
+            new Vec3(location.x, location.y, 0),
+        );
         return { x: local.x, y: local.y };
     }
 }
