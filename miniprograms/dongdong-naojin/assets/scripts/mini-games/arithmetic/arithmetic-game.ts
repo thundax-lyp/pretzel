@@ -118,8 +118,7 @@ export class ArithmeticGame extends BaseGame {
     protected buildScoreInput(): ScoreInput {
         const remaining = Math.max(0, this.getRemainingMs());
         return {
-            success:
-                this.solved && !this.isTimeout() && this.correctCount > 0,
+            success: this.solved && !this.isTimeout() && this.correctCount > 0,
             correctCount: this.correctCount,
             totalCount: this.totalCount,
             errorCount: this.errorCount,

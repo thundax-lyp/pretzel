@@ -13,7 +13,10 @@ export interface SequenceTraceLimits {
     timeLimitMs: number;
 }
 
-export const SEQUENCE_TRACE_LIMITS: Record<DifficultyLevel, SequenceTraceLimits> = {
+export const SEQUENCE_TRACE_LIMITS: Record<
+    DifficultyLevel,
+    SequenceTraceLimits
+> = {
     1: { steps: 3, reverse: false, highlightMs: 1000, timeLimitMs: 53000 },
     2: { steps: 4, reverse: false, highlightMs: 900, timeLimitMs: 53600 },
     3: { steps: 5, reverse: false, highlightMs: 800, timeLimitMs: 54000 },
@@ -45,7 +48,9 @@ export class SequenceTraceGame extends BaseGame {
             throw new Error("sequence contains an out of range cell");
         }
         this.sequence = [...sequence];
-        this.expected = limits.reverse ? [...sequence].reverse() : [...sequence];
+        this.expected = limits.reverse
+            ? [...sequence].reverse()
+            : [...sequence];
         this.cursor = 0;
         this.presenting = true;
         this.failed = false;

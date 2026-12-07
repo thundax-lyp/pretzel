@@ -50,9 +50,17 @@ export interface VolumeRowOptions {
 export function addVolumeRow(parent: Node, options: VolumeRowOptions): void {
     const half = options.trackWidth / 2;
     const trackHeight = options.trackHeight;
-    addLabel(parent, options.title, options.labelFontSize, INK, -options.contentHalf + 100, options.labelY, {
-        width: 200,
-    });
+    addLabel(
+        parent,
+        options.title,
+        options.labelFontSize,
+        INK,
+        -options.contentHalf + 100,
+        options.labelY,
+        {
+            width: 200,
+        },
+    );
     const valueLabel = addLabel(
         parent,
         `${options.initial}`,
@@ -63,9 +71,23 @@ export function addVolumeRow(parent: Node, options: VolumeRowOptions): void {
         { width: 100, align: HorizontalTextAlignment.RIGHT },
     );
 
-    const track = addNode(parent, "volume-track", options.trackWidth, 100, 0, options.sliderY);
+    const track = addNode(
+        parent,
+        "volume-track",
+        options.trackWidth,
+        100,
+        0,
+        options.sliderY,
+    );
     const trackGraphics = track.addComponent(Graphics);
-    const knob = addNode(track, "knob", options.knobRadius * 2, options.knobRadius * 2, 0, 0);
+    const knob = addNode(
+        track,
+        "knob",
+        options.knobRadius * 2,
+        options.knobRadius * 2,
+        0,
+        0,
+    );
     const knobGraphics = knob.addComponent(Graphics);
     knobGraphics.fillColor = WHITE;
     knobGraphics.circle(0, 0, options.knobRadius);
@@ -83,7 +105,13 @@ export function addVolumeRow(parent: Node, options: VolumeRowOptions): void {
         const ratio = next / 100;
         trackGraphics.clear();
         trackGraphics.fillColor = options.trackColor;
-        trackGraphics.roundRect(-half, -trackHeight / 2, options.trackWidth, trackHeight, trackHeight / 2);
+        trackGraphics.roundRect(
+            -half,
+            -trackHeight / 2,
+            options.trackWidth,
+            trackHeight,
+            trackHeight / 2,
+        );
         trackGraphics.fill();
         if (next > 0) {
             trackGraphics.fillColor = ORANGE;
@@ -104,26 +132,23 @@ export function addVolumeRow(parent: Node, options: VolumeRowOptions): void {
     const applyTouch = (event: EventTouch): void => {
         if (transform === null) return;
         const point = event.getUILocation();
-        const local = transform.convertToNodeSpaceAR(new Vec3(point.x, point.y, 0));
-        const ratio = Math.max(0, Math.min(1, (local.x + half) / options.trackWidth));
+        const local = transform.convertToNodeSpaceAR(
+            new Vec3(point.x, point.y, 0),
+        );
+        const ratio = Math.max(
+            0,
+            Math.min(1, (local.x + half) / options.trackWidth),
+        );
         render(Math.round(ratio * 100), true);
     };
     track.on(Node.EventType.TOUCH_START, applyTouch);
     track.on(Node.EventType.TOUCH_MOVE, applyTouch);
 
-    addStepButton(
-        parent,
-        -half - 62,
-        options.sliderY,
-        "minus",
-        () => render(Math.max(0, value - VOLUME_STEP), true),
+    addStepButton(parent, -half - 62, options.sliderY, "minus", () =>
+        render(Math.max(0, value - VOLUME_STEP), true),
     );
-    addStepButton(
-        parent,
-        half + 62,
-        options.sliderY,
-        "plus",
-        () => render(Math.min(100, value + VOLUME_STEP), true),
+    addStepButton(parent, half + 62, options.sliderY, "plus", () =>
+        render(Math.min(100, value + VOLUME_STEP), true),
     );
 
     render(options.initial, false);
@@ -172,13 +197,29 @@ export interface FontSegmentedOptions {
     onChange: (level: FontSizeLevel) => void;
 }
 
-export function addFontSegmented(parent: Node, options: FontSegmentedOptions): void {
-    const control = addGraphics(parent, options.width, options.height, 0, options.y);
+export function addFontSegmented(
+    parent: Node,
+    options: FontSegmentedOptions,
+): void {
+    const control = addGraphics(
+        parent,
+        options.width,
+        options.height,
+        0,
+        options.y,
+    );
     control.fillColor = options.background;
-    control.roundRect(-options.width / 2, -options.height / 2, options.width, options.height, options.radius);
+    control.roundRect(
+        -options.width / 2,
+        -options.height / 2,
+        options.width,
+        options.height,
+        options.radius,
+    );
     control.fill();
 
-    const itemWidth = (options.width - options.itemInsetX * 2) / FONT_OPTIONS.length;
+    const itemWidth =
+        (options.width - options.itemInsetX * 2) / FONT_OPTIONS.length;
     const itemHeight = options.height;
     const pillWidth = itemWidth - options.pillInsetX * 2;
     const pillHeight = itemHeight - options.pillInsetY * 2;
@@ -194,12 +235,22 @@ export function addFontSegmented(parent: Node, options: FontSegmentedOptions): v
             graphics.clear();
             if (active) {
                 graphics.fillColor = options.pillFill;
-                graphics.roundRect(-pillWidth / 2, -pillHeight / 2, pillWidth, pillHeight, options.pillRadius);
+                graphics.roundRect(
+                    -pillWidth / 2,
+                    -pillHeight / 2,
+                    pillWidth,
+                    pillHeight,
+                    options.pillRadius,
+                );
                 graphics.fill();
             }
             const label = itemLabels[index];
-            label.color = active ? options.activeTextColor : options.inactiveTextColor;
-            const fontSize = active ? options.activeFontSize : options.inactiveFontSize;
+            label.color = active
+                ? options.activeTextColor
+                : options.inactiveTextColor;
+            const fontSize = active
+                ? options.activeFontSize
+                : options.inactiveFontSize;
             label.fontSize = fontSize;
             label.lineHeight = Math.round(fontSize * 1.4);
             label.isBold = active;
@@ -216,7 +267,16 @@ export function addFontSegmented(parent: Node, options: FontSegmentedOptions): v
             options.y,
         );
         itemGraphics.push(item.addComponent(Graphics));
-        itemLabels.push(addLabel(item, option.text, options.inactiveFontSize, options.inactiveTextColor, 0, 0));
+        itemLabels.push(
+            addLabel(
+                item,
+                option.text,
+                options.inactiveFontSize,
+                options.inactiveTextColor,
+                0,
+                0,
+            ),
+        );
         addPressFeedback(item, () => {
             if (current === option.level) return;
             current = option.level;

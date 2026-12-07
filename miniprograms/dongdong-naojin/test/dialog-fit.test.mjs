@@ -18,10 +18,7 @@ test("窄屏按可见宽度缩小对话框并保留边距", () => {
     assert.ok(scale < 1);
     assert.ok(700 * scale <= visibleWidth - DIALOG_PANEL_MARGIN * 2 + 1e-6);
     assert.ok(
-        Math.abs(
-            scale -
-                (visibleWidth - DIALOG_PANEL_MARGIN * 2) / 700,
-        ) < 1e-6,
+        Math.abs(scale - (visibleWidth - DIALOG_PANEL_MARGIN * 2) / 700) < 1e-6,
     );
 });
 
@@ -52,9 +49,7 @@ test("窄屏玩法页面按可见宽度收缩内容区并保留边距", () => {
     assert.ok(scale < 1);
     assert.ok(662 * scale <= visibleWidth - PAGE_SIDE_MARGIN * 2 + 1e-6);
     assert.ok(
-        Math.abs(
-            scale - (visibleWidth - PAGE_SIDE_MARGIN * 2) / 662,
-        ) < 1e-6,
+        Math.abs(scale - (visibleWidth - PAGE_SIDE_MARGIN * 2) / 662) < 1e-6,
     );
 });
 

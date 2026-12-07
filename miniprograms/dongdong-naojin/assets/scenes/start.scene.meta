@@ -1,11 +1,11 @@
 {
-  "ver": "1.1.50",
-  "importer": "scene",
-  "imported": true,
-  "uuid": "443f268b-c4aa-4583-bfa4-90ff7b5066ce",
-  "files": [
-    ".json"
-  ],
-  "subMetas": {},
-  "userData": {}
+    "ver": "1.1.50",
+    "importer": "scene",
+    "imported": true,
+    "uuid": "443f268b-c4aa-4583-bfa4-90ff7b5066ce",
+    "files": [
+        ".json"
+    ],
+    "subMetas": {},
+    "userData": {}
 }

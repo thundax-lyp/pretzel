@@ -1,6 +1,9 @@
 import { Color, Graphics, HorizontalTextAlignment, Label, Node } from "cc";
 import { addGraphics, addLabel, addNode, WHITE } from "./ui-builder.ts";
-import { REACTION_ROUNDS, ReactionGame } from "../mini-games/reaction/reaction-game.ts";
+import {
+    REACTION_ROUNDS,
+    ReactionGame,
+} from "../mini-games/reaction/reaction-game.ts";
 
 const CENTER_Y = 7;
 const CHIP_Y = -373;
@@ -53,7 +56,11 @@ export class ReactionBoard {
     private nextTimer: ReturnType<typeof setTimeout> | null = null;
     private disposed = false;
 
-    constructor(parent: Node, game: ReactionGame, callbacks: ReactionBoardCallbacks) {
+    constructor(
+        parent: Node,
+        game: ReactionGame,
+        callbacks: ReactionBoardCallbacks,
+    ) {
         this.game = game;
         this.callbacks = callbacks;
         this.build(parent);
@@ -63,27 +70,53 @@ export class ReactionBoard {
 
     dispose(): void {
         this.disposed = true;
-        [this.waitTimer, this.fakeTimer, this.fakeEndTimer, this.nextTimer].forEach(
-            (timer) => {
-                if (timer !== null) clearTimeout(timer);
-            },
-        );
+        [
+            this.waitTimer,
+            this.fakeTimer,
+            this.fakeEndTimer,
+            this.nextTimer,
+        ].forEach((timer) => {
+            if (timer !== null) clearTimeout(timer);
+        });
     }
 
     private build(parent: Node): void {
-        const touchLayer = addNode(parent, "reaction-touch", 4000, 800, 0, -100);
+        const touchLayer = addNode(
+            parent,
+            "reaction-touch",
+            4000,
+            800,
+            0,
+            -100,
+        );
         touchLayer.on(Node.EventType.TOUCH_END, () => this.handleTap());
 
         this.mainCircle = addGraphics(parent, 660, 660, 0, CENTER_Y);
         this.drawCircle(GREEN);
 
-        this.headline = addLabel(parent, "快点击！", 96, WHITE, 0, CENTER_Y + 43, {
-            bold: true,
-        });
-        this.subtitle = addLabel(parent, "在屏幕任意位置点击", 30, SUBTLE_WHITE, 0, CENTER_Y - 40, {
-            width: 520,
-            align: HorizontalTextAlignment.CENTER,
-        });
+        this.headline = addLabel(
+            parent,
+            "快点击！",
+            96,
+            WHITE,
+            0,
+            CENTER_Y + 43,
+            {
+                bold: true,
+            },
+        );
+        this.subtitle = addLabel(
+            parent,
+            "在屏幕任意位置点击",
+            30,
+            SUBTLE_WHITE,
+            0,
+            CENTER_Y - 40,
+            {
+                width: 520,
+                align: HorizontalTextAlignment.CENTER,
+            },
+        );
 
         this.buildChips(parent);
     }
@@ -99,10 +132,18 @@ export class ReactionBoard {
                 CHIP_Y,
             );
             const graphics = node.addComponent(Graphics);
-            const title = addLabel(node, `第 ${index + 1} 轮`, 22, DONE_TEXT, 2, 28, {
-                width: 170,
-                align: HorizontalTextAlignment.LEFT,
-            });
+            const title = addLabel(
+                node,
+                `第 ${index + 1} 轮`,
+                22,
+                DONE_TEXT,
+                2,
+                28,
+                {
+                    width: 170,
+                    align: HorizontalTextAlignment.LEFT,
+                },
+            );
             const value = addLabel(node, "待测", 34, PENDING_TEXT, 2, -28, {
                 width: 170,
                 align: HorizontalTextAlignment.LEFT,
@@ -203,7 +244,8 @@ export class ReactionBoard {
         if (outcome === "ignored") return;
         this.phase = "result";
         this.drawCircle(GREEN);
-        if (this.headline !== null) this.headline.string = `${Math.round(reaction)} ms`;
+        if (this.headline !== null)
+            this.headline.string = `${Math.round(reaction)} ms`;
         if (this.subtitle !== null) this.subtitle.string = "已记录";
         this.renderChips();
         if (outcome === "done") {
@@ -254,8 +296,16 @@ export class ReactionBoard {
             chip.graphics.fill();
             chip.graphics.stroke();
 
-            chip.title.color = done ? DONE_TEXT : active ? ACTIVE_TEXT : PENDING_TEXT;
-            chip.value.color = done ? DONE_TEXT : active ? new Color().fromHEX("#FF7A00") : PENDING_TEXT;
+            chip.title.color = done
+                ? DONE_TEXT
+                : active
+                  ? ACTIVE_TEXT
+                  : PENDING_TEXT;
+            chip.value.color = done
+                ? DONE_TEXT
+                : active
+                  ? new Color().fromHEX("#FF7A00")
+                  : PENDING_TEXT;
             chip.value.fontSize = done ? 40 : 34;
             chip.value.lineHeight = Math.round(chip.value.fontSize * 1.4);
             chip.value.isBold = true;

@@ -48,7 +48,8 @@ export class StorageManager {
     private backend: StorageBackend;
 
     constructor(backend?: StorageBackend) {
-        this.backend = backend ?? (getWxApi() ? new WxBackend() : fallbackBackend);
+        this.backend =
+            backend ?? (getWxApi() ? new WxBackend() : fallbackBackend);
     }
 
     get<T>(key: string, fallback: T): T {

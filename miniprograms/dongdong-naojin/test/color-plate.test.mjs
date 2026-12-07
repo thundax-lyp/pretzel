@@ -9,7 +9,10 @@ import {
 import { ColorPlateGame } from "../assets/scripts/mini-games/color-plate/color-plate-game.ts";
 
 function createGame(clock) {
-    return new ColorPlateGame({ gameId: "G08", difficulty: 2 }, () => clock.value);
+    return new ColorPlateGame(
+        { gameId: "G08", difficulty: 2 },
+        () => clock.value,
+    );
 }
 
 const SAMPLE = [
@@ -69,7 +72,10 @@ test("solving every plate completes the round", () => {
     game.start();
     SAMPLE.forEach((question) => {
         clock.value += 800;
-        assert.equal(game.tapOption(question.options.indexOf(question.digit)), "correct");
+        assert.equal(
+            game.tapOption(question.options.indexOf(question.digit)),
+            "correct",
+        );
     });
     assert.equal(game.isSolved(), true);
     const result = game.finish();
@@ -82,7 +88,9 @@ test("a wrong option ends the round with zero score", () => {
     const game = createGame(clock);
     game.loadQuestions(SAMPLE);
     game.start();
-    const wrongIndex = SAMPLE[0].options.findIndex((digit) => digit !== SAMPLE[0].digit);
+    const wrongIndex = SAMPLE[0].options.findIndex(
+        (digit) => digit !== SAMPLE[0].digit,
+    );
     assert.equal(game.tapOption(wrongIndex), "wrong");
     assert.equal(game.isFailed(), true);
     assert.equal(game.tapOption(0), "ignored");

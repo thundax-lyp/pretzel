@@ -49,7 +49,11 @@ export class NumberSeriesBoard {
     private locked = false;
     private disposed = false;
 
-    constructor(parent: Node, game: NumberSeriesGame, callbacks: NumberSeriesBoardCallbacks) {
+    constructor(
+        parent: Node,
+        game: NumberSeriesGame,
+        callbacks: NumberSeriesBoardCallbacks,
+    ) {
         this.game = game;
         this.callbacks = callbacks;
         this.build(parent);
@@ -67,15 +71,30 @@ export class NumberSeriesBoard {
         const series = this.game.getSeries();
         if (series === null) return;
 
-        const card = addNode(parent, "series-card", CARD_WIDTH, CARD_HEIGHT, 0, CARD_Y);
+        const card = addNode(
+            parent,
+            "series-card",
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            0,
+            CARD_Y,
+        );
         const cardGraphics = card.addComponent(Graphics);
         cardGraphics.fillColor = WHITE;
         cardGraphics.strokeColor = CARD_BORDER;
         cardGraphics.lineWidth = 2;
-        cardGraphics.roundRect(-CARD_WIDTH / 2, -CARD_HEIGHT / 2, CARD_WIDTH, CARD_HEIGHT, 28);
+        cardGraphics.roundRect(
+            -CARD_WIDTH / 2,
+            -CARD_HEIGHT / 2,
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            28,
+        );
         cardGraphics.fill();
         cardGraphics.stroke();
-        addLabel(card, "找出规律，填入缺少的数字", 26, MUTED, 0, 112, { width: 600 });
+        addLabel(card, "找出规律，填入缺少的数字", 26, MUTED, 0, 112, {
+            width: 600,
+        });
 
         for (let index = 0; index < CELL_X.length; index += 1) {
             const isBlank = index === CELL_X.length - 1;
@@ -113,23 +132,47 @@ export class NumberSeriesBoard {
                 );
                 graphics.fill();
                 graphics.stroke();
-                addLabel(cell, `${series.terms[index]}`, 82, INK, 0, 0, { bold: true });
+                addLabel(cell, `${series.terms[index]}`, 82, INK, 0, 0, {
+                    bold: true,
+                });
             }
         }
 
         series.options.forEach((option, index) => {
             const x = OPTION_X[index % 2];
             const y = OPTION_Y[Math.floor(index / 2)];
-            const node = addNode(parent, `series-option-${index}`, OPTION_WIDTH, OPTION_HEIGHT, x, y);
+            const node = addNode(
+                parent,
+                `series-option-${index}`,
+                OPTION_WIDTH,
+                OPTION_HEIGHT,
+                x,
+                y,
+            );
             const graphics = node.addComponent(Graphics);
             graphics.fillColor = WHITE;
             graphics.strokeColor = CARD_BORDER;
             graphics.lineWidth = 2;
-            graphics.roundRect(-OPTION_WIDTH / 2, -OPTION_HEIGHT / 2, OPTION_WIDTH, OPTION_HEIGHT, 28);
+            graphics.roundRect(
+                -OPTION_WIDTH / 2,
+                -OPTION_HEIGHT / 2,
+                OPTION_WIDTH,
+                OPTION_HEIGHT,
+                28,
+            );
             graphics.fill();
             graphics.stroke();
-            const label = addLabel(node, `${option}`, 96, INK, 0, 0, { bold: true });
-            this.options.push({ index, node, graphics, label, baseX: x, baseY: y });
+            const label = addLabel(node, `${option}`, 96, INK, 0, 0, {
+                bold: true,
+            });
+            this.options.push({
+                index,
+                node,
+                graphics,
+                label,
+                baseX: x,
+                baseY: y,
+            });
             node.on(Node.EventType.TOUCH_END, () => this.handleTap(index));
         });
     }
@@ -157,7 +200,8 @@ export class NumberSeriesBoard {
         if (option === undefined) return;
         option.graphics.clear();
         option.graphics.fillColor = state === "correct" ? DONE_BG : WRONG_BG;
-        option.graphics.strokeColor = state === "correct" ? DONE_BORDER : WRONG_BORDER;
+        option.graphics.strokeColor =
+            state === "correct" ? DONE_BORDER : WRONG_BORDER;
         option.graphics.lineWidth = 4;
         option.graphics.roundRect(
             -OPTION_WIDTH / 2,

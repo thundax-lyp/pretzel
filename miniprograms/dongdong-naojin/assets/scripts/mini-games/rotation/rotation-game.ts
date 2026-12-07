@@ -36,15 +36,22 @@ export class RotationGame extends BaseGame {
                 throw new Error("rotation degrees out of range");
             }
             if (new Set(question.options).size !== DIRECTIONS.length) {
-                throw new Error("rotation options must contain four directions");
+                throw new Error(
+                    "rotation options must contain four directions",
+                );
             }
             question.options.forEach((option) => {
                 if (!DIRECTIONS.includes(option)) {
                     throw new Error("rotation option out of range");
                 }
             });
-            if (question.answer !== rotateDirection(question.start, question.turn, question.degrees)) {
-                throw new Error("rotation answer does not match the instruction");
+            if (
+                question.answer !==
+                rotateDirection(question.start, question.turn, question.degrees)
+            ) {
+                throw new Error(
+                    "rotation answer does not match the instruction",
+                );
             }
             if (!question.options.includes(question.answer)) {
                 throw new Error("rotation options must contain the answer");
@@ -149,7 +156,10 @@ export class RotationGame extends BaseGame {
     }
 
     private remainingWhileRunning(): number {
-        return Math.max(0, this.perQuestionMs() - (this.now() - this.questionStartAt));
+        return Math.max(
+            0,
+            this.perQuestionMs() - (this.now() - this.questionStartAt),
+        );
     }
 
     protected buildScoreInput(): ScoreInput {

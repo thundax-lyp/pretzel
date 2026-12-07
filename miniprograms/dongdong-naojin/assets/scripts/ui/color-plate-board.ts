@@ -73,21 +73,48 @@ export class ColorPlateBoard {
     }
 
     private build(parent: Node): void {
-        const card = addNode(parent, "plate-card", CARD_WIDTH, CARD_HEIGHT, 0, CARD_Y);
+        const card = addNode(
+            parent,
+            "plate-card",
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            0,
+            CARD_Y,
+        );
         const cardGraphics = card.addComponent(Graphics);
         cardGraphics.fillColor = WHITE;
         cardGraphics.strokeColor = CARD_BORDER;
         cardGraphics.lineWidth = 2;
-        cardGraphics.roundRect(-CARD_WIDTH / 2, -CARD_HEIGHT / 2, CARD_WIDTH, CARD_HEIGHT, 28);
+        cardGraphics.roundRect(
+            -CARD_WIDTH / 2,
+            -CARD_HEIGHT / 2,
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            28,
+        );
         cardGraphics.fill();
         cardGraphics.stroke();
-        const plate = addNode(card, "plate", PLATE_RADIUS * 2, PLATE_RADIUS * 2, 0, 0);
+        const plate = addNode(
+            card,
+            "plate",
+            PLATE_RADIUS * 2,
+            PLATE_RADIUS * 2,
+            0,
+            0,
+        );
         this.plateGraphics = plate.addComponent(Graphics);
 
         for (let index = 0; index < 4; index += 1) {
             const x = OPTION_X[index % 2];
             const y = OPTION_Y[Math.floor(index / 2)];
-            const node = addNode(parent, `plate-option-${index}`, OPTION_WIDTH, OPTION_HEIGHT, x, y);
+            const node = addNode(
+                parent,
+                `plate-option-${index}`,
+                OPTION_WIDTH,
+                OPTION_HEIGHT,
+                x,
+                y,
+            );
             const graphics = node.addComponent(Graphics);
             const label = addLabel(node, "0", 92, INK, 0, 0, { bold: true });
             this.options.push({ node, graphics, label, baseX: x, baseY: y });
@@ -150,26 +177,35 @@ export class ColorPlateBoard {
         this.locked = true;
         const option = this.options[index];
         if (option !== undefined) {
-            this.paintOption(option, outcome === "correct" ? "correct" : "wrong");
+            this.paintOption(
+                option,
+                outcome === "correct" ? "correct" : "wrong",
+            );
         }
-        this.timer = setTimeout(() => {
-            this.timer = null;
-            if (this.disposed) return;
-            if (outcome === "wrong") {
-                this.callbacks.onFailed();
-                return;
-            }
-            if (this.game.isSolved()) {
-                this.callbacks.onSolved();
-                return;
-            }
-            this.locked = false;
-            this.renderQuestion();
-        }, outcome === "wrong" ? 380 : 260);
+        this.timer = setTimeout(
+            () => {
+                this.timer = null;
+                if (this.disposed) return;
+                if (outcome === "wrong") {
+                    this.callbacks.onFailed();
+                    return;
+                }
+                if (this.game.isSolved()) {
+                    this.callbacks.onSolved();
+                    return;
+                }
+                this.locked = false;
+                this.renderQuestion();
+            },
+            outcome === "wrong" ? 380 : 260,
+        );
         if (outcome === "wrong" && option !== undefined) this.shake(option);
     }
 
-    private paintOption(ref: OptionRef, state: "idle" | "correct" | "wrong"): void {
+    private paintOption(
+        ref: OptionRef,
+        state: "idle" | "correct" | "wrong",
+    ): void {
         ref.graphics.clear();
         if (state === "correct") {
             ref.graphics.fillColor = DONE_BG;
@@ -194,7 +230,11 @@ export class ColorPlateBoard {
         ref.graphics.fill();
         ref.graphics.stroke();
         ref.label.color =
-            state === "correct" ? DONE_TEXT : state === "wrong" ? WRONG_TEXT : INK;
+            state === "correct"
+                ? DONE_TEXT
+                : state === "wrong"
+                  ? WRONG_TEXT
+                  : INK;
     }
 
     private shake(ref: OptionRef): void {

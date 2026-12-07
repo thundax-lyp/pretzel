@@ -100,7 +100,8 @@ export class ReactionGame extends BaseGame {
             toleranceLimit: REACTION_ROUNDS,
             timeRule: "reaction",
             remainingTimeRatio: remaining / REACTION_TIME_LIMIT_MS,
-            averageReactionMs: this.reactions.length === 0 ? 0 : this.getAverageMs(),
+            averageReactionMs:
+                this.reactions.length === 0 ? 0 : this.getAverageMs(),
             difficulty: this.config.difficulty,
         };
     }

@@ -31,16 +31,46 @@ test("G09 difficulty tables match the design", () => {
 
 test("animal names follow the five-row four-column atlas order", () => {
     assert.deepEqual(ANIMAL_NAME_POOL, [
-        "蛇", "青蛙", "螃蟹", "霸王龙",
-        "猪", "大象", "鲸鱼", "狮子",
-        "老虎", "小白兔", "大熊猫", "驴",
-        "哈士奇", "平头哥", "小浣熊", "金蛙",
-        "长颈鹿", "企鹅", "狐狸", "鸡",
+        "蛇",
+        "青蛙",
+        "螃蟹",
+        "霸王龙",
+        "猪",
+        "大象",
+        "鲸鱼",
+        "狮子",
+        "老虎",
+        "小白兔",
+        "大熊猫",
+        "驴",
+        "哈士奇",
+        "平头哥",
+        "小浣熊",
+        "金蛙",
+        "长颈鹿",
+        "企鹅",
+        "狐狸",
+        "鸡",
     ]);
     assert.deepEqual(ANIMAL_DISTRACTOR_POOL, [
-        "豹", "犀牛", "河马", "斑马", "大白鲨", "小熊猫",
-        "马", "蜗牛", "松鼠", "熊", "骆驼", "梅花鹿",
-        "袋鼠", "金丝猴", "猴", "猩猩", "考拉", "龟",
+        "豹",
+        "犀牛",
+        "河马",
+        "斑马",
+        "大白鲨",
+        "小熊猫",
+        "马",
+        "蜗牛",
+        "松鼠",
+        "熊",
+        "骆驼",
+        "梅花鹿",
+        "袋鼠",
+        "金丝猴",
+        "猴",
+        "猩猩",
+        "考拉",
+        "龟",
     ]);
     assert.equal(new Set(ANIMAL_NAME_POOL).size, 20);
     assert.equal(new Set(ANIMAL_DISTRACTOR_POOL).size, 18);
@@ -63,9 +93,14 @@ test("word sets mix only shown animals and designated distractors", () => {
         });
         set.options
             .filter((word) => !set.words.includes(word))
-            .forEach((word) => assert.ok(ANIMAL_DISTRACTOR_POOL.includes(word)));
+            .forEach((word) =>
+                assert.ok(ANIMAL_DISTRACTOR_POOL.includes(word)),
+            );
     }
-    assert.deepEqual(buildWordSet(4, () => 0.31), buildWordSet(4, () => 0.31));
+    assert.deepEqual(
+        buildWordSet(4, () => 0.31),
+        buildWordSet(4, () => 0.31),
+    );
 });
 
 test("random offset sampling draws targets from the atlas and distractors separately", () => {
@@ -73,7 +108,9 @@ test("random offset sampling draws targets from the atlas and distractors separa
     assert.deepEqual(set.words, ANIMAL_NAME_POOL.slice(0, 3));
     set.options
         .filter((word) => !set.words.includes(word))
-        .forEach((word) => assert.ok(ANIMAL_DISTRACTOR_POOL.slice(0, 3).includes(word)));
+        .forEach((word) =>
+            assert.ok(ANIMAL_DISTRACTOR_POOL.slice(0, 3).includes(word)),
+        );
 });
 
 test("submitting exactly the shown animals solves the round with the original score", () => {
@@ -121,7 +158,10 @@ test("duplicate submissions cannot bypass the target count", () => {
     const set = buildWordSet(1, () => 0.31);
     game.loadWords(set);
     startRecalling(game, clock);
-    assert.equal(game.submit([set.words[0], set.words[0], set.words[2]]), "wrong");
+    assert.equal(
+        game.submit([set.words[0], set.words[0], set.words[2]]),
+        "wrong",
+    );
     assert.equal(game.finish().score, 0);
 });
 
@@ -163,10 +203,17 @@ test("beginRecall is idempotent and pause preserves the answer budget", () => {
 test("invalid payloads are rejected", () => {
     const game = createGame(1, { value: 0 });
     const set = buildWordSet(1, () => 0.31);
-    assert.throws(() => game.loadWords({ words: set.words.slice(1), options: set.options }));
-    assert.throws(() => game.loadWords({ words: set.words, options: set.options.slice(1) }));
     assert.throws(() =>
-        game.loadWords({ words: set.words, options: [...set.options.slice(1), set.options[1]] }),
+        game.loadWords({ words: set.words.slice(1), options: set.options }),
+    );
+    assert.throws(() =>
+        game.loadWords({ words: set.words, options: set.options.slice(1) }),
+    );
+    assert.throws(() =>
+        game.loadWords({
+            words: set.words,
+            options: [...set.options.slice(1), set.options[1]],
+        }),
     );
     assert.throws(() =>
         game.loadWords({

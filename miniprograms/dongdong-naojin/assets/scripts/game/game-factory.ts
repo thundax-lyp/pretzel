@@ -1,8 +1,4 @@
-import type {
-    GameConfig,
-    GameId,
-    IBrainGame,
-} from "../data/game-config.ts";
+import type { GameConfig, GameId, IBrainGame } from "../data/game-config.ts";
 
 export type GameConstructor = new (config: GameConfig) => IBrainGame;
 

@@ -17,8 +17,9 @@ test("相邻动物首尾相接，不重叠", () => {
         const previous = slots[index - 1];
         const current = slots[index];
         assert.ok(
-            Math.abs(previous.delay + previous.legDuration * 2 - current.delay) <
-                1e-9,
+            Math.abs(
+                previous.delay + previous.legDuration * 2 - current.delay,
+            ) < 1e-9,
         );
     }
 });

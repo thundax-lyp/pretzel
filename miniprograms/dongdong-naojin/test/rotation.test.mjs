@@ -54,7 +54,11 @@ test("generated questions keep four unique options and a correct answer", () => 
             assert.ok(ROTATION_DEGREES.includes(question.degrees));
             assert.equal(
                 question.answer,
-                rotateDirection(question.start, question.turn, question.degrees),
+                rotateDirection(
+                    question.start,
+                    question.turn,
+                    question.degrees,
+                ),
             );
             assert.ok(question.options.includes(question.answer));
         });
@@ -78,10 +82,7 @@ test("generation covers both turns and all four angles", () => {
     const degrees = new Set(questions.map((question) => question.degrees));
     const turns = new Set(questions.map((question) => question.turn));
     assert.deepEqual([...turns].sort(), ["ccw", "cw"]);
-    assert.deepEqual(
-        [...degrees].sort(),
-        [...ROTATION_DEGREES].sort(),
-    );
+    assert.deepEqual([...degrees].sort(), [...ROTATION_DEGREES].sort());
 });
 
 test("picking the correct direction completes the round with full score", () => {
@@ -106,7 +107,7 @@ test("a wrong pick ends the round and cannot be retried", () => {
     game.loadQuestions(buildRotationQuestions(1, () => 0.2));
     game.start();
     const question = game.getQuestion();
-    const wrong = ((question.answer + 1) % 4);
+    const wrong = (question.answer + 1) % 4;
     assert.equal(game.answer(wrong), "wrong");
     assert.equal(game.isFailed(), true);
     assert.equal(game.answer(question.answer), "ignored");
@@ -137,10 +138,16 @@ test("pause freezes the per-question countdown", () => {
     clock.value += 3000;
     game.pause();
     clock.value += 20000;
-    assert.equal(game.getRemainingMs(), ROTATION_LIMITS[2].perQuestionMs - 3000);
+    assert.equal(
+        game.getRemainingMs(),
+        ROTATION_LIMITS[2].perQuestionMs - 3000,
+    );
     game.resume();
     clock.value += 1000;
-    assert.equal(game.getRemainingMs(), ROTATION_LIMITS[2].perQuestionMs - 4000);
+    assert.equal(
+        game.getRemainingMs(),
+        ROTATION_LIMITS[2].perQuestionMs - 4000,
+    );
 });
 
 test("answers are ignored before the round starts", () => {

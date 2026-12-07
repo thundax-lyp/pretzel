@@ -30,7 +30,9 @@ export class WordRecallGame extends BaseGame {
         }
         set.words.forEach((word) => {
             if (!set.options.includes(word)) {
-                throw new Error("word recall options must contain every target word");
+                throw new Error(
+                    "word recall options must contain every target word",
+                );
             }
         });
         this.set = { words: [...set.words], options: [...set.options] };
@@ -87,7 +89,10 @@ export class WordRecallGame extends BaseGame {
         this.totalCount += 1;
         const chosen = new Set(selected);
         const target = new Set(this.set.words);
-        if (selected.length !== target.size || chosen.size !== selected.length) {
+        if (
+            selected.length !== target.size ||
+            chosen.size !== selected.length
+        ) {
             this.failed = true;
             this.errorCount += 1;
             return "wrong";
@@ -115,12 +120,17 @@ export class WordRecallGame extends BaseGame {
     getRemainingMs(): number {
         if (this.set === null) return 0;
         if (this.recallStartedAtMs === null) return WORD_RECALL_BUDGET_MS;
-        const recallElapsedMs = this.currentElapsedMs() - this.recallStartedAtMs;
+        const recallElapsedMs =
+            this.currentElapsedMs() - this.recallStartedAtMs;
         return Math.max(0, WORD_RECALL_BUDGET_MS - recallElapsedMs);
     }
 
     isTimeout(): boolean {
-        return this.set !== null && this.recallStartedAtMs !== null && this.getRemainingMs() <= 0;
+        return (
+            this.set !== null &&
+            this.recallStartedAtMs !== null &&
+            this.getRemainingMs() <= 0
+        );
     }
 
     protected buildScoreInput(): ScoreInput {

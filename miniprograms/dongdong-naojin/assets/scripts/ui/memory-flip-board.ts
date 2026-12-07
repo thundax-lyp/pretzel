@@ -9,8 +9,18 @@ import {
     Vec3,
     view,
 } from "cc";
-import { addLabel, addNode, addPressFeedback, BAR_BORDER, GREEN, WHITE } from "./ui-builder.ts";
-import { FLIP_BACK_DELAY_MS, MemoryFlipGame } from "../mini-games/memory-flip/memory-flip-game.ts";
+import {
+    addLabel,
+    addNode,
+    addPressFeedback,
+    BAR_BORDER,
+    GREEN,
+    WHITE,
+} from "./ui-builder.ts";
+import {
+    FLIP_BACK_DELAY_MS,
+    MemoryFlipGame,
+} from "../mini-games/memory-flip/memory-flip-game.ts";
 
 const PLACEHOLDER = new Color().fromHEX("#C9B69C");
 
@@ -102,8 +112,10 @@ export class MemoryFlipBoard {
         const node = addNode(parent, `card-${index}`, size, size, x, y);
         const graphics = node.addComponent(Graphics);
         const patternId = this.deck[index];
-        const frame = patternId === undefined ? undefined : this.frames.get(patternId);
-        if (frame === undefined) throw new Error(`animal frame missing: ${patternId ?? index}`);
+        const frame =
+            patternId === undefined ? undefined : this.frames.get(patternId);
+        if (frame === undefined)
+            throw new Error(`animal frame missing: ${patternId ?? index}`);
         const maxIconSize = size * ICON_MAX_RATIO;
         const { width, height } = frame.rect;
         const scale = Math.min(maxIconSize / width, maxIconSize / height);
@@ -119,7 +131,14 @@ export class MemoryFlipBoard {
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;
         sprite.spriteFrame = frame;
         const backLabel = addLabel(node, "?", size * 0.38, PLACEHOLDER, 0, 0);
-        const check = addLabel(node, "✓", 28, GREEN, size / 2 - 24, size / 2 - 24).node;
+        const check = addLabel(
+            node,
+            "✓",
+            28,
+            GREEN,
+            size / 2 - 24,
+            size / 2 - 24,
+        ).node;
         check.active = false;
         const card: CardRef = {
             index,
@@ -201,7 +220,9 @@ export class MemoryFlipBoard {
 
     private pop(card: CardRef): void {
         card.node.setScale(1.06, 1.06, 1);
-        tween(card.node).to(0.12, { scale: new Vec3(1, 1, 1) }).start();
+        tween(card.node)
+            .to(0.12, { scale: new Vec3(1, 1, 1) })
+            .start();
     }
 
     private shake(index: number): void {

@@ -1,9 +1,6 @@
 import { BaseGame } from "../base-game.ts";
 import type { ScoreInput } from "../../game/score-manager.ts";
-import {
-    COLOR_PLATE_LIMITS,
-    type ColorPlateQuestion,
-} from "./color-plate.ts";
+import { COLOR_PLATE_LIMITS, type ColorPlateQuestion } from "./color-plate.ts";
 
 export type ColorPlateTapOutcome = "correct" | "wrong" | "ignored";
 
@@ -20,7 +17,11 @@ export class ColorPlateGame extends BaseGame {
             throw new Error(`color plate needs ${expected} questions`);
         }
         questions.forEach((question) => {
-            if (!Number.isInteger(question.digit) || question.digit < 0 || question.digit > 9) {
+            if (
+                !Number.isInteger(question.digit) ||
+                question.digit < 0 ||
+                question.digit > 9
+            ) {
                 throw new Error("color plate digit out of range");
             }
             if (question.options.length !== 4) {
@@ -134,7 +135,10 @@ export class ColorPlateGame extends BaseGame {
     }
 
     private remainingWhileRunning(): number {
-        return Math.max(0, this.perQuestionMs() - (this.now() - this.questionStartAt));
+        return Math.max(
+            0,
+            this.perQuestionMs() - (this.now() - this.questionStartAt),
+        );
     }
 
     protected buildScoreInput(): ScoreInput {

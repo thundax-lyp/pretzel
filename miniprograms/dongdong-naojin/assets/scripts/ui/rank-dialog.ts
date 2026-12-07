@@ -1,4 +1,11 @@
-import { Color, Graphics, HorizontalTextAlignment, Label, Node, Overflow } from "cc";
+import {
+    Color,
+    Graphics,
+    HorizontalTextAlignment,
+    Label,
+    Node,
+    Overflow,
+} from "cc";
 import { Dialog } from "./dialog.ts";
 import {
     addDialogMask,
@@ -47,11 +54,26 @@ const DIVIDER_Y = -244;
 const CLOSE_Y = -442;
 
 const AVATAR_PALETTES = [
-    { bg: new Color().fromHEX("#E8F1F8"), text: new Color().fromHEX("#4A7EA8") },
-    { bg: new Color().fromHEX("#E9F5E9"), text: new Color().fromHEX("#2E7D32") },
-    { bg: new Color().fromHEX("#FBEFE0"), text: new Color().fromHEX("#B26A00") },
-    { bg: new Color().fromHEX("#F1EAF8"), text: new Color().fromHEX("#6A4C93") },
-    { bg: new Color().fromHEX("#FBE9E9"), text: new Color().fromHEX("#A64D4D") },
+    {
+        bg: new Color().fromHEX("#E8F1F8"),
+        text: new Color().fromHEX("#4A7EA8"),
+    },
+    {
+        bg: new Color().fromHEX("#E9F5E9"),
+        text: new Color().fromHEX("#2E7D32"),
+    },
+    {
+        bg: new Color().fromHEX("#FBEFE0"),
+        text: new Color().fromHEX("#B26A00"),
+    },
+    {
+        bg: new Color().fromHEX("#F1EAF8"),
+        text: new Color().fromHEX("#6A4C93"),
+    },
+    {
+        bg: new Color().fromHEX("#FBE9E9"),
+        text: new Color().fromHEX("#A64D4D"),
+    },
 ];
 
 const TABS: { kind: RankBoardKind; text: string; x: number }[] = [
@@ -107,11 +129,19 @@ export class RankDialog extends Dialog {
 
         this.addSelfRow(panel, view.selfRow);
 
-        const close = addButton(panel, "close-button", CONTENT_WIDTH, 100, 0, CLOSE_Y, {
-            radius: 24,
-            fill: ORANGE,
-            onPress: () => this.close(),
-        });
+        const close = addButton(
+            panel,
+            "close-button",
+            CONTENT_WIDTH,
+            100,
+            0,
+            CLOSE_Y,
+            {
+                radius: 24,
+                fill: ORANGE,
+                onPress: () => this.close(),
+            },
+        );
         addLabel(close, "关闭", 44, WHITE, 0, 0, { bold: true });
     }
 
@@ -135,7 +165,14 @@ export class RankDialog extends Dialog {
         this.tabLabels = [];
         this.tabUnderlines = [];
         TABS.forEach((tab) => {
-            const node = addNode(panel, `tab-${tab.kind}`, TAB_WIDTH, TAB_HEIGHT, tab.x, TAB_Y);
+            const node = addNode(
+                panel,
+                `tab-${tab.kind}`,
+                TAB_WIDTH,
+                TAB_HEIGHT,
+                tab.x,
+                TAB_Y,
+            );
             this.tabLabels.push(addLabel(node, tab.text, 44, MUTED, 0, 0));
             this.tabUnderlines.push(addGraphics(node, 88, 6, 0, -43));
             addPressFeedback(node, () => this.selectKind(tab.kind));
@@ -174,11 +211,9 @@ export class RankDialog extends Dialog {
         this.boardNode = board;
         const data = view ?? loadRankView();
         if (data.available) {
-            data.rows
-                .slice(0, MAX_ROWS)
-                .forEach((row, index) => {
-                    this.addRow(board, row, ROW_START_Y - index * ROW_STEP, index);
-                });
+            data.rows.slice(0, MAX_ROWS).forEach((row, index) => {
+                this.addRow(board, row, ROW_START_Y - index * ROW_STEP, index);
+            });
             return;
         }
         this.addUnavailable(board);
@@ -199,16 +234,36 @@ export class RankDialog extends Dialog {
     }
 
     private addRow(parent: Node, row: RankRow, y: number, index: number): void {
-        const node = addNode(parent, `rank-row-${row.rank}`, CONTENT_WIDTH, ROW_HEIGHT, 0, y);
+        const node = addNode(
+            parent,
+            `rank-row-${row.rank}`,
+            CONTENT_WIDTH,
+            ROW_HEIGHT,
+            0,
+            y,
+        );
         const graphics = node.addComponent(Graphics);
         graphics.fillColor = CREAM;
-        graphics.roundRect(-HALF_CONTENT, -ROW_HEIGHT / 2, CONTENT_WIDTH, ROW_HEIGHT, 16);
+        graphics.roundRect(
+            -HALF_CONTENT,
+            -ROW_HEIGHT / 2,
+            CONTENT_WIDTH,
+            ROW_HEIGHT,
+            16,
+        );
         graphics.fill();
         this.addRowContent(node, row, index);
     }
 
     private addSelfRow(panel: Node, row: RankRow): void {
-        const node = addNode(panel, "self-row", CONTENT_WIDTH, SELF_ROW_HEIGHT, 0, SELF_ROW_Y);
+        const node = addNode(
+            panel,
+            "self-row",
+            CONTENT_WIDTH,
+            SELF_ROW_HEIGHT,
+            0,
+            SELF_ROW_Y,
+        );
         const graphics = node.addComponent(Graphics);
         graphics.fillColor = SELF_BG;
         graphics.strokeColor = ORANGE;
@@ -225,7 +280,11 @@ export class RankDialog extends Dialog {
         this.addRowContent(node, row, 0);
     }
 
-    private addRowContent(node: Node, row: RankRow, paletteIndex: number): void {
+    private addRowContent(
+        node: Node,
+        row: RankRow,
+        paletteIndex: number,
+    ): void {
         const palette = AVATAR_PALETTES[paletteIndex % AVATAR_PALETTES.length];
         const rankColor = row.isSelf ? ORANGE : MUTED;
         addLabel(node, `${row.rank}`, 32, rankColor, -276, 0, {
@@ -248,7 +307,14 @@ export class RankDialog extends Dialog {
             avatarGraphics.circle(0, 0, 38);
             avatarGraphics.fill();
         }
-        addLabel(avatar, row.avatarText, 30, row.isSelf ? ORANGE : palette.text, 0, 0);
+        addLabel(
+            avatar,
+            row.avatarText,
+            30,
+            row.isSelf ? ORANGE : palette.text,
+            0,
+            0,
+        );
 
         addLabel(node, row.name, 34, INK, -7, 0, {
             width: 270,

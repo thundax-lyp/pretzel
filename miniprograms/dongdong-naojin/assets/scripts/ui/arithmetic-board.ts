@@ -58,7 +58,11 @@ export class ArithmeticBoard {
     private locked = false;
     private disposed = false;
 
-    constructor(parent: Node, game: ArithmeticGame, callbacks: ArithmeticBoardCallbacks) {
+    constructor(
+        parent: Node,
+        game: ArithmeticGame,
+        callbacks: ArithmeticBoardCallbacks,
+    ) {
         this.game = game;
         this.callbacks = callbacks;
         this.build(parent);
@@ -74,12 +78,25 @@ export class ArithmeticBoard {
     }
 
     private build(parent: Node): void {
-        const card = addNode(parent, "arithmetic-card", CARD_WIDTH, CARD_HEIGHT, 0, CARD_Y);
+        const card = addNode(
+            parent,
+            "arithmetic-card",
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            0,
+            CARD_Y,
+        );
         const cardGraphics = card.addComponent(Graphics);
         cardGraphics.fillColor = WHITE;
         cardGraphics.strokeColor = CARD_BORDER;
         cardGraphics.lineWidth = 2;
-        cardGraphics.roundRect(-CARD_WIDTH / 2, -CARD_HEIGHT / 2, CARD_WIDTH, CARD_HEIGHT, 28);
+        cardGraphics.roundRect(
+            -CARD_WIDTH / 2,
+            -CARD_HEIGHT / 2,
+            CARD_WIDTH,
+            CARD_HEIGHT,
+            28,
+        );
         cardGraphics.fill();
         cardGraphics.stroke();
 
@@ -100,7 +117,14 @@ export class ArithmeticBoard {
 
         for (let index = 0; index < total; index += 1) {
             const x = DOT_END_X - (total - 1 - index) * DOT_STEP;
-            const dot = addNode(card, `progress-dot-${index}`, 18, 18, x, DOT_Y);
+            const dot = addNode(
+                card,
+                `progress-dot-${index}`,
+                18,
+                18,
+                x,
+                DOT_Y,
+            );
             this.dots.push(dot.addComponent(Graphics));
         }
 
@@ -113,7 +137,14 @@ export class ArithmeticBoard {
         for (let index = 0; index < 4; index += 1) {
             const x = OPTION_X[index % 2];
             const y = OPTION_Y[Math.floor(index / 2)];
-            const node = addNode(parent, `arithmetic-option-${index}`, OPTION_WIDTH, OPTION_HEIGHT, x, y);
+            const node = addNode(
+                parent,
+                `arithmetic-option-${index}`,
+                OPTION_WIDTH,
+                OPTION_HEIGHT,
+                x,
+                y,
+            );
             const graphics = node.addComponent(Graphics);
             graphics.fillColor = WHITE;
             graphics.strokeColor = CARD_BORDER;
@@ -128,7 +159,14 @@ export class ArithmeticBoard {
             graphics.fill();
             graphics.stroke();
             const label = addLabel(node, "0", 96, INK, 0, 0, { bold: true });
-            this.options.push({ index, node, graphics, label, baseX: x, baseY: y });
+            this.options.push({
+                index,
+                node,
+                graphics,
+                label,
+                baseX: x,
+                baseY: y,
+            });
             node.on(Node.EventType.TOUCH_END, () => this.handleTap(index));
         }
     }
@@ -190,7 +228,8 @@ export class ArithmeticBoard {
         if (outcome === "ignored") return;
         this.locked = true;
         const ref = this.options[index];
-        if (ref !== undefined) this.paintOption(ref, outcome === "correct" ? "correct" : "wrong");
+        if (ref !== undefined)
+            this.paintOption(ref, outcome === "correct" ? "correct" : "wrong");
         this.refreshProgress();
         if (outcome === "wrong" && ref !== undefined) this.shake(ref);
         this.timer = setTimeout(() => {
@@ -205,7 +244,10 @@ export class ArithmeticBoard {
         }, 380);
     }
 
-    private paintOption(ref: OptionRef, state: "idle" | "correct" | "wrong"): void {
+    private paintOption(
+        ref: OptionRef,
+        state: "idle" | "correct" | "wrong",
+    ): void {
         ref.graphics.clear();
         if (state === "correct") {
             ref.graphics.fillColor = DONE_BG;
@@ -230,7 +272,11 @@ export class ArithmeticBoard {
         ref.graphics.fill();
         ref.graphics.stroke();
         ref.label.color =
-            state === "correct" ? DONE_TEXT : state === "wrong" ? WRONG_TEXT : INK;
+            state === "correct"
+                ? DONE_TEXT
+                : state === "wrong"
+                  ? WRONG_TEXT
+                  : INK;
     }
 
     private shake(ref: OptionRef): void {

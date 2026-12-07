@@ -30,12 +30,18 @@ function arithmetic(
 ): number[] {
     const step = randomInt(random, stepMin, stepMax);
     const start = randomInt(random, startMin, startMax);
-    return Array.from({ length: SERIES_TERM_COUNT }, (_, index) => start + step * index);
+    return Array.from(
+        { length: SERIES_TERM_COUNT },
+        (_, index) => start + step * index,
+    );
 }
 
 function geometric(random: () => number): number[] {
     const start = randomInt(random, 1, 3);
-    return Array.from({ length: SERIES_TERM_COUNT }, (_, index) => start * 2 ** index);
+    return Array.from(
+        { length: SERIES_TERM_COUNT },
+        (_, index) => start * 2 ** index,
+    );
 }
 
 function interleaved(random: () => number): number[] {
@@ -83,7 +89,10 @@ function fibonacci(random: () => number): number[] {
     return terms;
 }
 
-function pickKind(difficulty: DifficultyLevel, random: () => number): SeriesKind {
+function pickKind(
+    difficulty: DifficultyLevel,
+    random: () => number,
+): SeriesKind {
     switch (difficulty) {
         case 1:
         case 2:
@@ -97,7 +106,11 @@ function pickKind(difficulty: DifficultyLevel, random: () => number): SeriesKind
     }
 }
 
-function buildTerms(kind: SeriesKind, difficulty: DifficultyLevel, random: () => number): number[] {
+function buildTerms(
+    kind: SeriesKind,
+    difficulty: DifficultyLevel,
+    random: () => number,
+): number[] {
     if (kind === "geometric") return geometric(random);
     if (kind === "interleaved") return interleaved(random);
     if (kind === "square") return square(random);
@@ -108,7 +121,10 @@ function buildTerms(kind: SeriesKind, difficulty: DifficultyLevel, random: () =>
         : arithmetic(random, 1, 5, 3, 20);
 }
 
-export function buildSeriesOptions(answer: number, random: () => number): number[] {
+export function buildSeriesOptions(
+    answer: number,
+    random: () => number,
+): number[] {
     const options = new Set<number>([answer]);
     const deltas = [2, -2, 3, -3, 1, -1, 4, -4, 5, -5];
     for (const delta of deltas) {

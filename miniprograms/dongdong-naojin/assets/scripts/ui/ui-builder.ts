@@ -79,9 +79,10 @@ export function addLabel(
     if (options?.width !== undefined) {
         label.overflow = options.overflow ?? Overflow.SHRINK;
         label.horizontalAlign = options.align ?? HorizontalTextAlignment.LEFT;
-        node
-            .getComponent(UITransform)
-            ?.setContentSize(options.width, options.height ?? label.lineHeight);
+        node.getComponent(UITransform)?.setContentSize(
+            options.width,
+            options.height ?? label.lineHeight,
+        );
     } else {
         label.horizontalAlign = HorizontalTextAlignment.CENTER;
     }

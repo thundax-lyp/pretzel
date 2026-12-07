@@ -26,7 +26,11 @@ export class StroopGame extends BaseGame {
         }
         questions.forEach((question) => {
             [question.word, question.display, question.ask].forEach((value) => {
-                if (!Number.isInteger(value) || value < 0 || value >= limits.colors) {
+                if (
+                    !Number.isInteger(value) ||
+                    value < 0 ||
+                    value >= limits.colors
+                ) {
                     throw new Error("stroop question color out of range");
                 }
             });
@@ -133,7 +137,10 @@ export class StroopGame extends BaseGame {
     }
 
     private remainingWhileRunning(): number {
-        return Math.max(0, this.perQuestionMs() - (this.now() - this.questionStartAt));
+        return Math.max(
+            0,
+            this.perQuestionMs() - (this.now() - this.questionStartAt),
+        );
     }
 
     protected buildScoreInput(): ScoreInput {

@@ -264,7 +264,9 @@ export class LoadingUI extends Component {
                     ? frame.originalSize.width / frame.originalSize.height
                     : 1;
             const height = 118;
-            badge.getComponent(UITransform)?.setContentSize(height * aspect, height);
+            badge
+                .getComponent(UITransform)
+                ?.setContentSize(height * aspect, height);
         });
     }
 }

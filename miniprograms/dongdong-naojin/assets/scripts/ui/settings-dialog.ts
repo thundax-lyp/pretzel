@@ -143,29 +143,53 @@ export class SettingsDialog extends Dialog {
             },
         });
 
-        const feedback = addButton(panel, "feedback-button", CONTENT_WIDTH, 100, 0, -202, {
-            radius: 24,
-            fill: CREAM,
-            stroke: BAR_BORDER,
-            strokeWidth: 2,
-            onPress: () => openFeedback((message) => this.toast(message)),
-        });
+        const feedback = addButton(
+            panel,
+            "feedback-button",
+            CONTENT_WIDTH,
+            100,
+            0,
+            -202,
+            {
+                radius: 24,
+                fill: CREAM,
+                stroke: BAR_BORDER,
+                strokeWidth: 2,
+                onPress: () => openFeedback((message) => this.toast(message)),
+            },
+        );
         addLabel(feedback, "问题反馈", 38, INK, 0, 0);
 
-        const contact = addButton(panel, "contact-button", CONTENT_WIDTH, 100, 0, -320, {
-            radius: 24,
-            fill: CREAM,
-            stroke: BAR_BORDER,
-            strokeWidth: 2,
-            onPress: () => openContact((message) => this.toast(message)),
-        });
+        const contact = addButton(
+            panel,
+            "contact-button",
+            CONTENT_WIDTH,
+            100,
+            0,
+            -320,
+            {
+                radius: 24,
+                fill: CREAM,
+                stroke: BAR_BORDER,
+                strokeWidth: 2,
+                onPress: () => openContact((message) => this.toast(message)),
+            },
+        );
         addLabel(contact, "联系客服", 38, INK, 0, 0);
 
-        const close = addButton(panel, "close-button", CONTENT_WIDTH, 104, 0, -448, {
-            radius: 24,
-            fill: ORANGE,
-            onPress: () => this.close(),
-        });
+        const close = addButton(
+            panel,
+            "close-button",
+            CONTENT_WIDTH,
+            104,
+            0,
+            -448,
+            {
+                radius: 24,
+                fill: ORANGE,
+                onPress: () => this.close(),
+            },
+        );
         addLabel(close, "关闭", 44, WHITE, 0, 0, { bold: true });
     }
 

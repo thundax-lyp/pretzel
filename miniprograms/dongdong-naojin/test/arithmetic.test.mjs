@@ -90,7 +90,10 @@ test("answering every question correctly finishes the round", () => {
     for (let index = 0; index < questions.length; index += 1) {
         const current = game.getQuestion();
         clock.value += 500;
-        assert.equal(game.tapOption(current.options.indexOf(current.answer)), "correct");
+        assert.equal(
+            game.tapOption(current.options.indexOf(current.answer)),
+            "correct",
+        );
     }
     assert.equal(game.isSolved(), true);
     const result = game.finish();
@@ -106,7 +109,9 @@ test("wrong answers cost two seconds and move to the next question", () => {
     game.start();
     const before = game.getRemainingMs();
     const current = game.getQuestion();
-    const wrongIndex = current.options.findIndex((option) => option !== current.answer);
+    const wrongIndex = current.options.findIndex(
+        (option) => option !== current.answer,
+    );
     assert.equal(game.tapOption(wrongIndex), "wrong");
     assert.equal(game.getRemainingMs(), before - ARITHMETIC_WRONG_PENALTY_MS);
     assert.equal(game.getAnsweredCount(), 1);
@@ -122,7 +127,9 @@ test("finishing every question wrong still fails the round", () => {
     game.start();
     questions.forEach(() => {
         const current = game.getQuestion();
-        const wrongIndex = current.options.findIndex((option) => option !== current.answer);
+        const wrongIndex = current.options.findIndex(
+            (option) => option !== current.answer,
+        );
         game.tapOption(wrongIndex);
     });
     assert.equal(game.isSolved(), true);

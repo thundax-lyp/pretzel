@@ -95,7 +95,9 @@ export class SchulteGame extends BaseGame {
     }
 
     isSolved(): boolean {
-        return this.numbers.length > 0 && this.found.size >= this.numbers.length;
+        return (
+            this.numbers.length > 0 && this.found.size >= this.numbers.length
+        );
     }
 
     getRemainingMs(): number {
