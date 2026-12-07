@@ -25,14 +25,49 @@ const skip = new Set([
     "profiles",
     "temp",
 ]);
+const unityProjects = new Set();
+const unityDirectories = new Set([
+    "Assets",
+    "Assets/Editor",
+    "Assets/Editor/WeChat",
+    "Assets/Plugins",
+    "Assets/Resources",
+    "Assets/Resources/Classic",
+    "Assets/Resources/Faces",
+    "Assets/Resources/Home",
+    "Assets/Resources/Result",
+    "Assets/Scenes",
+    "Assets/WX-WASM-SDK-V3",
+    "Assets/WX-WASM-SDK-V3/Editor",
+    "Packages",
+    "ProjectSettings",
+]);
+const unityLocalDirectories = new Set([
+    "Library",
+    "Logs",
+    "Temp",
+    "UserSettings",
+    "TextToolDatas",
+    "Packages/com.qq.weixin.minigame",
+    "Assets/WX-WASM-SDK-V3/Runtime",
+]);
 function files(directory) {
     return fs
         .readdirSync(directory, { withFileTypes: true })
         .flatMap((item) => {
             if (skip.has(item.name)) return [];
             const full = path.join(directory, item.name);
+            const [scope, project, ...relative] = path
+                .relative(root, full)
+                .split(path.sep);
+            const unityPath =
+                scope === "miniprograms" && unityProjects.has(project)
+                    ? relative.join("/")
+                    : "";
+            if (unityLocalDirectories.has(unityPath)) return [];
             if (
                 item.isDirectory() &&
+                !unityDirectories.has(unityPath) &&
                 !/^\.?[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.name)
             ) {
                 fail(full, "use kebab-case custom directory names");
@@ -84,6 +119,16 @@ if (!isDirectory(miniprogramsRoot)) {
                 !isDirectory(path.join(game, "pages"))
             )
                 fail(game, "missing native app entry or pages directory");
+            continue;
+        }
+        if (isFile(path.join(game, "ProjectSettings", "ProjectVersion.txt"))) {
+            unityProjects.add(entry.name);
+            if (!isFile(path.join(game, "package.json")))
+                fail(game, "missing game package.json");
+            if (!isFile(path.join(game, "Packages", "manifest.json")))
+                fail(game, "missing Unity Packages/manifest.json");
+            if (!isDirectory(path.join(game, "Assets", "Scenes")))
+                fail(game, "missing Unity Assets/Scenes directory");
             continue;
         }
         cocosProjects.add(entry.name);
