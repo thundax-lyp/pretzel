@@ -6,7 +6,6 @@ public sealed class MahjongTable : MonoBehaviour
     private const float TileThickness = 0.083f;
     private const float FlightTime = 0.24f;
     private static readonly Color Jade = new Color(0.24f, 0.49f, 0.43f);
- private static readonly Color Highlight = new Color(0.98f, 0.72f, 0.32f);
     private readonly Dictionary<string, Texture2D> faces = new Dictionary<string, Texture2D>();
     private readonly Dictionary<string, Material> faceMaterials = new Dictionary<string, Material>();
     private readonly Dictionary<MahjongTile, Renderer> bodies = new Dictionary<MahjongTile, Renderer>();
@@ -21,7 +20,6 @@ public sealed class MahjongTable : MonoBehaviour
     private Mesh faceMesh;
     private Mesh cubeMesh;
     private Material bodyMaterial;
-    private Material guidedMaterial;
  private Material clothMaterial;
     private AudioSource audioSource;
     private AudioClip pickSound;
@@ -56,6 +54,7 @@ public sealed class MahjongTable : MonoBehaviour
     private MahjongTool? pendingToolShare;
     private int rankTab;
     private string platformNotice;
+    private bool ShowingTutorialResult => tutorial && flying == null && round.Cleared;
     private bool ShowingResult => !tutorial && flying == null && (round.Cleared || round.Stuck);
 
     private void Start()
@@ -72,7 +71,6 @@ public sealed class MahjongTable : MonoBehaviour
 
         Shader lit = Resources.Load<Shader>("TableSurface");
         bodyMaterial = new Material(lit) { color = Jade };
-        guidedMaterial = new Material(lit) { color = Highlight };
         clothMaterial = new Material(lit) { color = new Color(0.10f, 0.27f, 0.23f) };
  faceMesh = new Mesh
         {
@@ -226,7 +224,6 @@ public sealed class MahjongTable : MonoBehaviour
         cameraView.transform.position = new Vector3(0, (top + 1) * TileThickness / 2f, 0)
             - cameraView.transform.forward * 18;
         FitCamera();
- RefreshGuides();
     }
 
     private Texture2D Face(string name)
@@ -262,17 +259,6 @@ public sealed class MahjongTable : MonoBehaviour
  cloth.transform.localScale.x / (2 * cameraView.aspect)) * 1.03f;
  }
 
-    private void RefreshGuides()
-    {
-        string suit = round.GuidedSuit;
-        foreach (MahjongTile tile in round.Board)
-        {
-            bodies[tile].sharedMaterial = suit == tile.suit && !round.Covered(tile)
-                ? guidedMaterial
-     : bodyMaterial;
-        }
-    }
-
     private void Update()
   {
         FitCamera();
@@ -294,8 +280,6 @@ public sealed class MahjongTable : MonoBehaviour
                 message = "No valid groups left. Board refreshed.";
                 DrawBoard();
             }
-            else
-                RefreshGuides();
         }
 
         if (pendingToolShare.HasValue && platform.TakeToolShareReturn())
@@ -385,6 +369,12 @@ public sealed class MahjongTable : MonoBehaviour
             return;
         }
 
+        if (ShowingTutorialResult)
+        {
+            if (MahjongResultView.TutorialAction.Contains(guiPointer)) StartRound(false);
+            return;
+        }
+
         if (ShowingResult)
         {
             resultView ??= new MahjongResultView();
@@ -402,11 +392,6 @@ public sealed class MahjongTable : MonoBehaviour
         if (flying != null) return;
         if (MahjongClassicView.Menu.Contains(guiPointer))
             OpenSettings();
-        else if (tutorial && MahjongClassicView.TutorialButton.Contains(guiPointer))
-        {
-            if (round.Cleared) StartRound(false);
-            else RestartRound();
-        }
         else if (!tutorial && MahjongClassicView.Tool(0).Contains(guiPointer))
         {
             if (TryShareForTool(MahjongTool.Shuffle)) return;
@@ -598,15 +583,12 @@ public sealed class MahjongTable : MonoBehaviour
 
     private int Hint()
     {
-        if (tutorial && round.Cleared) return 14;
         if (round.Board.Count == 0 && !round.Cleared && !round.Stuck) return 13;
         if (message == "This tile is covered") return 8;
         if (message == "Board shuffled. Tray kept.") return 9;
         if (message.StartsWith("Removed ")) return 10;
         if (message == "Last pick undone") return 11;
         if (round.Repaired) return 12;
-        if (round.GuidedSuit == "万") return 4;
-        if (round.GuidedSuit == "筒") return 5;
         if (message == "Sequence matched") return 6;
         if (message == "Triple matched") return 7;
         return -1;
@@ -624,7 +606,10 @@ public sealed class MahjongTable : MonoBehaviour
                 (Time.unscaledTime - flightStart) / FlightTime));
         }
 
-        if (ShowingResult && !atHome)
+        if (ShowingTutorialResult && !atHome)
+            (resultView ??= new MahjongResultView()).DrawTutorial(classic,
+                Face("character-1"), Face("character-2"), Face("character-3"));
+        else if (ShowingResult && !atHome)
         {
             bool won = round.Cleared;
             (resultView ??= new MahjongResultView()).Draw(round, Face(won ? "red" : "dot-2"),

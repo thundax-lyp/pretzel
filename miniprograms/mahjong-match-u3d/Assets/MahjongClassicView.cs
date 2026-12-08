@@ -7,6 +7,7 @@ internal sealed class MahjongClassicView
     private static readonly Color Brass = new Color32(135, 107, 57, 255);
     private static readonly Color Jade = new Color32(8, 51, 37, 255);
     private static readonly Color Felt = new Color32(22, 79, 58, 255);
+    internal static readonly Color Ink = new Color32(24, 72, 64, 255);
     private static readonly Color Cream = new Color32(255, 245, 222, 255);
     private static readonly Color Gold = new Color32(235, 194, 106, 255);
     private static readonly Color DisabledTile = new Color32(145, 167, 154, 255);
@@ -41,7 +42,6 @@ internal sealed class MahjongClassicView
             w * Screen.width / 592f, h * Screen.height / 1280f);
 
     internal static Rect Menu => At(26, 58, 61, 57);
-    internal static Rect TutorialButton => At(225, 1110, 142, 40);
     internal static Rect Slot(int index) => At(119 + index * 60, 164, 55, 82);
     internal static Rect Tool(int index) => At(73 + index * 153, 1119, 145, 99);
 
@@ -109,10 +109,9 @@ internal sealed class MahjongClassicView
         }
 
         Slice(board, frame, 44, 34.73f, 360, 360);
-        string guide = round.GuidedSuit;
         foreach (var tile in PaintOrder(round))
         {
-            if (round.Covered(tile) || (guide != null && tile.suit != guide)) GUI.color = DisabledTile;
+            if (round.Covered(tile)) GUI.color = DisabledTile;
             GUI.DrawTexture(TileRect(tile), display.Face(tile.face));
             GUI.color = Color.white;
         }
@@ -120,7 +119,7 @@ internal sealed class MahjongClassicView
         for (int index = 0; index < round.Tray.Count; index++)
         {
             var tile = round.Tray[index];
-            Rect slot = At(120.7f + index * 60, 167.9f, 51.6f, 74.2f);
+            Rect slot = At(116.5f + index * 60, 160, 60, 90);
             if (display.Flying == tile)
             {
                 Rect from = TileRect(tile);
@@ -130,19 +129,19 @@ internal sealed class MahjongClassicView
             GUI.DrawTexture(slot, display.Face(tile.face));
         }
 
-        if (display.Hint >= 0)
+        if (display.Tutorial && !round.Cleared)
+        {
+            Rounded(At(47, 1069, 498, 110), 22, new Color32(3, 31, 22, 225));
+            Label(2, At(65, 1079, 462, 28), Cream);
+            Label(4, At(65, 1110, 462, 28), Cream);
+            Label(5, At(65, 1141, 462, 28), Cream);
+        }
+        else if (display.Hint >= 0)
         {
             Rounded(At(47, 1069, 498, 44), 19, new Color32(3, 31, 22, 225));
             Label(display.Hint, At(65, 1073, 462, 35), Cream);
         }
-        if (display.Tutorial)
-        {
-            var button = TutorialButton;
-            Rounded(button, 15, Brass);
-            Rounded(new Rect(button.x + 2, button.y + 2, button.width - 4, button.height - 4), 13, Jade);
-            Label(round.Cleared ? 3 : 2, button, Cream);
-        }
-        else
+        if (!display.Tutorial)
         {
             var available = new[] { round.CanShuffle, round.CanClear, round.CanUndo };
             for (int index = 0; index < 3; index++)
@@ -177,6 +176,13 @@ internal sealed class MahjongClassicView
             radius * Screen.width / 592f);
     }
 
+    internal static void Raised(Rect rect, float radius, Color face, Color baseColor)
+    {
+        float depth = At(0, 0, 0, 6).height;
+        Rounded(new Rect(rect.x, rect.y + depth, rect.width, rect.height - depth), radius, baseColor);
+        Rounded(new Rect(rect.x, rect.y, rect.width, rect.height - depth), radius, face);
+    }
+
     internal static void Slice(Rect rect, Texture2D texture, float inset, float displayInset, float sourceWidth, float sourceHeight)
     {
         float border = Mathf.Min(At(0, 0, displayInset, 0).width, rect.height * 0.32f);
@@ -204,9 +210,9 @@ internal sealed class MahjongClassicView
 
     internal void Label(int row, Rect target, Color color)
     {
-        int[] widths = { 60, 32, 112, 112, 220, 242, 200, 200, 196, 260, 173, 227, 330, 337,
+        int[] widths = { 60, 32, 512, 112, 512, 512, 200, 200, 196, 260, 173, 227, 330, 337,
             113, 278, 300, 0, 58, 58, 58, 85, 85, 58, 85, 58, 142, 58, 58, 112, 112,
-            112, 141, 113, 58, 58, 58, 112, 58 };
+            112, 141, 113, 58, 58, 58, 112, 58, 220 };
         float sourceWidth = widths[row];
         float width = Mathf.Min(target.width, target.height * sourceWidth / 34);
         var rect = new Rect(target.center.x - width * 0.5f, target.y, width, target.height);

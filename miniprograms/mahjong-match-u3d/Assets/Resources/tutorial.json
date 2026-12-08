@@ -5,111 +5,111 @@
     "tiles": [
         {
             "id": 0,
-            "suit": "筒",
-            "rank": 5,
-            "x": -98,
-            "y": 175,
+            "suit": "万",
+            "rank": 2,
+            "x": -144,
+            "y": 136,
             "layer": 0,
-            "face": "dot-5"
+            "face": "character-2"
         },
         {
             "id": 1,
-            "suit": "筒",
-            "rank": 5,
-            "x": 0,
-            "y": 175,
+            "suit": "万",
+            "rank": 1,
+            "x": -48,
+            "y": 136,
             "layer": 0,
-            "face": "dot-5"
+            "face": "character-1"
         },
         {
             "id": 2,
-            "suit": "筒",
-            "rank": 5,
-            "x": 98,
-            "y": 175,
+            "suit": "万",
+            "rank": 1,
+            "x": 48,
+            "y": 136,
             "layer": 0,
-            "face": "dot-5"
+            "face": "character-1"
         },
         {
             "id": 3,
-            "suit": "条",
+            "suit": "万",
             "rank": 3,
-            "x": -98,
-            "y": 45,
+            "x": 144,
+            "y": 136,
             "layer": 0,
-            "face": "bamboo-3"
+            "face": "character-3"
         },
         {
             "id": 4,
-            "suit": "条",
-            "rank": 4,
-            "x": 0,
-            "y": 45,
+            "suit": "万",
+            "rank": 3,
+            "x": -144,
+            "y": 0,
             "layer": 0,
-            "face": "bamboo-4"
+            "face": "character-3"
         },
         {
             "id": 5,
-            "suit": "条",
-            "rank": 5,
-            "x": 98,
-            "y": 45,
+            "suit": "万",
+            "rank": 2,
+            "x": -48,
+            "y": 0,
             "layer": 0,
-            "face": "bamboo-5"
+            "face": "character-2"
         },
         {
             "id": 6,
-            "suit": "字",
-            "rank": 1,
-            "x": -98,
-            "y": -85,
+            "suit": "万",
+            "rank": 3,
+            "x": 48,
+            "y": 0,
             "layer": 0,
-            "face": "green"
+            "face": "character-3"
         },
         {
             "id": 7,
-            "suit": "字",
-            "rank": 1,
-            "x": 0,
-            "y": -85,
+            "suit": "万",
+            "rank": 2,
+            "x": 144,
+            "y": 0,
             "layer": 0,
-            "face": "green"
+            "face": "character-2"
         },
         {
             "id": 8,
-            "suit": "字",
+            "suit": "万",
             "rank": 1,
-            "x": 98,
-            "y": -85,
+            "x": -144,
+            "y": -136,
             "layer": 0,
-            "face": "green"
+            "face": "character-1"
         },
         {
             "id": 9,
             "suit": "万",
-            "rank": 1,
-            "x": -98,
-            "y": 191,
-            "layer": 1,
-            "face": "character-1"
+            "rank": 3,
+            "x": -48,
+            "y": -136,
+            "layer": 0,
+            "face": "character-3"
         },
         {
             "id": 10,
             "suit": "万",
             "rank": 2,
-            "x": 0,
-            "y": 191,
-            "layer": 1,
+            "x": 48,
+            "y": -136,
+            "layer": 0,
             "face": "character-2"
         },
         {
             "id": 11,
             "suit": "万",
-            "rank": 3,
-            "x": 98,
-            "y": 191,
-            "layer": 1,
-            "face": "character-3"
+            "rank": 1,
+            "x": 144,
+            "y": -136,
+            "layer": 0,
+            "face": "character-1"
         }
     ]
 }
