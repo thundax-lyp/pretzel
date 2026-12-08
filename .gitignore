@@ -16,8 +16,6 @@ coverage/
 client.env
 .acceptance.env
 
-/backup/
-
 dev.env
 .environment
 

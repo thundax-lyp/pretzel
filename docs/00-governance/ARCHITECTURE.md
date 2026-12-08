@@ -8,4 +8,3 @@ Pretzel 仓库维护微信小程序、小游戏及配套 Web 应用。架构规�
 - apps/：Web 应用。
 - packages/：跨端共享模块。
 - scripts/：环境加载和开发辅助工具。
-- backup/：用户归档资料，Git 忽略，不作为默认工程输入。
