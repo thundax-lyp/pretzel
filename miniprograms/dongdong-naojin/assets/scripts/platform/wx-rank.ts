@@ -1,5 +1,5 @@
-import { HISTORY_RANK_KEY, WEEK_RANK_KEY } from "../game/rank-score.ts";
-import type { RankPlatform } from "../game/rank-sync.ts";
+import { HISTORY_RANK_KEY } from "../game/rank-score.ts";
+import type { RankPlatform, WeeklyRankSubmission } from "../game/rank-sync.ts";
 
 interface WxKvEntry {
     key: string;
@@ -15,11 +15,6 @@ interface WxCloudApi {
 }
 
 interface WxRankApi {
-    getUserCloudStorage?: (options: {
-        keyList: string[];
-        success: (result: { KVDataList: WxKvEntry[] }) => void;
-        fail?: (error?: unknown) => void;
-    }) => void;
     setUserCloudStorage?: (options: {
         KVDataList: WxKvEntry[];
         success?: () => void;
@@ -33,7 +28,7 @@ export type RankMessage =
     | { action: "show-week" }
     | { action: "show-history" }
     | { action: "show-preview" }
-    | { action: "record-win" }
+    | ({ action: "sync-week" } & WeeklyRankSubmission)
     | { action: "loading-rank" }
     | { action: "rank-error" }
     | { action: "refresh-rank" }
@@ -88,6 +83,32 @@ function writeKv(api: WxRankApi, key: string, value: string): Promise<void> {
 
 let cloudInitialized = false;
 
+async function fetchHistoryTotal(
+    api: WxRankApi,
+    data: object,
+    minimum: number,
+): Promise<number> {
+    const env = readCloudEnv();
+    const cloud = api.cloud;
+    if (env === undefined || cloud === undefined) {
+        throw new Error("WeChat cloud environment is unavailable");
+    }
+    if (!cloudInitialized) {
+        cloud.init({ env });
+        cloudInitialized = true;
+    }
+    const response = await cloud.callFunction({ name: "dongdong-rank", data });
+    const total = (response.result as { total?: unknown } | undefined)?.total;
+    if (
+        typeof total !== "number" ||
+        !Number.isSafeInteger(total) ||
+        total < minimum
+    ) {
+        throw new Error("Invalid cloud rank total");
+    }
+    return total;
+}
+
 /** 创建微信平台实现；非微信环境返回 null，排行榜降级为纯本地记录。 */
 export function createWxRankPlatform(): RankPlatform | null {
     const api = getWxRankApi();
@@ -95,46 +116,14 @@ export function createWxRankPlatform(): RankPlatform | null {
         return null;
 
     return {
-        readWeeklyValue(): Promise<unknown> {
-            return new Promise((resolve) => {
-                if (typeof api.getUserCloudStorage !== "function") {
-                    resolve(undefined);
-                    return;
-                }
-                api.getUserCloudStorage({
-                    keyList: [WEEK_RANK_KEY],
-                    success: ({ KVDataList }) =>
-                        resolve(
-                            KVDataList.find(
-                                (entry) => entry.key === WEEK_RANK_KEY,
-                            )?.value,
-                        ),
-                    fail: () => resolve(undefined),
-                });
-            });
+        submitWeekly(submission) {
+            postRankMessage({ action: "sync-week", ...submission });
         },
-        writeWeeklyValue(value: string): Promise<void> {
-            return writeKv(api, WEEK_RANK_KEY, value);
+        uploadHistory(delta, batchId) {
+            return fetchHistoryTotal(api, { delta, batchId }, delta);
         },
-        async uploadHistory(delta: number): Promise<number | null> {
-            const env = readCloudEnv();
-            const cloud = api.cloud;
-            if (env === undefined || cloud === undefined)
-                throw new Error("WeChat cloud environment is unavailable");
-            if (!cloudInitialized) {
-                cloud.init({ env });
-                cloudInitialized = true;
-            }
-            const response = await cloud.callFunction({
-                name: "dongdong-rank",
-                data: { delta },
-            });
-            const total = Number(
-                (response.result as { total?: unknown } | undefined)?.total,
-            );
-            return Number.isFinite(total) && total >= 0
-                ? Math.floor(total)
-                : null;
+        readHistoryTotal() {
+            return fetchHistoryTotal(api, { action: "read-total" }, 0);
         },
         writeHistoryValue(value: string): Promise<void> {
             return writeKv(api, HISTORY_RANK_KEY, value);

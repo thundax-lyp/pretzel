@@ -9,6 +9,7 @@ let mode = "week";
 let status = "loading";
 let entries = [];
 let requestId = 0;
+let weeklyQueue = Promise.resolve();
 const avatars = new Map();
 
 function weekStart(timestampMs) {
@@ -20,22 +21,85 @@ function weekStart(timestampMs) {
     );
 }
 
-function readWeekly(values) {
+function readWeeklyRecord(values, now = Date.now()) {
     try {
-        const { score, update_time: updated } = JSON.parse(
+        const value = JSON.parse(
             values.find(({ key }) => key === WEEK_KEY)?.value ?? "{}",
-        ).wxgame;
+        );
+        const { score, update_time: updated } = value.wxgame;
         if (
             Number.isSafeInteger(score) &&
             score > 0 &&
-            weekStart(updated * 1000) === weekStart(Date.now())
+            weekStart(updated * 1000) === weekStart(now)
         ) {
-            return score;
+            return { score, sources: value.sources ?? {} };
         }
     } catch {
-        // 该好友本周没有有效成绩。
+        // 此账号本周没有有效成绩。
     }
-    return 0;
+    return { score: 0, sources: {} };
+}
+
+function currentWeek(now) {
+    return new Date(weekStart(now)).toISOString().slice(0, 10);
+}
+
+async function submitWeekly({
+    weekKey,
+    sourceId,
+    previousScore,
+    contribution,
+}) {
+    if (
+        !/^[a-z0-9-]{16,80}$/.test(sourceId) ||
+        !Number.isSafeInteger(previousScore) ||
+        previousScore < 0 ||
+        !Number.isSafeInteger(contribution) ||
+        contribution <= 0 ||
+        weekKey !== currentWeek(Date.now())
+    )
+        return;
+
+    const values = await new Promise((resolve, reject) => {
+        wx.getUserCloudStorage({
+            keyList: [WEEK_KEY],
+            success: ({ KVDataList }) => resolve(KVDataList ?? []),
+            fail: reject,
+        });
+    });
+    const now = Date.now();
+    if (weekKey !== currentWeek(now)) return;
+    const remote = readWeeklyRecord(values, now);
+    // 同一来源只提交尚未计入远端的差额，读到已生效但回调失败的写入也可安全重试。
+    const acknowledged = remote.sources[sourceId] ?? 0;
+    if (contribution <= acknowledged) return;
+    const score =
+        Math.max(remote.score, previousScore) + contribution - acknowledged;
+    if (!Number.isSafeInteger(score)) return;
+
+    await new Promise((resolve, reject) => {
+        wx.setUserCloudStorage({
+            KVDataList: [
+                {
+                    key: WEEK_KEY,
+                    value: JSON.stringify({
+                        wxgame: { score, update_time: Math.floor(now / 1000) },
+                        sources: {
+                            ...remote.sources,
+                            [sourceId]: contribution,
+                        },
+                    }),
+                },
+            ],
+            success: resolve,
+            fail: reject,
+        });
+    });
+    if (mode !== "history" && requestId > 0) requestRanking();
+}
+
+function readWeekly(values) {
+    return readWeeklyRecord(values).score;
 }
 
 function readTotal(values) {
@@ -249,7 +313,13 @@ function draw() {
 
 wx.onMessage((message) => {
     const action = message?.action;
-    if (action === "show-week") {
+    if (action === "sync-week") {
+        weeklyQueue = weeklyQueue
+            .then(() => submitWeekly(message))
+            .catch(() => {
+                // 下次主域发送本机累计时重试。
+            });
+    } else if (action === "show-week") {
         mode = "week";
         requestRanking();
     } else if (action === "show-history") {

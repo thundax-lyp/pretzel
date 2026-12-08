@@ -1,4 +1,4 @@
-import { RankSync } from "../game/rank-sync.ts";
+import { getRankSync, type RankSync } from "../game/rank-sync.ts";
 import { getBeijingWeekKey } from "../game/rank-score.ts";
 
 export { getBeijingWeekKey };
@@ -61,7 +61,7 @@ export function buildSelfRow(score: number, rank: number): RankRow {
  * 好友列表由开放数据域绘制，主域只提供自己的周榜/历史榜分数。
  */
 export function loadRankView(kind: RankBoardKind, sync?: RankSync): RankView {
-    const rank = sync ?? new RankSync();
+    const rank = sync ?? getRankSync();
     const score =
         kind === "week" ? rank.getWeeklyScore() : rank.getTotalScore();
     return {

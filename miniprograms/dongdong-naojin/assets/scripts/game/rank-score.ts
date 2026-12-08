@@ -1,6 +1,5 @@
 // 好友排行榜计分规则：周榜使用微信开放数据域 KV（mgrank），
 // 历史榜使用云函数累计后写回微信 KV（mgrank_total）。
-export const WEEK_RANK_KEY = "mgrank";
 export const HISTORY_RANK_KEY = "mgrank_total";
 
 const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000;
@@ -60,20 +59,6 @@ export function parseRankKv(value: unknown): ParsedRankKv | null {
     } catch {
         return null;
     }
-}
-
-/**
- * 读取微信 KV 中的本周分数。
- * 微信后台按周清零，因此 update_time 不属于当前自然周时一律视为 0。
- */
-export function weeklyScoreFromKv(rawKv: unknown, nowMs: number): number {
-    const parsed = parseRankKv(rawKv);
-    if (parsed === null) return 0;
-    if (parsed.updatedAtMs > 0) {
-        const updatedWeek = getBeijingWeekKey(parsed.updatedAtMs);
-        if (updatedWeek !== getBeijingWeekKey(nowMs)) return 0;
-    }
-    return parsed.score;
 }
 
 /** 归一化本地周榜缓存，跨周自动归零。 */
