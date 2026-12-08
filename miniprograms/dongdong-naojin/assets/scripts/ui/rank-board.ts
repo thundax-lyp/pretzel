@@ -1,4 +1,7 @@
-import { GameManager } from "../core/game-manager.ts";
+import { RankSync } from "../game/rank-sync.ts";
+import { getBeijingWeekKey } from "../game/rank-score.ts";
+
+export { getBeijingWeekKey };
 
 export type RankBoardKind = "week" | "history";
 
@@ -16,26 +19,10 @@ export interface RankRow {
 }
 
 export interface RankView {
+    /** 好友列表需要开放数据域，主域侧始终为 false。 */
     available: boolean;
     rows: RankRow[];
     selfRow: RankRow;
-}
-
-const BEIJING_OFFSET_MS = 8 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function formatDateKey(beijingShiftedMs: number): string {
-    const date = new Date(beijingShiftedMs);
-    const month = `${date.getUTCMonth() + 1}`.padStart(2, "0");
-    const day = `${date.getUTCDate()}`.padStart(2, "0");
-    return `${date.getUTCFullYear()}-${month}-${day}`;
-}
-
-export function getBeijingWeekKey(timestampMs: number): string {
-    const shifted = timestampMs + BEIJING_OFFSET_MS;
-    const dayIndex = Math.floor(shifted / DAY_MS);
-    const sinceMonday = (dayIndex + 3) % 7;
-    return formatDateKey(shifted - sinceMonday * DAY_MS);
 }
 
 export function formatScore(score: number): string {
@@ -69,16 +56,17 @@ export function buildSelfRow(score: number, rank: number): RankRow {
     };
 }
 
-function loadFriendEntries(): RankEntry[] | null {
-    return null;
-}
-
-export function loadRankView(manager?: GameManager): RankView {
-    const score = (manager ?? new GameManager()).restoreSessionScore();
-    const entries = loadFriendEntries();
+/**
+ * 读取排行榜自身数据。
+ * 好友列表由开放数据域绘制，主域只提供自己的周榜/历史榜分数。
+ */
+export function loadRankView(kind: RankBoardKind, sync?: RankSync): RankView {
+    const rank = sync ?? new RankSync();
+    const score =
+        kind === "week" ? rank.getWeeklyScore() : rank.getTotalScore();
     return {
-        available: entries !== null,
-        rows: entries === null ? [] : buildRankRows(entries),
-        selfRow: buildSelfRow(score, entries === null ? 0 : entries.length + 1),
+        available: false,
+        rows: [],
+        selfRow: buildSelfRow(score, 0),
     };
 }

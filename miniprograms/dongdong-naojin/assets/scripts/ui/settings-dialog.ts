@@ -1,4 +1,4 @@
-import { Color, Node } from "cc";
+import { Color, Node, UITransform, view } from "cc";
 import { Dialog } from "./dialog.ts";
 import {
     addDialogMask,
@@ -21,7 +21,13 @@ import {
     WHITE,
 } from "./ui-builder.ts";
 
-import { openContact, openFeedback } from "./wx-actions.ts";
+import {
+    createFeedbackButton,
+    getWindowMetrics,
+    openContact,
+    openFeedback,
+} from "./wx-actions.ts";
+import type { FeedbackButtonHandle } from "./wx-actions.ts";
 
 const MUTED = new Color().fromHEX("#6B5E52");
 const TRACK = new Color().fromHEX("#EDE6DC");
@@ -44,6 +50,9 @@ export class SettingsDialog extends Dialog {
     private readonly store: SettingsStore;
     private readonly callbacks: SettingsDialogCallbacks;
     private container: Node | null = null;
+    private feedbackSlot: Node | null = null;
+    private nativeFeedback: FeedbackButtonHandle | null = null;
+    private feedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(
         host: Node,
@@ -69,9 +78,16 @@ export class SettingsDialog extends Dialog {
         );
         playDialogIn(panel);
         this.paintContent(panel);
+        // 等面板动画结束再按最终位置创建原生反馈按钮。
+        this.feedbackTimer = setTimeout(() => this.attachNativeFeedback(), 220);
     }
 
     protected onClose(): void {
+        if (this.feedbackTimer !== null) {
+            clearTimeout(this.feedbackTimer);
+            this.feedbackTimer = null;
+        }
+        this.disposeNativeFeedback();
         const container = this.container;
         this.container = null;
         if (container === null || !container.isValid) {
@@ -159,6 +175,7 @@ export class SettingsDialog extends Dialog {
             },
         );
         addLabel(feedback, "问题反馈", 38, INK, 0, 0);
+        this.feedbackSlot = feedback;
 
         const contact = addButton(
             panel,
@@ -191,6 +208,47 @@ export class SettingsDialog extends Dialog {
             },
         );
         addLabel(close, "关闭", 44, WHITE, 0, 0, { bold: true });
+    }
+
+    private attachNativeFeedback(): void {
+        this.feedbackTimer = null;
+        const node = this.feedbackSlot;
+        if (node === null || !node.isValid || this.nativeFeedback !== null)
+            return;
+        const metrics = getWindowMetrics();
+        const transform = node.getComponent(UITransform);
+        if (metrics === null || transform === null) return;
+        const visible = view.getVisibleSize();
+        if (visible.width <= 0 || visible.height <= 0) return;
+        const world = node.getWorldPosition();
+        const worldScale = node.getWorldScale();
+        const designWidth = transform.contentSize.width * worldScale.x;
+        const designHeight = transform.contentSize.height * worldScale.y;
+        const left =
+            ((world.x - designWidth / 2) / visible.width) * metrics.width;
+        const top =
+            ((visible.height - (world.y + designHeight / 2)) / visible.height) *
+            metrics.height;
+        const width = (designWidth / visible.width) * metrics.width;
+        const height = (designHeight / visible.height) * metrics.height;
+        const handle = createFeedbackButton(
+            { left, top, width, height },
+            Math.max(12, Math.round((height * 38) / 100)),
+        );
+        if (handle === null) return;
+        this.nativeFeedback = handle;
+        // 原生按钮覆盖在原按钮上，隐藏 Cocos 侧的视觉避免重影。
+        node.active = false;
+    }
+
+    private disposeNativeFeedback(): void {
+        if (this.nativeFeedback !== null) {
+            this.nativeFeedback.destroy();
+            this.nativeFeedback = null;
+        }
+        const node = this.feedbackSlot;
+        this.feedbackSlot = null;
+        if (node !== null && node.isValid) node.active = true;
     }
 
     private applyVolume(kind: VolumeKind, value: number): void {
