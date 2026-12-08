@@ -10,8 +10,9 @@ internal sealed class MahjongHomeView
     private static readonly Color Jade = new Color32(22, 79, 58, 255);
     private readonly Texture2D background = MahjongClassicView.Load("Home/home-background");
     private readonly Texture2D controls = MahjongClassicView.Load("Home/home-controls");
-    private readonly Texture2D menu = MahjongClassicView.Load("Classic/home-menu");
+    private const int ShareUnavailableLabel = 39;
     private readonly MahjongClassicView classic;
+    private static Rect At(float x, float y, float w, float h) => MahjongClassicView.At(x, y, w, h);
 
     public MahjongHomeView(MahjongClassicView classic) => this.classic = classic;
 
@@ -25,15 +26,38 @@ internal sealed class MahjongHomeView
         : MahjongClassicView.At(90 + (index - 3) * 140, 864, 130, 46);
     public Rect ConfirmControl(bool accept) => MahjongClassicView.At(accept ? 315 : 111, 675, 166, 56);
 
-    public void DrawHome(string notice)
+    public void DrawHome(Func<string, Texture2D> face, bool shareUnavailable)
     {
-        GUI.DrawTexture(MahjongClassicView.At(0, 0, 592, 1280), background, ScaleMode.ScaleAndCrop);
-        MahjongClassicView.Atlas(MenuButton, menu, new Rect(7, 7, 96, 97));
-        DrawControl(StartButton, new Rect(94, 889, 562, 137));
-        DrawControl(CollectionButton, new Rect(81, 1064, 175, 171));
-        DrawControl(RankButton, new Rect(288, 1064, 175, 171));
-        DrawControl(ShareButton, new Rect(495, 1064, 175, 171));
-        if (!string.IsNullOrEmpty(notice)) GUI.Label(MahjongClassicView.At(70, 1195, 455, 32), notice);
+        GUI.DrawTexture(At(0, 0, 592, 1280), background);
+        MahjongClassicView.Raised(MenuButton, 24, new Color32(255, 252, 227, 255), new Color32(119, 199, 176, 255));
+        MahjongClassicView.DrawMenuBars(MenuButton, MahjongClassicView.Ink);
+        DrawControl(At(54, 201, 484, 121), new Rect(0, 0, 512, 128));
+
+        MahjongClassicView.Rounded(At(70, 731, 452, 93), 46, new Color32(45, 129, 104, 55));
+        MahjongClassicView.Rounded(At(87, 685, 418, 106), 52, new Color32(76, 183, 145, 255));
+        MahjongClassicView.Rounded(At(87, 666, 418, 99), 49, new Color32(132, 221, 158, 255));
+        MahjongResultView.DrawBadge(At(97, 474, 144, 205), face("bamboo-2"), -16);
+        MahjongResultView.DrawBadge(At(351, 478, 144, 205), face("dot-5"), 17);
+        MahjongResultView.DrawBadge(At(207, 418, 178, 251), face("red"), 0);
+
+        MahjongClassicView.Raised(StartButton, 34, new Color32(255, 215, 93, 255), new Color32(218, 157, 49, 255));
+        MahjongClassicView.Rounded(At(102, 939, 44, 14), 7, new Color32(255, 243, 178, 255));
+        DrawControl(At(96, 941, 400, 62), new Rect(0, 128, 512, 80), MahjongClassicView.Ink);
+        DrawHomeShortcut(CollectionButton, 0, new Color32(236, 181, 111, 255));
+        DrawHomeShortcut(RankButton, 1, new Color32(157, 209, 242, 255));
+        DrawHomeShortcut(ShareButton, 2, new Color32(157, 218, 180, 255));
+        if (shareUnavailable) classic.Label(ShareUnavailableLabel, At(70, 1195, 452, 27), MahjongClassicView.Ink);
+    }
+
+    private void DrawHomeShortcut(Rect target, int index, Color face)
+    {
+        MahjongClassicView.Raised(target, 25, new Color32(255, 253, 236, 255), new Color32(222, 210, 174, 255));
+        var icon = new Rect(target.x + target.width * 0.22f, target.y + target.height * 0.1f,
+            target.width * 0.56f, target.height * 0.56f);
+        MahjongClassicView.Rounded(icon, 19, face);
+        DrawControl(icon, new Rect(index * 128 + 27, 211, 74, 68), MahjongClassicView.Ink);
+        DrawControl(new Rect(target.x + target.width * 0.08f, target.y + target.height * 0.69f,
+            target.width * 0.84f, target.height * 0.26f), new Rect(index * 128, 269, 128, 52), MahjongClassicView.Ink);
     }
 
     public void DrawRank(Texture2D ranking, int tab)
@@ -71,10 +95,11 @@ internal sealed class MahjongHomeView
         Button(ConfirmControl(true), 26, true);
     }
 
-    private void DrawControl(Rect target, Rect source)
+    private void DrawControl(Rect target, Rect source, Color? tint = null)
     {
-        source.position -= new Vector2(85, 885);
+        GUI.color = tint ?? Color.white;
         MahjongClassicView.Atlas(target, controls, source);
+        GUI.color = Color.white;
     }
 
     internal void Button(Rect target, int label, bool active)

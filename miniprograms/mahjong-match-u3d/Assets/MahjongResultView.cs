@@ -7,6 +7,28 @@ internal sealed class MahjongResultView
     private bool won;
     private static Rect At(float x, float y, float w, float h) => MahjongClassicView.At(x, y, w, h);
 
+    public static Rect TutorialAction => At(161, 731, 270, 72);
+
+    public void DrawTutorial(MahjongClassicView classic, Texture2D firstTile, Texture2D secondTile, Texture2D thirdTile)
+    {
+        MahjongClassicView.Rounded(At(0, 0, 592, 1280), 0, new Color(0.07f, 0.20f, 0.18f, 0.59f));
+        MahjongClassicView.Raised(At(69, 433, 454, 414), 34, new Color32(255, 249, 225, 255),
+            new Color32(217, 184, 120, 255));
+        MahjongClassicView.Rounded(At(88, 453, 416, 102), 24, new Color32(255, 229, 151, 255));
+        classic.Label(14, At(99, 471, 394, 66), MahjongClassicView.Ink);
+        MahjongClassicView.Rounded(At(155, 581, 282, 119), 57, new Color32(224, 244, 219, 255));
+        MahjongClassicView.Rounded(At(126, 601, 13, 13), 3, new Color32(238, 135, 117, 255));
+        MahjongClassicView.Rounded(At(149, 654, 9, 9), 3, new Color32(87, 175, 192, 255));
+        MahjongClassicView.Rounded(At(451, 580, 12, 12), 4, new Color32(87, 175, 192, 255));
+        MahjongClassicView.Rounded(At(443, 661, 11, 11), 3, new Color32(238, 135, 117, 255));
+        DrawBadge(At(181, 584, 68, 101), firstTile, -9);
+        DrawBadge(At(262, 574, 68, 101), secondTile, 0);
+        DrawBadge(At(343, 584, 68, 101), thirdTile, 9);
+
+        MahjongClassicView.Raised(TutorialAction, 24, new Color32(122, 218, 144, 255), new Color32(70, 166, 112, 255));
+        classic.Label(3, At(178, 746, 236, 36), MahjongClassicView.Ink);
+    }
+
     public Rect ActionRect => won ? At(388, 878, 138, 60) : At(307, 882, 191, 60);
     public Rect SecondaryRect(int index) => won ? At(68, 878, 138, 60) : At(96, 882, 190, 60);
     public Rect ShareRect => At(227, 878, 138, 60);
@@ -54,7 +76,7 @@ internal sealed class MahjongResultView
         Action(ActionRect, won ? new Rect(256, 568, 256, 80) : new Rect(512, 280, 256, 80), true);
     }
 
-    private static void DrawBadge(Rect rect, Texture2D tile, float angle)
+    internal static void DrawBadge(Rect rect, Texture2D tile, float angle)
     {
         Matrix4x4 saved = GUI.matrix;
         GUIUtility.RotateAroundPivot(angle, rect.center);

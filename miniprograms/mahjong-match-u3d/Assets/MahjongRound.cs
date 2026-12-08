@@ -101,16 +101,6 @@ public sealed class MahjongRound
     public bool Stuck => !settling && !Cleared && (tray.Count >= data.slotCapacity || (board.Count == 0 && !CanClear && !CanUndo &&
         !CanClaimTool(MahjongTool.Clear) && !CanClaimTool(MahjongTool.Undo)));
 
-    public string GuidedSuit
-    {
- get
-        {
-            if (!tutorial) return null;
- if (board.Exists(tile => tile.layer == 1)) return "万";
- return board.Exists(tile => tile.suit == "筒") ? "筒" : null;
-   }
-    }
-
     public bool Covered(MahjongTile tile)
     {
   return board.Exists(upper =>
@@ -123,8 +113,6 @@ public sealed class MahjongRound
     {
         if (settling || Cleared || Stuck || !board.Contains(tile)) return "Pick unavailable";
         if (Covered(tile)) return "This tile is covered";
-        string guide = GuidedSuit;
-        if (guide != null && tile.suit != guide) return "Follow the highlighted tiles";
 
         previousBoard = board.ToArray();
         previousTray = tray.ToArray();

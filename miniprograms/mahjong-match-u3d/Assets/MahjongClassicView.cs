@@ -4,16 +4,14 @@ using UnityEngine;
 
 internal sealed class MahjongClassicView
 {
-    private static readonly Color Brass = new Color32(135, 107, 57, 255);
-    private static readonly Color Jade = new Color32(8, 51, 37, 255);
-    private static readonly Color Felt = new Color32(22, 79, 58, 255);
     private static readonly Color Cream = new Color32(255, 245, 222, 255);
-    private static readonly Color Gold = new Color32(235, 194, 106, 255);
+    internal static readonly Color Ink = new Color32(24, 72, 64, 255);
     private static readonly Color DisabledTile = new Color32(145, 167, 154, 255);
-    private readonly Texture2D table = Load("Classic/table");
-    private readonly Texture2D frame = Load("Classic/table-frame");
+    private readonly Texture2D cloth = Load("Classic/table");
     private readonly Texture2D emblem = Load("Classic/table-emblem");
+    private static readonly Color32 ToolOutline = new Color32(21, 39, 63, 255);
     private readonly Texture2D tools = Load("Classic/tools");
+    private readonly Texture2D toolFace = CreateToolFace();
     private readonly Texture2D parityType = Load("Classic/parity-type");
     private readonly Texture2D labels = Load("Classic/labels");
     private MahjongBoard measuredBoard;
@@ -24,6 +22,14 @@ internal sealed class MahjongClassicView
     private float centerY;
     private int tileWidth;
     private int tileHeight;
+    private MahjongTool lastUsedTool;
+    private float toolFeedbackTime = float.NegativeInfinity;
+
+    public void PlayToolFeedback(MahjongTool tool)
+    {
+        lastUsedTool = tool;
+        toolFeedbackTime = Time.unscaledTime;
+    }
 
     internal static Texture2D Load(string path)
     {
@@ -41,9 +47,14 @@ internal sealed class MahjongClassicView
             w * Screen.width / 592f, h * Screen.height / 1280f);
 
     internal static Rect Menu => At(26, 58, 61, 57);
-    internal static Rect TutorialButton => At(225, 1110, 142, 40);
-    internal static Rect Slot(int index) => At(119 + index * 60, 164, 55, 82);
-    internal static Rect Tool(int index) => At(73 + index * 153, 1119, 145, 99);
+
+    private static Rect Slot(int index) => At(119 + index * 60, 164, 55, 82);
+    private const float ToolBodyTop = 1100;
+    private const float ToolBodyHeight = 96;
+    private const float ToolLabelTop = ToolBodyTop + ToolBodyHeight;
+
+    private static float ToolLeft(int index) => 73 + index * 153;
+    internal static Rect Tool(int index) => At(ToolLeft(index), ToolBodyTop, 145, ToolLabelTop + 28 - ToolBodyTop);
 
     public void Measure(MahjongBoard data) => Measure(data, new Vector2Int(Screen.width, Screen.height));
 
@@ -82,37 +93,37 @@ internal sealed class MahjongClassicView
 
     public void Draw(MahjongRound round, MahjongDisplay display)
     {
-        GUI.DrawTexture(At(0, 0, 592, 1280), table);
+        GUI.DrawTexture(At(0, 0, 592, 1280), cloth);
+        Raised(Menu, 18, new Color32(72, 192, 171, 255), new Color32(44, 151, 132, 255));
+        DrawMenuBars(Menu, Color.white);
         GUI.DrawTexture(At(224, 58, 144, 61), emblem);
-        Rounded(Menu, 15, Brass);
-        Rounded(At(27, 59, 57, 54), 14, Jade);
-        for (int line = 0; line < 3; line++) Rounded(At(43, 75 + line * 8, 25, 4), 2, Cream);
+        Rounded(At(231, 124, 130, 27), 13, new Color32(190, 230, 215, 255));
         string count = (round.Board.Count + round.Tray.Count).ToString();
         float x = 296 - (36 + 10 * count.Length + 18 + 8) / 2f;
-        ParityText(11, x + 18, 138, 0.43f, Gold);
+        ParityText(11, x + 18, 138, 0.43f, Ink);
         x += 40;
         foreach (char digit in count)
         {
-            ParityText(13 + digit - '0', x + 5, 138, 0.43f, Gold);
+            ParityText(13 + digit - '0', x + 5, 138, 0.43f, Ink);
             x += 10;
         }
-        ParityText(12, x + 13, 138, 0.43f, Gold);
+        ParityText(12, x + 13, 138, 0.43f, Ink);
 
-        Rounded(At(98, 160, 396, 100), 17, new Color32(0, 16, 12, 180));
-        Rounded(At(98, 156, 396, 98), 17, Brass);
-        Rounded(At(101, 159, 390, 92), 14, Jade);
+        Raised(At(98, 156, 396, 98), 24, new Color32(255, 253, 243, 255), new Color32(206, 222, 196, 255));
         for (int index = 0; index < 6; index++)
         {
             Rect slot = Slot(index);
-            Rounded(slot, 8, new Color32(43, 103, 78, 255));
-            Rounded(new Rect(slot.x + 2, slot.y + 2, slot.width - 4, slot.height - 4), 6, Felt);
+            Rounded(slot, 9, new Color32(184, 217, 200, 255));
+            Rounded(new Rect(slot.x + 2, slot.y + 3, slot.width - 4, slot.height - 4), 7,
+                new Color32(215, 237, 222, 255));
         }
 
-        Slice(board, frame, 44, 34.73f, 360, 360);
-        string guide = round.GuidedSuit;
+        Raised(board, 27, new Color32(255, 253, 238, 255), new Color32(224, 201, 154, 255));
+        var inset = At(0, 0, 9, 9).size;
+        Rounded(new Rect(board.position + inset, board.size - inset * 2), 20, new Color32(149, 207, 176, 255));
         foreach (var tile in PaintOrder(round))
         {
-            if (round.Covered(tile) || (guide != null && tile.suit != guide)) GUI.color = DisabledTile;
+            if (round.Covered(tile)) GUI.color = DisabledTile;
             GUI.DrawTexture(TileRect(tile), display.Face(tile.face));
             GUI.color = Color.white;
         }
@@ -120,7 +131,7 @@ internal sealed class MahjongClassicView
         for (int index = 0; index < round.Tray.Count; index++)
         {
             var tile = round.Tray[index];
-            Rect slot = At(120.7f + index * 60, 167.9f, 51.6f, 74.2f);
+            Rect slot = At(116.5f + index * 60, 160, 60, 90);
             if (display.Flying == tile)
             {
                 Rect from = TileRect(tile);
@@ -130,19 +141,19 @@ internal sealed class MahjongClassicView
             GUI.DrawTexture(slot, display.Face(tile.face));
         }
 
-        if (display.Hint >= 0)
+        if (display.Tutorial && !round.Cleared)
         {
-            Rounded(At(47, 1069, 498, 44), 19, new Color32(3, 31, 22, 225));
-            Label(display.Hint, At(65, 1073, 462, 35), Cream);
+            Rounded(At(47, 1069, 498, 110), 22, new Color32(232, 240, 217, 255));
+            Label(2, At(65, 1079, 462, 28), Ink);
+            Label(4, At(65, 1110, 462, 28), Ink);
+            Label(5, At(65, 1141, 462, 28), Ink);
         }
-        if (display.Tutorial)
+        else if (display.Hint >= 0)
         {
-            var button = TutorialButton;
-            Rounded(button, 15, Brass);
-            Rounded(new Rect(button.x + 2, button.y + 2, button.width - 4, button.height - 4), 13, Jade);
-            Label(round.Cleared ? 3 : 2, button, Cream);
+            Rounded(At(47, 1069, 498, 44), 19, new Color32(232, 240, 217, 255));
+            Label(display.Hint, At(65, 1073, 462, 35), Ink);
         }
-        else
+        if (!display.Tutorial)
         {
             var available = new[] { round.CanShuffle, round.CanClear, round.CanUndo };
             for (int index = 0; index < 3; index++)
@@ -150,31 +161,109 @@ internal sealed class MahjongClassicView
                 Rect target = Tool(index);
                 var tool = (MahjongTool)index;
                 bool claimable = round.CanClaimTool(tool);
-                if (!available[index] && !claimable) GUI.color = new Color(0.63f, 0.68f, 0.65f);
-                Atlas(target, tools, new Rect(index * 320, 156, 320, 220));
+                bool enabled = available[index] || claimable;
+                Color outline = enabled ? ToolOutline : new Color32(98, 108, 123, 255);
+                Color face = enabled ? new Color32(65, 161, 247, 255) : new Color32(161, 183, 203, 255);
+                Color edge = enabled ? new Color32(18, 108, 198, 255) : new Color32(134, 154, 177, 255);
+                float toolLeft = ToolLeft(index);
+
+                Rounded(At(toolLeft + 10.5f, ToolBodyTop + 4, 124, ToolBodyHeight), 28, new Color32(13, 36, 59, 136));
+                Rounded(At(toolLeft + 10.5f, ToolBodyTop, 124, ToolBodyHeight), 28, outline);
+                Rounded(At(toolLeft + 13.5f, ToolBodyTop + 3, 118, ToolBodyHeight - 6), 25, edge);
+                Rect faceRect = At(toolLeft + 14.5f, ToolBodyTop + 4, 116, ToolBodyHeight - 16);
+                if (enabled)
+                    GUI.DrawTexture(faceRect, toolFace, ScaleMode.StretchToFill, true, 0, Color.white, 0,
+                        At(0, 0, 24, 0).width);
+                else
+                    Rounded(faceRect, 24, face);
+                Rounded(At(toolLeft + 26.5f, ToolBodyTop + 10, 23, 5), 2.5f, new Color32(245, 253, 255, 255));
+                Rounded(At(toolLeft + 53.5f, ToolBodyTop + 11, 5, 3), 1.5f, new Color32(217, 247, 255, 255));
+                float now = Time.unscaledTime;
+                float idlePhase = Mathf.Repeat(now - index * 1.45f, 4.35f);
+                float idle = display.AnimateTools && enabled
+                    ? Mathf.Sin(Mathf.Clamp01(idlePhase / 0.9f) * Mathf.PI)
+                    : 0f;
+                float feedback = display.AnimateTools && lastUsedTool == tool
+                    ? Mathf.Sin(Mathf.Clamp01((now - toolFeedbackTime) / 0.32f) * Mathf.PI)
+                    : 0f;
+                float iconScale = 1f + idle * 0.07f - feedback * 0.16f;
+                const float iconWidth = 89;
+                const float iconHeight = iconWidth * 81 / 105;
+                float iconTop = ToolBodyTop + (ToolBodyHeight - iconHeight) / 2 - 1.5f;
+                Rect icon = At(toolLeft + (145 - iconWidth) / 2, iconTop - idle * 4f + feedback * 3f,
+                    iconWidth, iconHeight);
+                Vector2 iconSize = icon.size * iconScale;
+
+                GUI.color = enabled ? Color.white : new Color(1f, 1f, 1f, 0.52f);
+                Atlas(new Rect(icon.center - iconSize * 0.5f, iconSize), tools, new Rect(index * 256 + 38, 14, 180, 144));
                 GUI.color = Color.white;
-                Rounded(new Rect(target.xMax - target.width * 0.23f, target.y + 3, target.width * 0.18f,
-                    target.height * 0.27f), 10, Jade);
-                var digit = new Rect(target.xMax - target.width * 0.18f, target.y + 6,
-                    target.width * 0.09f, target.height * 0.22f);
-                if (claimable)
-                {
-                    float stroke = digit.width * 0.12f;
-                    float plusX = digit.x - stroke * 0.5f;
-                    float y = digit.center.y;
-                    float size = stroke * 4;
-                    Rounded(new Rect(plusX - size / 2, y - stroke / 2, size, stroke), 0, Color.white);
-                    Rounded(new Rect(plusX - stroke / 2, y - size / 2, stroke, size), 0, Color.white);
-                }
-                Digit(claimable ? '1' : (char)('0' + round.ToolUses(tool)), digit, Color.white);
+                Atlas(At(toolLeft + 15, ToolLabelTop, 115, 28), tools, new Rect(index * 256, 160, 256, 96));
+
+                DrawToolBadge(toolLeft + 109.5f, claimable ? 1 : round.ToolUses(tool), claimable, enabled);
             }
         }
+    }
+
+    private void DrawToolBadge(float x, int uses, bool claimable, bool enabled)
+    {
+        Color edge = enabled ? ToolOutline : new Color32(98, 108, 123, 255);
+        Color face = enabled ? new Color32(255, 226, 120, 255) : new Color32(234, 239, 245, 255);
+        Color ink = enabled ? ToolOutline : new Color32(72, 83, 103, 255);
+        float width = claimable ? 37 : 28;
+        float y = ToolBodyTop - 4;
+        Rounded(At(x - 2, y - 2, width + 4, 32), 16, new Color32(255, 246, 212, 255));
+        Rounded(At(x, y, width, 28), 14, edge);
+        Rounded(At(x + 2, y + 2, width - 4, 24), 12,
+            enabled ? new Color32(253, 187, 82, 255) : new Color32(181, 191, 203, 255));
+        Rounded(At(x + 3, y + 3, width - 6, 19), 10, face);
+        if (claimable)
+        {
+            Rounded(At(x + 7, y + 13, 9, 2), 1, ink);
+            Rounded(At(x + 10.5f, y + 9.5f, 2, 9), 1, ink);
+        }
+        Digit((char)('0' + uses), At(x + (claimable ? 18 : 7), y + 5, 14, 18), ink);
+    }
+
+    private static Texture2D CreateToolFace()
+    {
+        const int height = 64;
+        var pixels = new Color[height];
+        var bottom = new Color32(41, 151, 242, 255);
+        var middle = new Color32(59, 185, 249, 255);
+        var top = new Color32(107, 223, 255, 255);
+        for (int row = 0; row < height; row++)
+        {
+            float t = row / (height - 1f);
+            pixels[row] = t < 0.48f ? Color.Lerp(bottom, middle, t / 0.48f)
+                : Color.Lerp(middle, top, (t - 0.48f) / 0.52f);
+        }
+        var texture = new Texture2D(1, height, TextureFormat.RGBA32, false)
+        {
+            filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp,
+        };
+        texture.SetPixels(pixels);
+        texture.Apply(false, true);
+        return texture;
     }
 
     internal static void Rounded(Rect rect, float radius, Color color)
     {
         GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, color, 0,
             radius * Screen.width / 592f);
+    }
+
+    internal static void Raised(Rect rect, float radius, Color face, Color baseColor)
+    {
+        float depth = At(0, 0, 0, 6).height;
+        Rounded(new Rect(rect.x, rect.y + depth, rect.width, rect.height - depth), radius, baseColor);
+        Rounded(new Rect(rect.x, rect.y, rect.width, rect.height - depth), radius, face);
+    }
+
+    internal static void DrawMenuBars(Rect button, Color ink)
+    {
+        for (int line = 0; line < 3; line++)
+            Rounded(new Rect(button.x + button.width * 0.28f, button.y + button.height * (0.29f + line * 0.14f),
+                button.width * 0.44f, button.height * 0.07f), 2, ink);
     }
 
     internal static void Slice(Rect rect, Texture2D texture, float inset, float displayInset, float sourceWidth, float sourceHeight)
@@ -204,9 +293,9 @@ internal sealed class MahjongClassicView
 
     internal void Label(int row, Rect target, Color color)
     {
-        int[] widths = { 60, 32, 112, 112, 220, 242, 200, 200, 196, 260, 173, 227, 330, 337,
+        int[] widths = { 60, 32, 512, 112, 512, 512, 200, 200, 196, 260, 173, 227, 330, 337,
             113, 278, 300, 0, 58, 58, 58, 85, 85, 58, 85, 58, 142, 58, 58, 112, 112,
-            112, 141, 113, 58, 58, 58, 112, 58 };
+            112, 141, 113, 58, 58, 58, 112, 58, 220 };
         float sourceWidth = widths[row];
         float width = Mathf.Min(target.width, target.height * sourceWidth / 34);
         var rect = new Rect(target.center.x - width * 0.5f, target.y, width, target.height);
@@ -236,13 +325,16 @@ internal readonly struct MahjongDisplay
     public readonly int Hint;
     public readonly MahjongTile Flying;
     public readonly float FlightProgress;
+    public readonly bool AnimateTools;
 
-    public MahjongDisplay(Func<string, Texture2D> face, bool tutorial, int hint, MahjongTile flying, float flightProgress)
+    public MahjongDisplay(Func<string, Texture2D> face, bool tutorial, int hint, MahjongTile flying, float flightProgress,
+        bool animateTools)
     {
         Face = face;
         Tutorial = tutorial;
         Hint = hint;
         Flying = flying;
         FlightProgress = flightProgress;
+        AnimateTools = animateTools;
     }
 }
