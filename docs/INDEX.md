@@ -25,7 +25,8 @@
 
 ### 三缺一吗
 
-- [三缺一吗客户端设计](30-designs/MAHJONG-MATCH-DESIGN.md)
+- [三缺一吗 Cocos 客户端设计](30-designs/MAHJONG-MATCH-DESIGN.md)
+- [三缺一吗团结引擎客户端设计](30-designs/MAHJONG-MATCH-U3D-DESIGN.md)
 
 ### 每日动动脑
 
@@ -38,8 +39,9 @@
 
 ## 验收与证据
 
+- [三缺一吗团结引擎微信验收状态](40-readiness/MAHJONG-MATCH-U3D-READINESS.md)
 - [Flip Zoo 界面与交付验收状态](40-readiness/FLIP-ZOO-READINESS.md)
 - [Flip Zoo 第二关难度验收状态](40-readiness/FLIP-ZOO-DIFFICULTY-READINESS.md)
 - [Flip Zoo 第二关难度校准报告](40-readiness/FLIP-ZOO-DIFFICULTY-CALIBRATION.md)
 
-查玩家可见规则时读「产品需求」，查实现职责和数据流时读「设计」，查验证依据和交付范围时读「验收与证据」。需求、实现和验证状态分别维护。阶段性设计稿等人工工作资料放在 `60-human/`。`backup/` 保存历史归档。
+查玩家可见规则时读「产品需求」，查实现职责和数据流时读「设计」，查验证依据和交付范围时读「验收与证据」。需求、实现和验证状态分别维护。阶段性设计稿等人工工作资料放在 `60-human/`。

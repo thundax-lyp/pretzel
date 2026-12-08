@@ -11,7 +11,6 @@ const ignored = new Set([
     "node_modules",
     "target",
     "dist",
-    "backup",
     "logs",
     "storage",
     ".secrets",

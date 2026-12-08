@@ -31,24 +31,12 @@ function moduleFor(file) {
         [".agents", ".github", ".githooks", ".vscode"].includes(p[0])
     )
         return "repo-governance";
-    if (["docs", "deploy"].includes(p[0])) return p[0];
-    if (p[0] === "miniprograms" && p.length > 2) return `miniprogram:${p[1]}`;
-    if (p[0] === "frontend") {
-        if (p[1] === "admin") return "admin";
-        if (p[1] === "miniprograms" && p.length > 3)
-            return `miniprogram:${p[2]}`;
-        return "repo-governance";
-    }
+    if (p[0] === "docs") return "docs";
     if (p[0] === "scripts") return "tooling";
-    if (p[0] === "backend") {
-        if (p[1] === "biz" && p[3]?.startsWith("pretzel-"))
-            return `backend:biz/${p[2]}/${p[3]}`;
-        if (
-            ["common", "starter"].includes(p[1]) &&
-            p[2]?.startsWith("pretzel-")
-        )
-            return `backend:${p[1]}/${p[2]}`;
-        return "backend:build";
+    if (p.length > 2) {
+        if (p[0] === "miniprograms") return `miniprogram:${p[1]}`;
+        if (p[0] === "apps") return `app:${p[1]}`;
+        if (p[0] === "packages") return `package:${p[1]}`;
     }
     return "other";
 }
