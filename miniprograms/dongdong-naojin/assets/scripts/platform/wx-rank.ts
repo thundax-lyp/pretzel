@@ -1,5 +1,5 @@
-import { HISTORY_RANK_KEY, WEEK_RANK_KEY } from "../game/rank-score.ts";
-import type { RankPlatform } from "../game/rank-sync.ts";
+import { HISTORY_RANK_KEY } from "../game/rank-score.ts";
+import type { RankPlatform, WeeklyRankSubmission } from "../game/rank-sync.ts";
 
 interface WxKvEntry {
     key: string;
@@ -15,11 +15,6 @@ interface WxCloudApi {
 }
 
 interface WxRankApi {
-    getUserCloudStorage?: (options: {
-        keyList: string[];
-        success: (result: { KVDataList: WxKvEntry[] }) => void;
-        fail?: (error?: unknown) => void;
-    }) => void;
     setUserCloudStorage?: (options: {
         KVDataList: WxKvEntry[];
         success?: () => void;
@@ -33,7 +28,7 @@ export type RankMessage =
     | { action: "show-week" }
     | { action: "show-history" }
     | { action: "show-preview" }
-    | { action: "record-win" }
+    | ({ action: "sync-week" } & WeeklyRankSubmission)
     | { action: "loading-rank" }
     | { action: "rank-error" }
     | { action: "refresh-rank" }
@@ -95,26 +90,8 @@ export function createWxRankPlatform(): RankPlatform | null {
         return null;
 
     return {
-        readWeeklyValue(): Promise<unknown> {
-            return new Promise((resolve) => {
-                if (typeof api.getUserCloudStorage !== "function") {
-                    resolve(undefined);
-                    return;
-                }
-                api.getUserCloudStorage({
-                    keyList: [WEEK_RANK_KEY],
-                    success: ({ KVDataList }) =>
-                        resolve(
-                            KVDataList.find(
-                                (entry) => entry.key === WEEK_RANK_KEY,
-                            )?.value,
-                        ),
-                    fail: () => resolve(undefined),
-                });
-            });
-        },
-        writeWeeklyValue(value: string): Promise<void> {
-            return writeKv(api, WEEK_RANK_KEY, value);
+        submitWeekly(submission) {
+            postRankMessage({ action: "sync-week", ...submission });
         },
         async uploadHistory(delta: number, batchId: string): Promise<number> {
             const env = readCloudEnv();

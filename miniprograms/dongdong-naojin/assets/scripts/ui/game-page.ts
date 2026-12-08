@@ -986,7 +986,7 @@ export class GamePageUI extends Component {
             this.updateScoreLabel();
             if (this.options?.trackProgress !== false) {
                 // 每完成一关立即把本局得分累加到周榜并提交；调试选局不计入排行榜。
-                void this.rankSync.recordLevelWin(result.score);
+                this.rankSync.recordLevelWin(result.score);
                 this.daily.markCleared(result.gameId);
             }
         }

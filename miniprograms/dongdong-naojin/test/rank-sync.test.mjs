@@ -6,7 +6,6 @@ import {
     getBeijingWeekKey,
     normalizeWeekly,
     parseRankKv,
-    weeklyScoreFromKv,
 } from "../assets/scripts/game/rank-score.ts";
 import {
     PENDING_SCORE_KEY,
@@ -16,7 +15,6 @@ import {
 } from "../assets/scripts/game/rank-sync.ts";
 
 const NOW = Date.parse("2026-12-09T04:00:00Z");
-const LAST_WEEK = Date.parse("2026-12-01T04:00:00Z");
 
 function createStorage(seed) {
     const map = new Map(seed === undefined ? [] : Object.entries(seed));
@@ -29,19 +27,16 @@ function createStorage(seed) {
 
 function createPlatform(options = {}) {
     const state = {
-        weekly: options.weekly,
+        weekly: undefined,
         history: undefined,
         uploads: [],
         total: options.cloudTotal ?? 0,
-        failWrite: options.failWrite ?? false,
         failUpload: options.failUpload ?? false,
     };
     return {
         state,
-        readWeeklyValue: async () => state.weekly,
-        writeWeeklyValue: async (value) => {
-            if (state.failWrite) throw new Error("write failed");
-            state.weekly = value;
+        submitWeekly: (submission) => {
+            state.weekly = submission;
         },
         uploadHistory: async (delta) => {
             if (state.failUpload) throw new Error("upload failed");
@@ -76,11 +71,6 @@ test("rank kv round-trips and rejects invalid payloads", () => {
     assert.equal(parseRankKv(JSON.stringify({ wxgame: { score: -1 } })), null);
 });
 
-test("weekly kv from a previous week counts as zero", () => {
-    assert.equal(weeklyScoreFromKv(formatRankKv(500, LAST_WEEK), NOW), 0);
-    assert.equal(weeklyScoreFromKv(formatRankKv(500, NOW), NOW), 500);
-});
-
 test("local weekly state resets when the week changes", () => {
     assert.deepEqual(
         normalizeWeekly({ weekKey: "2026-11-30", score: 500 }, NOW),
@@ -96,7 +86,7 @@ test("a level win accumulates weekly, lifetime and pending scores", async () => 
     assert.equal(rank.getWeeklyScore(NOW), 120);
     assert.equal(rank.getTotalScore(), 120);
     assert.equal(rank.getPendingScore(), 120);
-    assert.equal(parseRankKv(platform.state.weekly)?.score, 120);
+    assert.equal(platform.state.weekly?.contribution, 120);
 });
 
 test("consecutive wins add up within the same week", async () => {
@@ -106,7 +96,7 @@ test("consecutive wins add up within the same week", async () => {
     await rank.recordLevelWin(50, NOW);
 
     assert.equal(rank.getWeeklyScore(NOW), 150);
-    assert.equal(parseRankKv(platform.state.weekly)?.score, 150);
+    assert.equal(platform.state.weekly?.contribution, 150);
 });
 
 test("a new week resets the weekly board but keeps lifetime totals", async () => {
@@ -115,12 +105,12 @@ test("a new week resets the weekly board but keeps lifetime totals", async () =>
         [TOTAL_SCORE_KEY]: 500,
         [PENDING_SCORE_KEY]: 500,
     });
-    const platform = createPlatform({ weekly: formatRankKv(500, LAST_WEEK) });
+    const platform = createPlatform();
     const rank = new RankSync(storage, platform);
     await rank.recordLevelWin(30, NOW);
 
     assert.equal(rank.getWeeklyScore(NOW), 30);
-    assert.equal(parseRankKv(platform.state.weekly)?.score, 30);
+    assert.equal(platform.state.weekly?.contribution, 30);
     assert.equal(rank.getTotalScore(), 530);
     assert.equal(rank.getPendingScore(), 530);
 });
@@ -182,8 +172,7 @@ test("scores added during an upload stay in the pending queue", async () => {
     const storage = createStorage();
     const platform = {
         state: { uploads: [] },
-        readWeeklyValue: async () => undefined,
-        writeWeeklyValue: async () => {},
+        submitWeekly() {},
         uploadHistory: async (delta) => {
             platform.state.uploads.push(delta);
             await gate;
@@ -247,4 +236,28 @@ test("reopening retries failed history KV publication without re-uploading", asy
     await new RankSync(storage, platform).flushHistory(NOW);
     assert.deepEqual(platform.state.uploads, [40]);
     assert.equal(parseRankKv(platform.state.history)?.score, 40);
+});
+
+test("weekly resubmission after reopen preserves the local source and cumulative contribution", () => {
+    const storage = createStorage({
+        [WEEK_STATE_KEY]: { weekKey: "2026-12-07", score: 100 },
+    });
+    const platform = createPlatform();
+    const rank = new RankSync(storage, platform);
+    rank.recordLevelWin(20, NOW);
+    const first = platform.state.weekly;
+    assert.equal(first.previousScore, 100);
+    assert.equal(first.contribution, 20);
+
+    const reopened = new RankSync(storage, platform);
+    reopened.syncWeekly(NOW);
+    assert.deepEqual(platform.state.weekly, first);
+    reopened.recordLevelWin(15, NOW);
+    assert.equal(platform.state.weekly.sourceId, first.sourceId);
+    assert.equal(platform.state.weekly.contribution, 35);
+
+    reopened.recordLevelWin(10, NOW + 7 * 86400000);
+    assert.notEqual(platform.state.weekly.sourceId, first.sourceId);
+    assert.equal(platform.state.weekly.contribution, 10);
+    assert.equal(platform.state.weekly.previousScore, 0);
 });

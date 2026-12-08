@@ -3,14 +3,34 @@ import { createWxRankPlatform } from "../platform/wx-rank.ts";
 import {
     addWeeklyScore,
     formatRankKv,
+    getBeijingWeekKey,
     normalizeWeekly,
-    weeklyScoreFromKv,
     type WeeklyRankState,
 } from "./rank-score.ts";
 
 export const WEEK_STATE_KEY = "dongdong-naojin/week-score";
 export const TOTAL_SCORE_KEY = "dongdong-naojin/total-score";
 export const PENDING_SCORE_KEY = "dongdong-naojin/rank-pending";
+
+export interface WeeklyRankSubmission {
+    weekKey: string;
+    sourceId: string;
+    previousScore: number;
+    contribution: number;
+}
+
+interface LocalWeeklyRank extends WeeklyRankState {
+    sourceId: string;
+    previousScore: number;
+}
+
+function createScoreId(): string {
+    return [
+        Date.now().toString(36),
+        Math.random().toString(36).slice(2).padEnd(10, "0"),
+        Math.random().toString(36).slice(2).padEnd(10, "0"),
+    ].join("-");
+}
 
 interface HistoryBatch {
     id: string;
@@ -25,10 +45,8 @@ interface HistoryState {
 }
 
 export interface RankPlatform {
-    /** 读取微信 KV 中当前账号的周榜值（mgrank）。 */
-    readWeeklyValue(): Promise<unknown>;
-    /** 写入微信 KV 周榜值（mgrank）。 */
-    writeWeeklyValue(value: string): Promise<void>;
+    /** 交由开放数据域合并并发布本机周榜贡献。 */
+    submitWeekly(submission: WeeklyRankSubmission): void;
     /** 将本地累计增量提交到云函数，返回服务端累计总分。 */
     uploadHistory(delta: number, batchId: string): Promise<number>;
     /** 将服务端累计总分写回微信 KV 历史榜值（mgrank_total）。 */
@@ -53,22 +71,30 @@ export class RankSync {
             platform === undefined ? createWxRankPlatform() : platform;
     }
 
-    /** 每局胜利后调用：本地累加并提交周榜。返回的 Promise 仅用于测试等待。 */
-    recordLevelWin(score: number, nowMs = Date.now()): Promise<void> {
-        if (!Number.isFinite(score) || score <= 0) return Promise.resolve();
+    /** 每局胜利后调用：本地累加并提交周榜。 */
+    recordLevelWin(score: number, nowMs = Date.now()): void {
         const gained = Math.floor(score);
-        const weekly = addWeeklyScore(
-            this.storage.get<unknown>(WEEK_STATE_KEY, null),
-            gained,
-            nowMs,
+        if (!Number.isSafeInteger(gained) || gained <= 0) return;
+        const saved = this.storage.get<Partial<LocalWeeklyRank> | null>(
+            WEEK_STATE_KEY,
+            null,
         );
-        this.storage.set(WEEK_STATE_KEY, weekly);
+        const weekly = addWeeklyScore(saved, gained, nowMs);
+        const submitted =
+            saved?.weekKey === weekly.weekKey && saved.sourceId !== undefined;
+        this.storage.set(WEEK_STATE_KEY, {
+            ...weekly,
+            sourceId: submitted ? saved.sourceId : createScoreId(),
+            previousScore: submitted
+                ? saved.previousScore
+                : weekly.score - gained,
+        });
         const history = this.readHistory();
         this.storage.set(PENDING_SCORE_KEY, {
             ...history,
             pending: history.pending + gained,
         });
-        return this.submitWeekly(weekly, nowMs);
+        this.syncWeekly(nowMs);
     }
 
     /** 重新打开小游戏时调用：上传历史榜待同步队列。 */
@@ -107,22 +133,24 @@ export class RankSync {
         return this.readHistory().pending;
     }
 
-    private async submitWeekly(
-        local: WeeklyRankState,
-        nowMs: number,
-    ): Promise<void> {
-        const platform = this.platform;
-        if (platform === null) return;
+    /** 重新打开时也可补发上次尚未写入的本周贡献。 */
+    syncWeekly(nowMs = Date.now()): void {
+        const weekly = this.storage.get<LocalWeeklyRank | null>(
+            WEEK_STATE_KEY,
+            null,
+        );
+        if (!weekly?.sourceId || weekly.weekKey !== getBeijingWeekKey(nowMs))
+            return;
+        const { weekKey, sourceId, previousScore, score } = weekly;
         try {
-            const remote = weeklyScoreFromKv(
-                await platform.readWeeklyValue(),
-                nowMs,
-            );
-            // 本地已包含本局得分；若本机此前提交失败，本地会更大，取较大值避免丢分。
-            const score = Math.max(remote, local.score);
-            await platform.writeWeeklyValue(formatRankKv(score, nowMs));
+            this.platform?.submitWeekly({
+                weekKey,
+                sourceId,
+                previousScore,
+                contribution: score - previousScore,
+            });
         } catch {
-            // 弱后台：保留本地累计，下次胜利继续提交。
+            // 开放数据域不可用时保留本地累计。
         }
     }
 
@@ -133,12 +161,7 @@ export class RankSync {
         const history = this.readHistory();
         if (history.pending > 0) {
             const batch = history.batch ?? {
-                id: [
-                    Date.now().toString(36),
-                    ...Array.from({ length: 4 }, () =>
-                        Math.random().toString(36).slice(2).padEnd(10, "0"),
-                    ),
-                ].join("-"),
+                id: createScoreId(),
                 delta: history.pending,
             };
             try {

@@ -59,6 +59,7 @@ export class HomeUI extends Component {
         this.buildRoot();
         enableShareMenu({ title: SHARE_TITLE, imageUrl: SHARE_IMAGE_PATH });
         // 冷启动与重新打开小游戏时，立即上传历史榜待同步累计分。
+        this.rankSync.syncWeekly();
         void this.rankSync.flushHistory();
         game.on(Game.EVENT_SHOW, this.onAppShow, this);
     }
@@ -70,6 +71,7 @@ export class HomeUI extends Component {
     }
 
     private onAppShow(): void {
+        this.rankSync.syncWeekly();
         void this.rankSync.flushHistory();
     }
 
