@@ -38,8 +38,8 @@ import { enableShareMenu, shareGame, showHint } from "./wx-actions.ts";
 const { ccclass } = _decorator;
 
 const SHARE_TITLE = "清醒活到老";
-// 相对代码包根目录，由 pack:wechat 从 share/share-card.jpg 复制，避免网络图片分享失败。
-const SHARE_IMAGE_PATH = "share-card.jpg";
+// 相对代码包根目录，由 pack:wechat 从 share/share-card.png 复制，避免网络图片分享失败。
+const SHARE_IMAGE_PATH = "share-card.png";
 
 @ccclass("HomeUI")
 export class HomeUI extends Component {

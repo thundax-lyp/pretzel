@@ -79,9 +79,9 @@ if (cloudEnv && fs.existsSync(gameJsPath)) {
 }
 
 // 分享封面放入代码包根目录：微信对网络 imageUrl 支持不稳定，本地路径最可靠。
-const shareImage = path.join(project, "share", "share-card.jpg");
+const shareImage = path.join(project, "share", "share-card.png");
 if (fs.existsSync(shareImage)) {
-    fs.copyFileSync(shareImage, path.join(output, "share-card.jpg"));
+    fs.copyFileSync(shareImage, path.join(output, "share-card.png"));
 }
 
 // 复制云函数源码并声明 cloudfunctionRoot，便于在开发者工具中直接上传部署。
