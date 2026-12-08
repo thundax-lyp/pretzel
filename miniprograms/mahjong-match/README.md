@@ -26,7 +26,7 @@ node scripts/with-env.mjs --env-file .env -- npm --prefix miniprograms/mahjong-m
 
 ## 发布技能
 
-- 微信开发版本使用 [`$mahjong-wechat-release`](../../.agents/skills/mahjong-wechat-release/SKILL.md)。
+- 当前微信开发版本发布使用[团结引擎版](../mahjong-match-u3d/README.md)。本工程的微信构建用于本地调试。
 - 抖音测试版本使用 [`$mahjong-douyin-release`](../../.agents/skills/mahjong-douyin-release/SKILL.md)。本地构建使用私有 `.env` 的 `MAHJONG_MATCH_DOUYIN_GAME_APP_ID`。
 
 ```sh
