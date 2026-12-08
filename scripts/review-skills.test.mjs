@@ -58,20 +58,25 @@ test("review snapshot retains an empty committed diff and excludes worktree chan
         context.worktree_changes.some((file) => file.path === "未跟踪 文件.ts"),
     );
 });
-test("review snapshots classify deleted backend modules and literal rename paths", (t) => {
+test("review snapshots classify current applications and shared packages with literal rename paths", (t) => {
     const repo = repository(t);
-    repo.write("backend/biz/game/pretzel-game-domain/pom.xml", "<project/>\n");
     repo.write(
-        "frontend/admin/src/old 文件.ts",
+        "packages/sample-solver/helper.ts",
+        "export const helper = 1;\n",
+    );
+    repo.write(
+        "apps/sample-solver/old 文件.ts",
         "export const name = 'original';\n",
     );
     repo.commit();
     repo.git("branch", "-f", "main", "HEAD");
-    fs.rmSync(path.join(repo.directory, "backend"), { recursive: true });
+    fs.unlinkSync(
+        path.join(repo.directory, "packages/sample-solver/helper.ts"),
+    );
     repo.git(
         "mv",
-        "frontend/admin/src/old 文件.ts",
-        "frontend/admin/src/new 文件.ts",
+        "apps/sample-solver/old 文件.ts",
+        "apps/sample-solver/new 文件.ts",
     );
     repo.write("miniprograms/sample-game/app.ts", "export {};\n");
     repo.commit();
@@ -87,20 +92,20 @@ test("review snapshots classify deleted backend modules and literal rename paths
     assert(
         state.changed_files.some(
             (file) =>
-                file.module === "backend:biz/game/pretzel-game-domain" &&
+                file.module === "package:sample-solver" &&
                 file.status === "deleted",
         ),
     );
     const renamed = state.changed_files.find(
         (file) => file.status === "renamed",
     );
-    assert.equal(renamed.old_path, "frontend/admin/src/old 文件.ts");
-    assert.equal(renamed.path, "frontend/admin/src/new 文件.ts");
-    assert.equal(renamed.module, "admin");
-    const patch = repo.run("diff", "--module", "admin");
+    assert.equal(renamed.old_path, "apps/sample-solver/old 文件.ts");
+    assert.equal(renamed.path, "apps/sample-solver/new 文件.ts");
+    assert.equal(renamed.module, "app:sample-solver");
+    const patch = repo.run("diff", "--module", "app:sample-solver");
     assert.equal(patch.status, 0, patch.stderr);
     assert.match(patch.stdout, /rename from/);
-    assert.doesNotMatch(patch.stdout, /pom.xml/);
+    assert.doesNotMatch(patch.stdout, /helper\.ts/);
 });
 test("review baseline changes invalidate its snapshot and reject unsafe filters", (t) => {
     const repo = repository(t);
