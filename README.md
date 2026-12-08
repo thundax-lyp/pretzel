@@ -1,18 +1,18 @@
 # Pretzel
 
-Pretzel 仓库维护多个微信小游戏。各游戏使用 Cocos Creator 3.8.8 和 TypeScript。
+Pretzel 维护微信小游戏、微信原生小程序及配套 Web 应用。仓库级开发工具使用 Node.js 22，各工程独立维护平台构建流程。
 
-《翻翻动物园》可在 Creator、Web Demo 和微信小游戏中运行。
+| 工程                                                             | 开发环境                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------ |
+| [FLIP ZOO](miniprograms/flip-zoo/README.md)                      | Cocos Creator 3.8.8，微信小游戏、抖音小游戏及 Web 试玩 |
+| [三缺一吗 · Cocos](miniprograms/mahjong-match/README.md)         | Cocos Creator 3.8.8，微信和抖音小游戏                  |
+| [三缺一吗 · 团结引擎](miniprograms/mahjong-match-u3d/README.md)  | 团结引擎 1.11.2，微信小游戏                            |
+| [每日动动脑](miniprograms/dongdong-naojin/README.md)             | Cocos Creator 3.8.8，微信小游戏                        |
+| [奇闻之境解谜器 · 微信](miniprograms/talebound-solver/README.md) | 微信原生小程序                                         |
+| [奇闻之境解谜器 · Web](apps/talebound-solver/README.md)          | 浏览器应用                                             |
 
-从 [工程文档导航](docs/README.md) 查阅工程规范、产品需求和设计。新文档独立维护，backup 只保存历史归档。
+从根目录执行 `npm ci` 安装仓库工具，然后按目标工程说明开始。涉及小游戏 AppID 或本机安装路径时，参考 [配置样例](.env.example) 填写私有配置。
 
-## 目录
-
-- [Flip Zoo](miniprograms/flip-zoo/README.md) 和 [三缺一吗](miniprograms/mahjong-match/README.md)：每款游戏独立维护依赖、构建和检查。
-- [开发工具](scripts/README.md)：仓库通用命令和游戏脚本入口。
-
-## 开发
-
-仓库工具依赖在根目录执行 `npm ci` 安装。游戏客户端通过 Cocos Creator 3.8.8 打开 miniprograms/flip-zoo，构建微信小游戏后将生成目录导入微信开发者工具。
-
-公开配置模板为 .env.example，真实配置放在私有 .env 中。所有人工维护的代码和配置统一为 4 个空格缩进。
+- [开发工具](scripts/README.md)
+- [工程文档索引](docs/INDEX.md)
+- [微信上传密钥准备](keys/README.md)

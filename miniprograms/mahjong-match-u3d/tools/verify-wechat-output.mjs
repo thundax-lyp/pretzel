@@ -8,9 +8,8 @@ const config = JSON.parse(
 const game = JSON.parse(
     fs.readFileSync(path.join(directory, "game.json"), "utf8"),
 );
-assert.equal(
-    config.appid,
-    process.env.MAHJONG_MATCH_WECHAT_GAME_APP_ID,
+assert.ok(
+    config.appid === process.env.MAHJONG_MATCH_WECHAT_GAME_APP_ID,
     "AppID mismatch",
 );
 assert.equal(config.compileType, "game");

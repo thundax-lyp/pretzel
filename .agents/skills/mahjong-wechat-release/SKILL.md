@@ -15,11 +15,10 @@ description: 用户显式调用时，确定《三缺一吗》微信版本，构�
 
 ## 构建与上传
 
-1. 使用 Node.js 22、团结引擎 1.11.2 和微信小游戏构建组件。首次使用安装依赖及固定版本的微信转换 SDK。上传私钥放在仓库根目录下的 `keys/mahjong-match-wechat-upload.key`，使用《三缺一吗》目标 AppID 自己的密钥。
+1. 使用 Node.js 22、团结引擎 1.11.2 和微信小游戏构建组件。按 [U3D 工程配置](../../../miniprograms/mahjong-match-u3d/AGENTS.md)准备仓库根目录私有 `.env`。构建按需安装和校验固定版本的微信转换 SDK。上传私钥放在仓库根目录下的 `keys/mahjong-match-wechat-upload.key`，使用《三缺一吗》目标 AppID 自己的密钥。
 
     ```bash
     npm ci --prefix .agents/skills/mahjong-wechat-release --ignore-scripts --cache "$HOME/.cache/pretzel-npm"
-    npm --prefix miniprograms/mahjong-match-u3d run setup:wechat
     ```
 
 2. 使用本次生成的 `miniprograms/mahjong-match-u3d/build/wechat/minigame`。构建关闭 Development Build，沿用项目的定制加载图和开放数据域。预检验证私钥格式、AppID、小游戏类型、竖屏和开放数据域。密钥与 AppID 的实际授权及 IP 权限由远端上传确认。

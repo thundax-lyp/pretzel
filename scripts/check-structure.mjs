@@ -179,13 +179,27 @@ for (const file of all) {
             fail(game, "place Cocos game applications in miniprograms/<game>");
     }
 }
+const localMarkdownLinks = /(!?)\[[^\n\]]*\]\(([^)]+)\)/g;
+for (const file of all.filter((name) => path.basename(name) === "AGENTS.md")) {
+    for (const [, image, link] of fs
+        .readFileSync(file, "utf8")
+        .matchAll(localMarkdownLinks)) {
+        if (image || /^(https?:|#)/.test(link)) continue;
+        if (path.basename(link.split("#")[0]) === "README.md") {
+            fail(file, "README.md must stay out of Agent document routing");
+        }
+    }
+}
 const docsRoot = path.join(root, "docs");
-const docsIndex = path.join(docsRoot, "README.md");
+const docsIndex = path.join(docsRoot, "INDEX.md");
 if (!isFile(docsIndex)) fail(docsIndex, "missing document navigation entry");
 const indexedDocs = new Set();
 const humanDocs = path.join(docsRoot, "60-human") + path.sep;
 for (const file of all.filter(
-    (name) => name.endsWith(".md") && name.startsWith(docsRoot + path.sep),
+    (name) =>
+        name.endsWith(".md") &&
+        name.startsWith(docsRoot + path.sep) &&
+        path.basename(name) !== "README.md",
 )) {
     if (
         !/^(?:AGENTS|README|[A-Z0-9]+(?:-[A-Z0-9]+)*)\.md$/.test(
@@ -193,9 +207,7 @@ for (const file of all.filter(
         )
     )
         fail(file, "use uppercase English document filenames");
-    const links = fs
-        .readFileSync(file, "utf8")
-        .matchAll(/(!?)\[[^\n\]]*\]\(([^)]+)\)/g);
+    const links = fs.readFileSync(file, "utf8").matchAll(localMarkdownLinks);
     for (const [, image, link] of links) {
         if (/^(https?:|#)/.test(link)) continue;
         const target = path.resolve(path.dirname(file), link.split("#")[0]);
@@ -208,8 +220,11 @@ for (const file of all.filter(
                 file,
                 "leaf documents must not maintain cross-document navigation",
             );
-        } else if (target.startsWith(humanDocs)) {
-            fail(file, "human work materials must stay out of docs/README.md");
+        } else if (
+            target.startsWith(humanDocs) ||
+            path.basename(target) === "README.md"
+        ) {
+            fail(file, "human work materials must stay out of docs/INDEX.md");
         } else if (target.startsWith(docsRoot + path.sep)) {
             indexedDocs.add(target);
         }
@@ -220,10 +235,11 @@ for (const file of all.filter(
         name.startsWith(docsRoot + path.sep) &&
         name.endsWith(".md") &&
         name !== docsIndex &&
+        path.basename(name) !== "README.md" &&
         !name.startsWith(humanDocs),
 )) {
     if (!indexedDocs.has(file))
-        fail(file, "document is missing from docs/README.md");
+        fail(file, "document is missing from docs/INDEX.md");
 }
 if (errors.length) {
     console.error(errors.join("\n"));
