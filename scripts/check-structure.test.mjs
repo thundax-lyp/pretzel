@@ -13,7 +13,7 @@ function fixture(t, entries = {}) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "pretzel-structure-"));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const files = {
-        "docs/README.md": "[命名](00-governance/NAMING-RULES.md)\n",
+        "docs/INDEX.md": "[命名](00-governance/NAMING-RULES.md)\n",
         "docs/00-governance/NAMING-RULES.md": "# Naming\n",
         "miniprograms/sample-game/package.json": "{}\n",
         "miniprograms/sample-game/assets/scenes/start.scene": "[]\n",
@@ -190,12 +190,9 @@ test("rejects Cocos scenes outside a direct game directory", (t) => {
 });
 
 test("requires the document navigation entry", (t) => {
-    const result = fixture(t, { "docs/README.md": null });
+    const result = fixture(t, { "docs/INDEX.md": null });
     assert.equal(result.status, 1);
-    assert.match(
-        result.stderr,
-        /README\.md: missing document navigation entry/,
-    );
+    assert.match(result.stderr, /INDEX\.md: missing document navigation entry/);
 });
 test("rejects retired frontend application locations", (t) => {
     const result = fixture(t, {
@@ -209,7 +206,7 @@ test("rejects retired frontend application locations", (t) => {
 });
 test("rejects cross references in document leaves", (t) => {
     const result = fixture(t, {
-        "docs/00-governance/NAMING-RULES.md": "[其他规范](../README.md)\n",
+        "docs/00-governance/NAMING-RULES.md": "[其他规范](../INDEX.md)\n",
     });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /leaf documents/);
@@ -235,11 +232,38 @@ test("keeps human work materials outside the navigation", (t) => {
     assert.equal(fixture(t, draft).status, 0);
     const indexed = fixture(t, {
         ...draft,
-        "docs/README.md":
+        "docs/INDEX.md":
             "[命名](00-governance/NAMING-RULES.md)\n[草稿](60-human/DRAFT.md)\n",
     });
     assert.notEqual(indexed.status, 0);
     assert.match(indexed.stderr, /human work materials must stay out/);
+});
+
+test("excludes human README files from the Agent index", (t) => {
+    const readmes = {
+        "docs/README.md": "[Human guide](../README.md)\n",
+        "README.md": "# Human guide\n",
+    };
+    assert.equal(fixture(t, readmes).status, 0);
+    const indexed = fixture(t, {
+        ...readmes,
+        "docs/INDEX.md":
+            "[命名](00-governance/NAMING-RULES.md)\n[人类指南](../README.md)\n",
+    });
+    assert.equal(indexed.status, 1);
+    assert.match(indexed.stderr, /human work materials must stay out/);
+});
+
+test("rejects README links in nested Agent instructions", (t) => {
+    const result = fixture(t, {
+        "miniprograms/sample-game/AGENTS.md": "[使用说明](README.md#start)\n",
+        "miniprograms/sample-game/README.md": "# 使用说明\n",
+    });
+    assert.equal(result.status, 1);
+    assert.match(
+        result.stderr,
+        /AGENTS\.md: README\.md must stay out of Agent document routing/,
+    );
 });
 
 test("accepts Unity engine directories without accepting custom directory names", (t) => {

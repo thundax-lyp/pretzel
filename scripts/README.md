@@ -20,11 +20,9 @@ npm test
 
 check-structure 检查自定义目录的小写 kebab-case 命名、小游戏目录与文档导航；命名不符合时 lint 失败，依赖、构建产物和工具管理目录跳过检查。根目录 `npm run lint` 执行此门禁，CI 使用同一命令。仓库和各小游戏的 `npm run lint` 共用根目录的 `eslint.config.mjs`。
 
-## 小游戏脚本
+## 工程检查
 
-在游戏目录运行 `npm run check` 执行类型检查、lint 和已有测试。CI 使用同一个入口。
-
-游戏专用脚本随各自工程维护。Flip Zoo 的构建、Web 预览、难度模拟和云函数打包均位于 `miniprograms/flip-zoo/scripts/`，具体命令见 [Flip Zoo 工程说明](../miniprograms/flip-zoo/README.md#脚本索引)。三缺一吗团结引擎版的本地微信构建见 [U3D 工程说明](../miniprograms/mahjong-match-u3d/README.md)。Cocos 版的命令见 [Cocos 工程说明](../miniprograms/mahjong-match/README.md)。
+从[项目列表](../README.md)打开目标工程的开发说明。Cocos 工程在各自工程目录运行 `npm run check`。团结引擎的微信导出和模拟器流程见 [U3D 工程说明](../miniprograms/mahjong-match-u3d/README.md)。
 
 ## 私有环境加载
 
@@ -36,7 +34,7 @@ node scripts/with-env.mjs --env-file .env -- <命令>
 
 ## PR 检查触发范围
 
-CI 比较 PR 与目标分支的共同祖先，按改动目录选择 Flip Zoo 和 Mahjong Match 检查。涉及多个应用时，各应用任务并行执行。修改工作流或根目录共享的格式与 lint 配置时，运行所有应用检查。仓库级工具检查每个 PR 都运行；应用任务保留分支保护登记的检查名称。
+CI 比较 PR 与目标分支的共同祖先，按改动目录选择 Cocos 工程、奇闻之境解谜器各端及其共享包的检查。涉及多个应用时，各应用任务并行执行。修改工作流或根目录共享的格式与 lint 配置时，运行所有应用检查。仓库级工具检查每个 PR 都运行；应用任务保留分支保护登记的检查名称。
 
 ## main 分支保护
 

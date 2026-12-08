@@ -22,7 +22,7 @@
 - 修改根目录 `package.json`、`package-lock.json`、`.github/workflows/`、`.editorconfig`、`eslint.config.mjs`、`.prettierrc.json` 或 `.prettierignore` 时，运行所有客户端和共享包检查。
 - 仓库级工具检查在每个 PR 上运行。必过的 `tooling` 汇总路径检测、仓库检查和各客户端及共享包任务。受影响的任务必须成功，未受影响的任务应跳过。
 
-- `miniprograms/<工程名>/` 下每款游戏使用 Node 22、独立 npm 锁文件和 Creator 3.8.8 引擎声明。在游戏目录执行 `npm ci` 和 `npm run check`，在仓库根目录统一执行 `npm run format:check`。场景预览和微信小游戏构建使用 Creator，构建输出导入微信开发者工具验收。
+- Cocos 小游戏在各工程目录执行 `npm ci` 和 `npm run check`。团结引擎小游戏按本工程的 `AGENTS.md` 构建，涉及导出、启动或交互时验证实际产物和模拟器。各工程的构建、平台和运行时要求以对应 `AGENTS.md` 为准。
 - 项目工具使用 Node.js 22 和 `.mjs`，由仓库工具任务执行格式、结构、lint 和测试检查。
 - 目录结构检查与 4 空格格式检查必须通过；检查器自身的回归测试由 CI 执行。
 - 修改共享配置、workflow 或治理契约时检查前端与工具验证是否仍符合规则；仅声明本项目已落地的验证，不将尚未实现的检查列为必过门禁。
