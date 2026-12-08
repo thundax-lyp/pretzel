@@ -31,7 +31,7 @@ import { SettingsDialog } from "./settings-dialog.ts";
 import { RankDialog } from "./rank-dialog.ts";
 import { GamePageUI } from "./game-page.ts";
 import { DailyProgressManager } from "../game/daily-progress.ts";
-import { RankSync } from "../game/rank-sync.ts";
+import { getRankSync } from "../game/rank-sync.ts";
 import { TrainingAudio } from "../core/training-audio.ts";
 import { enableShareMenu, shareGame, showHint } from "./wx-actions.ts";
 
@@ -50,7 +50,7 @@ export class HomeUI extends Component {
     private rootNode: Node | null = null;
     private gameNode: Node | null = null;
     private audio: TrainingAudio | null = null;
-    private readonly rankSync = new RankSync();
+    private readonly rankSync = getRankSync();
     private fontScale = 1;
 
     onLoad(): void {

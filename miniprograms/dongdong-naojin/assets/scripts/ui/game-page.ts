@@ -22,7 +22,7 @@ import {
     type DailyChallenge,
 } from "../game/daily-progress.ts";
 import { GameManager } from "../core/game-manager.ts";
-import { RankSync } from "../game/rank-sync.ts";
+import { getRankSync } from "../game/rank-sync.ts";
 import {
     MEMORY_FLIP_LAYOUTS,
     MemoryFlipGame,
@@ -415,7 +415,7 @@ export interface GamePageOptions {
 @ccclass("GamePageUI")
 export class GamePageUI extends Component {
     private readonly manager = new GameManager();
-    private readonly rankSync = new RankSync();
+    private readonly rankSync = getRankSync();
     private readonly daily = new DailyProgressManager();
     private options: GamePageOptions | null = null;
     private game: PlayableGame | null = null;

@@ -116,7 +116,7 @@ export function createWxRankPlatform(): RankPlatform | null {
         writeWeeklyValue(value: string): Promise<void> {
             return writeKv(api, WEEK_RANK_KEY, value);
         },
-        async uploadHistory(delta: number): Promise<number | null> {
+        async uploadHistory(delta: number, batchId: string): Promise<number> {
             const env = readCloudEnv();
             const cloud = api.cloud;
             if (env === undefined || cloud === undefined)
@@ -127,14 +127,18 @@ export function createWxRankPlatform(): RankPlatform | null {
             }
             const response = await cloud.callFunction({
                 name: "dongdong-rank",
-                data: { delta },
+                data: { delta, batchId },
             });
-            const total = Number(
-                (response.result as { total?: unknown } | undefined)?.total,
-            );
-            return Number.isFinite(total) && total >= 0
-                ? Math.floor(total)
-                : null;
+            const total = (response.result as { total?: unknown } | undefined)
+                ?.total;
+            if (
+                typeof total !== "number" ||
+                !Number.isSafeInteger(total) ||
+                total < delta
+            ) {
+                throw new Error("Invalid cloud rank total");
+            }
+            return total;
         },
         writeHistoryValue(value: string): Promise<void> {
             return writeKv(api, HISTORY_RANK_KEY, value);

@@ -187,7 +187,7 @@ test("scores added during an upload stay in the pending queue", async () => {
         uploadHistory: async (delta) => {
             platform.state.uploads.push(delta);
             await gate;
-            return delta;
+            return 1000 + delta;
         },
         writeHistoryValue: async () => {},
     };
@@ -201,6 +201,50 @@ test("scores added during an upload stay in the pending queue", async () => {
 
     assert.deepEqual(platform.state.uploads, [40]);
     assert.equal(rank.getPendingScore(), 25);
-    assert.equal(storage.get(TOTAL_SCORE_KEY, 0), 65);
-    assert.equal(storage.get(PENDING_SCORE_KEY, 0), 25);
+    assert.equal(rank.getTotalScore(), 1065);
+});
+
+test("reopening retries a committed batch with its original ID", async () => {
+    const storage = createStorage();
+    const platform = createPlatform();
+    const receipts = new Map();
+    platform.uploadHistory = async (delta, id) => {
+        if (!receipts.has(id)) {
+            receipts.set(id, delta);
+            throw new Error("response lost after commit");
+        }
+        assert.equal(receipts.get(id), delta);
+        return delta;
+    };
+
+    const rank = new RankSync(storage, platform);
+    await rank.recordLevelWin(40, NOW);
+    await rank.flushHistory(NOW);
+    await rank.recordLevelWin(25, NOW);
+    const reopened = new RankSync(storage, platform);
+    await reopened.flushHistory(NOW);
+
+    assert.equal(receipts.size, 1);
+    assert.equal(reopened.getPendingScore(), 25);
+    assert.equal(reopened.getTotalScore(), 65);
+    assert.equal(parseRankKv(platform.state.history)?.score, 40);
+});
+
+test("reopening retries failed history KV publication without re-uploading", async () => {
+    const storage = createStorage();
+    const platform = createPlatform();
+    const publish = platform.writeHistoryValue;
+    platform.writeHistoryValue = async () => {
+        throw new Error("KV unavailable");
+    };
+    const rank = new RankSync(storage, platform);
+    await rank.recordLevelWin(40, NOW);
+    await rank.flushHistory(NOW);
+    assert.equal(rank.getPendingScore(), 0);
+    assert.equal(platform.state.history, undefined);
+
+    platform.writeHistoryValue = publish;
+    await new RankSync(storage, platform).flushHistory(NOW);
+    assert.deepEqual(platform.state.uploads, [40]);
+    assert.equal(parseRankKv(platform.state.history)?.score, 40);
 });

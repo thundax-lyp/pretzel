@@ -12,13 +12,25 @@ export const WEEK_STATE_KEY = "dongdong-naojin/week-score";
 export const TOTAL_SCORE_KEY = "dongdong-naojin/total-score";
 export const PENDING_SCORE_KEY = "dongdong-naojin/rank-pending";
 
+interface HistoryBatch {
+    id: string;
+    delta: number;
+}
+
+interface HistoryState {
+    confirmed: number;
+    pending: number;
+    batch?: HistoryBatch;
+    publishTotal?: number;
+}
+
 export interface RankPlatform {
     /** 读取微信 KV 中当前账号的周榜值（mgrank）。 */
     readWeeklyValue(): Promise<unknown>;
     /** 写入微信 KV 周榜值（mgrank）。 */
     writeWeeklyValue(value: string): Promise<void>;
-    /** 将本地累计增量提交到云函数，返回服务端累计总分（未知时返回 null）。 */
-    uploadHistory(delta: number): Promise<number | null>;
+    /** 将本地累计增量提交到云函数，返回服务端累计总分。 */
+    uploadHistory(delta: number, batchId: string): Promise<number>;
     /** 将服务端累计总分写回微信 KV 历史榜值（mgrank_total）。 */
     writeHistoryValue(value: string): Promise<void>;
 }
@@ -51,8 +63,11 @@ export class RankSync {
             nowMs,
         );
         this.storage.set(WEEK_STATE_KEY, weekly);
-        this.storage.set(TOTAL_SCORE_KEY, this.getTotalScore() + gained);
-        this.storage.set(PENDING_SCORE_KEY, this.getPendingScore() + gained);
+        const history = this.readHistory();
+        this.storage.set(PENDING_SCORE_KEY, {
+            ...history,
+            pending: history.pending + gained,
+        });
         return this.submitWeekly(weekly, nowMs);
     }
 
@@ -60,13 +75,16 @@ export class RankSync {
     flushHistory(nowMs = Date.now()): Promise<void> {
         if (this.flushing !== null) return this.flushing;
         const platform = this.platform;
-        const pending = this.getPendingScore();
-        if (platform === null || pending <= 0) return Promise.resolve();
-        this.flushing = this.uploadPending(platform, pending, nowMs).finally(
-            () => {
-                this.flushing = null;
-            },
-        );
+        const { pending, publishTotal } = this.readHistory();
+        if (
+            platform === null ||
+            (pending === 0 && publishTotal === undefined)
+        ) {
+            return Promise.resolve();
+        }
+        this.flushing = this.uploadPending(platform, nowMs).finally(() => {
+            this.flushing = null;
+        });
         return this.flushing;
     }
 
@@ -80,12 +98,13 @@ export class RankSync {
 
     /** 本地历史累计总分（含尚未上传的部分）。 */
     getTotalScore(): number {
-        return this.readNonNegative(TOTAL_SCORE_KEY);
+        const history = this.readHistory();
+        return history.confirmed + history.pending;
     }
 
     /** 尚未上传的历史累计分数。 */
     getPendingScore(): number {
-        return this.readNonNegative(PENDING_SCORE_KEY);
+        return this.readHistory().pending;
     }
 
     private async submitWeekly(
@@ -109,32 +128,71 @@ export class RankSync {
 
     private async uploadPending(
         platform: RankPlatform,
-        pending: number,
         nowMs: number,
     ): Promise<void> {
+        const history = this.readHistory();
+        if (history.pending > 0) {
+            const batch = history.batch ?? {
+                id: [
+                    Date.now().toString(36),
+                    ...Array.from({ length: 4 }, () =>
+                        Math.random().toString(36).slice(2).padEnd(10, "0"),
+                    ),
+                ].join("-"),
+                delta: history.pending,
+            };
+            try {
+                this.storage.set(PENDING_SCORE_KEY, { ...history, batch });
+                const total = await platform.uploadHistory(
+                    batch.delta,
+                    batch.id,
+                );
+                const current = this.readHistory();
+                this.storage.set(PENDING_SCORE_KEY, {
+                    confirmed: total,
+                    pending: current.pending - batch.delta,
+                    publishTotal: total,
+                });
+            } catch {
+                // 保留批次，下次沿用同一 ID 重试。
+            }
+        }
+
+        const { publishTotal } = this.readHistory();
+        if (publishTotal === undefined) return;
         try {
-            const total = await platform.uploadHistory(pending);
-            // 只清空已上传部分，上传期间新增的得分继续留在队列里。
-            this.storage.set(
-                PENDING_SCORE_KEY,
-                Math.max(0, this.getPendingScore() - pending),
-            );
-            if (total !== null) {
-                const merged = Math.max(total, this.getTotalScore());
-                this.storage.set(TOTAL_SCORE_KEY, merged);
-                await platform
-                    .writeHistoryValue(formatRankKv(merged, nowMs))
-                    .catch(() => undefined);
+            await platform.writeHistoryValue(formatRankKv(publishTotal, nowMs));
+            const { publishTotal: published, ...current } = this.readHistory();
+            if (published === publishTotal) {
+                this.storage.set(PENDING_SCORE_KEY, current);
             }
         } catch {
-            // 上传失败：保留队列，下次重新打开再传，不重复清空。
+            // 云端累计已经确认，下次只需重试发布。
         }
     }
 
-    private readNonNegative(key: string): number {
-        const value = this.storage.get<unknown>(key, 0);
+    private readHistory(): HistoryState {
+        const saved = this.storage.get<HistoryState | number>(
+            PENDING_SCORE_KEY,
+            0,
+        );
+        if (typeof saved === "object") return saved;
+        const pending = this.nonNegativeScore(saved);
+        const total = this.nonNegativeScore(
+            this.storage.get(TOTAL_SCORE_KEY, 0),
+        );
+        return { confirmed: Math.max(0, total - pending), pending };
+    }
+
+    private nonNegativeScore(value: unknown): number {
         return typeof value === "number" && Number.isFinite(value) && value > 0
             ? Math.floor(value)
             : 0;
     }
+}
+
+let defaultRankSync: RankSync | undefined;
+
+export function getRankSync(): RankSync {
+    return (defaultRankSync ??= new RankSync());
 }
