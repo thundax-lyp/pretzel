@@ -5,6 +5,7 @@ import {
     Label,
     Node,
     Overflow,
+    SubContextView,
 } from "cc";
 import { Dialog } from "./dialog.ts";
 import {
@@ -26,7 +27,8 @@ import {
     WHITE,
 } from "./ui-builder.ts";
 import { loadRankView } from "./rank-board.ts";
-import type { RankBoardKind, RankRow, RankView } from "./rank-board.ts";
+import type { RankBoardKind, RankRow } from "./rank-board.ts";
+import { hasOpenDataContext, postRankMessage } from "../platform/wx-rank.ts";
 
 const MUTED = new Color().fromHEX("#6B5E52");
 const SELF_BG = new Color().fromHEX("#FFF1E3");
@@ -49,6 +51,8 @@ const ROW_STEP = 108;
 const MAX_ROWS = 5;
 const SELF_ROW_HEIGHT = 112;
 const SELF_ROW_Y = -316;
+const LIST_AREA_HEIGHT = 540;
+const LIST_AREA_Y = 38;
 
 const DIVIDER_Y = -244;
 const CLOSE_Y = -442;
@@ -91,6 +95,7 @@ export class RankDialog extends Dialog {
     private container: Node | null = null;
     private panel: Node | null = null;
     private boardNode: Node | null = null;
+    private selfRowNode: Node | null = null;
     private tabLabels: Label[] = [];
     private tabUnderlines: Graphics[] = [];
     private kind: RankBoardKind = "week";
@@ -119,15 +124,14 @@ export class RankDialog extends Dialog {
         addLabel(panel, "好友排行榜", 48, INK, 0, 460, { bold: true });
         this.buildTabs(panel);
 
-        const view = loadRankView();
-        this.renderBoard(view);
+        this.renderBoard();
 
         const divider = addGraphics(panel, CONTENT_WIDTH, 1, 0, DIVIDER_Y);
         divider.fillColor = DIVIDER;
         divider.rect(-HALF_CONTENT, -0.5, CONTENT_WIDTH, 1);
         divider.fill();
 
-        this.addSelfRow(panel, view.selfRow);
+        this.renderSelfRow();
 
         const close = addButton(
             panel,
@@ -150,6 +154,7 @@ export class RankDialog extends Dialog {
         this.container = null;
         this.panel = null;
         this.boardNode = null;
+        this.selfRowNode = null;
         this.tabLabels = [];
         this.tabUnderlines = [];
         if (container === null || !container.isValid) {
@@ -185,6 +190,7 @@ export class RankDialog extends Dialog {
         this.kind = kind;
         this.refreshTabs();
         this.renderBoard();
+        this.renderSelfRow();
     }
 
     private refreshTabs(): void {
@@ -203,13 +209,38 @@ export class RankDialog extends Dialog {
         });
     }
 
-    private renderBoard(view?: RankView): void {
+    private renderBoard(): void {
         const panel = this.panel;
         if (panel === null || !panel.isValid) return;
         this.boardNode?.destroy();
         const board = addNode(panel, "rank-board", 0, 0, 0, 0);
         this.boardNode = board;
-        const data = view ?? loadRankView();
+        if (hasOpenDataContext()) {
+            // 好友数据只能由开放数据域读取，主域通过 SubContextView 显示。
+            const list = addNode(
+                board,
+                "rank-open-data",
+                CONTENT_WIDTH,
+                LIST_AREA_HEIGHT,
+                0,
+                LIST_AREA_Y,
+            );
+            list.active = false;
+            const subContext = list.addComponent(SubContextView);
+            subContext.designResolutionSize.set(
+                CONTENT_WIDTH,
+                LIST_AREA_HEIGHT,
+            );
+            subContext.fps = 12;
+            list.active = true;
+            postRankMessage(
+                this.kind === "week"
+                    ? { action: "show-week" }
+                    : { action: "show-history" },
+            );
+            return;
+        }
+        const data = loadRankView(this.kind);
         if (data.available) {
             data.rows.slice(0, MAX_ROWS).forEach((row, index) => {
                 this.addRow(board, row, ROW_START_Y - index * ROW_STEP, index);
@@ -217,6 +248,16 @@ export class RankDialog extends Dialog {
             return;
         }
         this.addUnavailable(board);
+    }
+
+    private renderSelfRow(): void {
+        const panel = this.panel;
+        if (panel === null || !panel.isValid) return;
+        this.selfRowNode?.destroy();
+        this.selfRowNode = this.addSelfRow(
+            panel,
+            loadRankView(this.kind).selfRow,
+        );
     }
 
     private addUnavailable(parent: Node): void {
@@ -255,7 +296,7 @@ export class RankDialog extends Dialog {
         this.addRowContent(node, row, index);
     }
 
-    private addSelfRow(panel: Node, row: RankRow): void {
+    private addSelfRow(panel: Node, row: RankRow): Node {
         const node = addNode(
             panel,
             "self-row",
@@ -278,6 +319,7 @@ export class RankDialog extends Dialog {
         graphics.fill();
         graphics.stroke();
         this.addRowContent(node, row, 0);
+        return node;
     }
 
     private addRowContent(

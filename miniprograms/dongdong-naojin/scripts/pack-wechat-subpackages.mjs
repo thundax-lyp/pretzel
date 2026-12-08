@@ -52,8 +52,77 @@ for (const name of bundles) {
     }
 }
 
+// 注册并复制开放数据域：好友周榜/历史榜读取 mgrank 与 mgrank_total。
+const openDataSource = path.join(project, "open-data");
+if (!fs.existsSync(path.join(openDataSource, "index.js"))) {
+    throw new Error(`Missing open-data/index.js at ${openDataSource}`);
+}
+const openDataTarget = path.join(output, "open-data");
+fs.rmSync(openDataTarget, { recursive: true, force: true });
+fs.cpSync(openDataSource, openDataTarget, { recursive: true });
+gameConfig.openDataContext = "open-data";
+
+// 注入微信云开发环境 ID，历史榜上传依赖该配置；未设置时客户端降级为保留本地队列。
+const cloudEnv = process.env.DONGDONG_NAOJIN_WECHAT_CLOUD_ENV?.trim();
+const gameJsPath = path.join(output, "game.js");
+if (cloudEnv && fs.existsSync(gameJsPath)) {
+    const marker = "GameGlobal.dongdongNaiojinCloudEnv";
+    const original = fs.readFileSync(gameJsPath, "utf8");
+    const body = original
+        .split("\n")
+        .filter((line) => !line.includes(marker))
+        .join("\n");
+    fs.writeFileSync(
+        gameJsPath,
+        `GameGlobal.dongdongNaiojinCloudEnv = ${JSON.stringify(cloudEnv)};\n${body}`,
+    );
+}
+
+// 分享封面放入代码包根目录：微信对网络 imageUrl 支持不稳定，本地路径最可靠。
+const shareImage = path.join(project, "share", "share-card.jpg");
+if (fs.existsSync(shareImage)) {
+    fs.copyFileSync(shareImage, path.join(output, "share-card.jpg"));
+}
+
+// 复制云函数源码并声明 cloudfunctionRoot，便于在开发者工具中直接上传部署。
+const cloudSource = path.join(project, "cloud-functions");
+if (fs.existsSync(cloudSource)) {
+    const cloudTarget = path.join(output, "cloud-functions");
+    fs.rmSync(cloudTarget, { recursive: true, force: true });
+    fs.cpSync(cloudSource, cloudTarget, {
+        recursive: true,
+        filter: (src) => !src.split(path.sep).includes("node_modules"),
+    });
+}
+const projectConfigPath = path.join(output, "project.config.json");
+if (fs.existsSync(projectConfigPath)) {
+    const projectConfig = JSON.parse(
+        fs.readFileSync(projectConfigPath, "utf8"),
+    );
+    projectConfig.cloudfunctionRoot = "cloud-functions/";
+    fs.writeFileSync(
+        projectConfigPath,
+        JSON.stringify(projectConfig, null, 4) + "\n",
+    );
+}
+
 fs.writeFileSync(gameConfigPath, JSON.stringify(gameConfig, null, 4) + "\n");
 fs.writeFileSync(settingsPath, JSON.stringify(settings));
+
+// 关闭 Cocos 启动页：构建选项 useSplashScreen 未生效时兜底，
+// 让 game.js 中的 firstScreen.start / setProgress / end 立即完成，不再渲染 Cocos logo。
+const firstScreenPath = path.join(output, "first-screen.js");
+if (fs.existsSync(firstScreenPath)) {
+    fs.writeFileSync(
+        firstScreenPath,
+        [
+            "// 由 scripts/pack-wechat-subpackages.mjs 生成：关闭 Cocos 启动页。",
+            "const done = () => Promise.resolve();",
+            "module.exports = { start: done, end: done, setProgress: done };",
+            "",
+        ].join("\n"),
+    );
+}
 
 const subpackageRoots = gameConfig.subpackages.map((entry) =>
     path.resolve(output, entry.root),

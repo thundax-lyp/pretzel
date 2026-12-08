@@ -3,6 +3,7 @@ import {
     Graphics,
     HorizontalTextAlignment,
     Node,
+    SubContextView,
     Vec3,
     tween,
 } from "cc";
@@ -26,6 +27,7 @@ import {
 import { drawSprout, drawTrophy } from "./icons.ts";
 import { loadRankView } from "./rank-board.ts";
 import type { RankRow } from "./rank-board.ts";
+import { hasOpenDataContext, postRankMessage } from "../platform/wx-rank.ts";
 import type { GameResult } from "../data/game-config.ts";
 
 const MUTED = new Color().fromHEX("#8A7560");
@@ -214,8 +216,31 @@ export class ResultDialog extends Dialog {
         this.paintActionButtons(panel);
     }
 
+    private paintPreviewHeader(panel: Node): void {
+        const bar = addGraphics(panel, 6, 28, -CONTENT_HALF, 42);
+        bar.fillColor = ORANGE;
+        bar.roundRect(-3, -14, 6, 28, 3);
+        bar.fill();
+        addLabel(panel, "好友本周榜", 30, INK, -CONTENT_HALF + 120, 44, {
+            width: 220,
+        });
+    }
+
     private paintLeaderboard(panel: Node): void {
-        const view = loadRankView();
+        const view = loadRankView("week");
+        if (hasOpenDataContext()) {
+            this.paintPreviewHeader(panel);
+            const list = addNode(panel, "rank-preview", 588, 228, 0, -104);
+            list.active = false;
+            const subContext = list.addComponent(SubContextView);
+            subContext.designResolutionSize.set(588, 228);
+            subContext.fps = 12;
+            list.active = true;
+            postRankMessage({ action: "show-preview" });
+            this.paintSelfRow(panel, view.selfRow);
+            this.paintRankLink(panel);
+            return;
+        }
         if (!view.available) {
             addLabel(panel, "好友排行暂不可用", 30, MUTED, 0, -90, {
                 width: 480,
@@ -235,13 +260,7 @@ export class ResultDialog extends Dialog {
             return;
         }
 
-        const bar = addGraphics(panel, 6, 28, -CONTENT_HALF, 42);
-        bar.fillColor = ORANGE;
-        bar.roundRect(-3, -14, 6, 28, 3);
-        bar.fill();
-        addLabel(panel, "好友本周榜", 30, INK, -CONTENT_HALF + 120, 44, {
-            width: 220,
-        });
+        this.paintPreviewHeader(panel);
 
         view.rows.slice(0, 3).forEach((row, index) => {
             this.paintTopRow(panel, row, index);

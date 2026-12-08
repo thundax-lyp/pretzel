@@ -22,6 +22,7 @@ import {
     type DailyChallenge,
 } from "../game/daily-progress.ts";
 import { GameManager } from "../core/game-manager.ts";
+import { RankSync } from "../game/rank-sync.ts";
 import {
     MEMORY_FLIP_LAYOUTS,
     MemoryFlipGame,
@@ -414,6 +415,7 @@ export interface GamePageOptions {
 @ccclass("GamePageUI")
 export class GamePageUI extends Component {
     private readonly manager = new GameManager();
+    private readonly rankSync = new RankSync();
     private readonly daily = new DailyProgressManager();
     private options: GamePageOptions | null = null;
     private game: PlayableGame | null = null;
@@ -983,6 +985,8 @@ export class GamePageUI extends Component {
             this.manager.addSessionScore(result.score);
             this.updateScoreLabel();
             if (this.options?.trackProgress !== false) {
+                // 每完成一关立即把本局得分累加到周榜并提交；调试选局不计入排行榜。
+                void this.rankSync.recordLevelWin(result.score);
                 this.daily.markCleared(result.gameId);
             }
         }
@@ -1094,7 +1098,7 @@ export class GamePageUI extends Component {
     }
 
     private share(): void {
-        shareGame("每日动动脑，一起来挑战！", (message) =>
+        shareGame("都来动动脑，潇洒活到老！", (message) =>
             showToast(this.node, message),
         );
     }

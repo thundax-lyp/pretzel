@@ -1,17 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GameManager } from "../assets/scripts/core/game-manager.ts";
 import { StorageManager } from "../assets/scripts/core/storage-manager.ts";
+import { getBeijingWeekKey } from "../assets/scripts/game/rank-score.ts";
+import { RankSync } from "../assets/scripts/game/rank-sync.ts";
 import {
     buildRankRows,
     buildSelfRow,
     formatScore,
-    getBeijingWeekKey,
     loadRankView,
     shortenName,
 } from "../assets/scripts/ui/rank-board.ts";
-
-const SESSION_SCORE_KEY = "dongdong-naojin/session-score";
 
 function createStorage(seed) {
     const map = new Map(seed === undefined ? [] : Object.entries(seed));
@@ -77,9 +75,16 @@ test("self row marks the local player", () => {
 });
 
 test("rank view degrades to local score without platform data", () => {
-    const storage = createStorage({ [SESSION_SCORE_KEY]: 760 });
-    const view = loadRankView(new GameManager(storage));
+    const view = loadRankView("week", new RankSync(createStorage(), null));
     assert.equal(view.available, false);
     assert.deepEqual(view.rows, []);
-    assert.equal(view.selfRow.scoreText, "760 分");
+    assert.equal(view.selfRow.scoreText, "0 分");
+});
+
+test("self row reads weekly and lifetime scores separately", async () => {
+    const storage = createStorage();
+    const rank = new RankSync(storage, null);
+    await rank.recordLevelWin(120, Date.parse("2026-12-09T04:00:00Z"));
+    assert.equal(loadRankView("week", rank).selfRow.scoreText, "120 分");
+    assert.equal(loadRankView("history", rank).selfRow.scoreText, "120 分");
 });
