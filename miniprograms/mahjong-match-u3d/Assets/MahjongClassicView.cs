@@ -183,6 +183,13 @@ internal sealed class MahjongClassicView
         Rounded(new Rect(rect.x, rect.y, rect.width, rect.height - depth), radius, face);
     }
 
+    internal static void DrawMenuBars(Rect button, Color ink)
+    {
+        for (int line = 0; line < 3; line++)
+            Rounded(new Rect(button.x + button.width * 0.28f, button.y + button.height * (0.29f + line * 0.14f),
+                button.width * 0.44f, button.height * 0.07f), 2, ink);
+    }
+
     internal static void Slice(Rect rect, Texture2D texture, float inset, float displayInset, float sourceWidth, float sourceHeight)
     {
         float border = Mathf.Min(At(0, 0, displayInset, 0).width, rect.height * 0.32f);

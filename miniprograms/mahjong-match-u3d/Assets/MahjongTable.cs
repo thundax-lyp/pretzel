@@ -53,7 +53,7 @@ public sealed class MahjongTable : MonoBehaviour
     private bool completionRecorded;
     private MahjongTool? pendingToolShare;
     private int rankTab;
-    private string platformNotice;
+    private bool shareUnavailable;
     private bool ShowingTutorialResult => tutorial && flying == null && round.Cleared;
     private bool ShowingResult => !tutorial && flying == null && (round.Cleared || round.Stuck);
 
@@ -166,7 +166,7 @@ public sealed class MahjongTable : MonoBehaviour
         flying = null;
         message = "";
         atHome = false;
-        platformNotice = "";
+        shareUnavailable = false;
         completionRecorded = false;
         DrawBoard();
     }
@@ -320,7 +320,7 @@ public sealed class MahjongTable : MonoBehaviour
             {
                 platform.CloseRank();
                 showingRank = false;
-                platformNotice = "";
+                shareUnavailable = false;
                 if (ShowingResult) platform.ShowRank(0, true);
             }
             return;
@@ -494,7 +494,7 @@ public sealed class MahjongTable : MonoBehaviour
         atHome = true;
         CloseSettings();
         confirmHome = false;
-        platformNotice = "";
+        shareUnavailable = false;
         pile.SetActive(false);
     }
 
@@ -503,12 +503,13 @@ public sealed class MahjongTable : MonoBehaviour
         if (!showingRank) platform.CloseRank();
         showingRank = true;
         rankTab = tab;
-        platformNotice = platform.ShowRank(tab) ? "" : "Friends list available in WeChat";
+        shareUnavailable = false;
+        platform.ShowRank(tab);
     }
 
     private void ShareGame()
     {
-        platformNotice = platform.Share() ? "" : "Sharing is available in WeChat";
+        shareUnavailable = !platform.Share();
     }
 
     private void RecordCompletion()
@@ -598,7 +599,7 @@ public sealed class MahjongTable : MonoBehaviour
     {
         if (round == null) return;
         if (atHome)
-            homeView.DrawHome(platformNotice);
+            homeView.DrawHome(Face, shareUnavailable);
         else
         {
             classic.Measure(initialBoard);

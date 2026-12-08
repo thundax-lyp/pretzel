@@ -76,7 +76,7 @@ internal sealed class MahjongResultView
         Action(ActionRect, won ? new Rect(256, 568, 256, 80) : new Rect(512, 280, 256, 80), true);
     }
 
-    private static void DrawBadge(Rect rect, Texture2D tile, float angle)
+    internal static void DrawBadge(Rect rect, Texture2D tile, float angle)
     {
         Matrix4x4 saved = GUI.matrix;
         GUIUtility.RotateAroundPivot(angle, rect.center);
