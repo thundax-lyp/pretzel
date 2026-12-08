@@ -19,6 +19,7 @@ public sealed class MahjongTable : MonoBehaviour
     private GameObject pile;
     private GameObject cloth;
     private Mesh faceMesh;
+    private Mesh cubeMesh;
     private Material bodyMaterial;
     private Material guidedMaterial;
  private Material clothMaterial;
@@ -83,7 +84,8 @@ public sealed class MahjongTable : MonoBehaviour
             uv = new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right },
  triangles = new[] { 0, 1, 2, 0, 2, 3 },
         };
- faceMesh.RecalculateNormals();
+        faceMesh.RecalculateNormals();
+        cubeMesh = CreateCubeMesh(faceMesh.vertices);
 
         audioSource = gameObject.AddComponent<AudioSource>();
  audioSource.playOnAwake = false;
@@ -99,17 +101,45 @@ public sealed class MahjongTable : MonoBehaviour
         matchSound = Resources.Load<AudioClip>("tile-match");
         clearSound = Resources.Load<AudioClip>("round-clear");
 
-        cloth = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        cloth.name = "Felt";
-        cloth.transform.SetParent(transform);
- Destroy(cloth.GetComponent<Collider>());
- cloth.GetComponent<Renderer>().sharedMaterial = clothMaterial;
+        cloth = CreateBox("Felt", transform, clothMaterial).gameObject;
         classic = new MahjongClassicView();
         homeView = new MahjongHomeView(classic);
         settingsView = new MahjongSettingsView(classic);
         platform.Initialize();
         StartRound(true);
         ReturnHome();
+    }
+
+    private static Mesh CreateCubeMesh(Vector3[] topFace)
+    {
+        var rotations = new[] {
+            Quaternion.identity, Quaternion.Euler(180, 0, 0),
+            Quaternion.Euler(90, 0, 0), Quaternion.Euler(-90, 0, 0),
+            Quaternion.Euler(0, 0, 90), Quaternion.Euler(0, 0, -90),
+        };
+        var vertices = new Vector3[24];
+        var triangles = new int[36];
+        int[] faceTriangles = { 0, 1, 2, 0, 2, 3 };
+        for (int side = 0; side < rotations.Length; side++)
+        {
+            for (int corner = 0; corner < topFace.Length; corner++)
+                vertices[side * 4 + corner] = rotations[side] * (topFace[corner] + Vector3.up * 0.5f);
+            for (int index = 0; index < faceTriangles.Length; index++)
+                triangles[side * 6 + index] = side * 4 + faceTriangles[index];
+        }
+        var mesh = new Mesh { vertices = vertices, triangles = triangles };
+        mesh.RecalculateNormals();
+        return mesh;
+    }
+
+    private MeshRenderer CreateBox(string name, Transform parent, Material material)
+    {
+        var box = new GameObject(name);
+        box.transform.SetParent(parent, false);
+        box.AddComponent<MeshFilter>().sharedMesh = cubeMesh;
+        var renderer = box.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = material;
+        return renderer;
     }
 
     private void StartRound(bool teaching)
@@ -175,14 +205,12 @@ public sealed class MahjongTable : MonoBehaviour
         float depth = data.tileHeight / 100f;
         foreach (MahjongTile tile in round.Board)
         {
-            var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            body.name = tile.face + " " + tile.id;
- body.transform.SetParent(pile.transform);
+            var body = CreateBox(tile.face + " " + tile.id, pile.transform, bodyMaterial);
  body.transform.localPosition = new Vector3(
                 (tile.x - centerX) / 100f, tile.layer * TileThickness + TileThickness * 0.5f,
                (tile.y - centerY) / 100f);
  body.transform.localScale = new Vector3(width * 0.92f, TileThickness, depth * 0.87f);
-            bodies.Add(tile, body.GetComponent<Renderer>());
+            bodies.Add(tile, body);
 
             var face = new GameObject("Printed Face");
  face.transform.SetParent(body.transform, false);
@@ -524,6 +552,7 @@ public sealed class MahjongTable : MonoBehaviour
     {
         CancelToolShare();
         platform.CloseRank();
+        Destroy(cubeMesh);
     }
 
     private void PickAt(Vector2 pointer)
