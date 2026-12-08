@@ -284,7 +284,7 @@ public sealed class MahjongTable : MonoBehaviour
 
         if (pendingToolShare.HasValue && platform.TakeToolShareReturn())
         {
-            round.ClaimTool(pendingToolShare.Value);
+            if (round.ClaimTool(pendingToolShare.Value)) classic.PlayToolFeedback(pendingToolShare.Value);
             pendingToolShare = null;
         }
 
@@ -397,6 +397,7 @@ public sealed class MahjongTable : MonoBehaviour
             if (TryShareForTool(MahjongTool.Shuffle)) return;
             if (round.ShuffleBoard())
             {
+                classic.PlayToolFeedback(MahjongTool.Shuffle);
                 message = "Board shuffled. Tray kept.";
                 DrawBoard();
             }
@@ -407,6 +408,7 @@ public sealed class MahjongTable : MonoBehaviour
             int removed = round.ClearTray();
             if (removed > 0)
             {
+                classic.PlayToolFeedback(MahjongTool.Clear);
                 message = round.Repaired ? "Tray cleared. Board refreshed." : $"Removed {removed} from tray";
                 if (round.Cleared) audioSource.PlayOneShot(clearSound);
                 RecordCompletion();
@@ -420,6 +422,7 @@ public sealed class MahjongTable : MonoBehaviour
             {
                 runs = round.Runs;
                 triples = round.Triples;
+                classic.PlayToolFeedback(MahjongTool.Undo);
                 message = "Last pick undone";
                 DrawBoard();
             }
@@ -603,8 +606,10 @@ public sealed class MahjongTable : MonoBehaviour
         else
         {
             classic.Measure(initialBoard);
+            bool animateTools = !showingSettings && !showingRank && !confirmHome &&
+                !ShowingResult && !pendingToolShare.HasValue;
             classic.Draw(round, new MahjongDisplay(Face, tutorial, Hint(), flying,
-                (Time.unscaledTime - flightStart) / FlightTime));
+                (Time.unscaledTime - flightStart) / FlightTime, animateTools));
         }
 
         if (ShowingTutorialResult && !atHome)
