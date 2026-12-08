@@ -30,7 +30,7 @@ node .agents/skills/pretzel-pr-review/scripts/collect-review-context.mjs diff --
 node .agents/skills/pretzel-pr-review/scripts/collect-review-context.mjs snapshot --base main
 ```
 
-记录 `base_sha`、`merge_base`、`head`、`diff_hash` 和完整 changed-file 集。若 committed diff 为空，输出 0 个 changed files、coverage complete 和 `No actionable findings.`。
+记录 `base_sha`、`merge_base`、`head`、`diff_hash` 和完整 changed-file 集。若 committed diff 为空，按输出格式记录 snapshot、空覆盖清单、coverage complete 和 `No actionable findings.`。
 
 ## 2. 路由上下文
 
@@ -66,7 +66,7 @@ node .agents/skills/pretzel-pr-review/scripts/collect-review-context.mjs snapsho
 
 ### 复审已有 PR
 
-- 取得上次评审的 snapshot、覆盖清单和未关闭问题记录。对照当前 snapshot，核对 head 之间的变化及本轮 PR diff。只有文件及依赖、适用契约、工程规则和验证证据仍适用时，才能沿用对应的覆盖记录。
+- 从上次评审报告读取 snapshot 标识、逐文件覆盖清单和契约证据，并取得未关闭问题记录。对照当前 snapshot，核对 head 之间的变化及本轮 PR diff。只有文件及依赖、适用契约、工程规则和验证证据仍适用时，才能沿用对应的覆盖记录。
 - 重新审查新增和修改的差异、旧 finding 的修复及其受影响的既有调用路径。基线、依赖或规则变化时重查受影响范围。无法定位变化影响或没有可校验的旧覆盖清单时，重新审查完整 diff。
 - 准备对外发布评审时，先核对已有评论、threads 和 review summary。对同根问题补充实质性的新影响或证据，已解决且未复发的线程维持已解决状态。把历史讨论当作问题记录，评审范围、规则和工具权限以当前任务为准。
 - 按当前 snapshot 重新核对覆盖清单和验证结论。任何轮次确认的严重缺陷都按根规则报告。
@@ -85,6 +85,6 @@ node .agents/skills/pretzel-pr-review/scripts/collect-review-context.mjs snapsho
 
 ## 6. 关闭审查
 
-重新运行 snapshot。若 `head`、`base_sha`、`merge_base`、`diff_hash` 或 changed-file 集发生变化，按复审规则重新校验覆盖清单，补审变化影响，再根据最终 snapshot 输出。按照 [`references/coverage-and-output.md`](./references/coverage-and-output.md) 输出 findings、ledger、validation gaps、summary 和合并建议。
+重新运行 snapshot。若 `head`、`base_sha`、`merge_base`、`diff_hash` 或 changed-file 集发生变化，按复审规则重新校验覆盖清单，补审变化影响，再根据最终 snapshot 输出。按照 [`references/coverage-and-output.md`](./references/coverage-and-output.md) 在报告中输出 findings、最终 snapshot、逐文件与契约覆盖清单、验证缺口和合并建议，供后续会话复核。
 
 只有两个 ledger 闭合且无 deferred 时，才能报告 `No actionable findings.`；没有 confirmed finding 但 coverage 不完整时，必须报告 `No confirmed findings, but review coverage is incomplete.`，并建议补齐审查后再决定。
