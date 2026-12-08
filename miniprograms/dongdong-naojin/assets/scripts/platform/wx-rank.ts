@@ -83,6 +83,32 @@ function writeKv(api: WxRankApi, key: string, value: string): Promise<void> {
 
 let cloudInitialized = false;
 
+async function fetchHistoryTotal(
+    api: WxRankApi,
+    data: object,
+    minimum: number,
+): Promise<number> {
+    const env = readCloudEnv();
+    const cloud = api.cloud;
+    if (env === undefined || cloud === undefined) {
+        throw new Error("WeChat cloud environment is unavailable");
+    }
+    if (!cloudInitialized) {
+        cloud.init({ env });
+        cloudInitialized = true;
+    }
+    const response = await cloud.callFunction({ name: "dongdong-rank", data });
+    const total = (response.result as { total?: unknown } | undefined)?.total;
+    if (
+        typeof total !== "number" ||
+        !Number.isSafeInteger(total) ||
+        total < minimum
+    ) {
+        throw new Error("Invalid cloud rank total");
+    }
+    return total;
+}
+
 /** 创建微信平台实现；非微信环境返回 null，排行榜降级为纯本地记录。 */
 export function createWxRankPlatform(): RankPlatform | null {
     const api = getWxRankApi();
@@ -93,29 +119,11 @@ export function createWxRankPlatform(): RankPlatform | null {
         submitWeekly(submission) {
             postRankMessage({ action: "sync-week", ...submission });
         },
-        async uploadHistory(delta: number, batchId: string): Promise<number> {
-            const env = readCloudEnv();
-            const cloud = api.cloud;
-            if (env === undefined || cloud === undefined)
-                throw new Error("WeChat cloud environment is unavailable");
-            if (!cloudInitialized) {
-                cloud.init({ env });
-                cloudInitialized = true;
-            }
-            const response = await cloud.callFunction({
-                name: "dongdong-rank",
-                data: { delta, batchId },
-            });
-            const total = (response.result as { total?: unknown } | undefined)
-                ?.total;
-            if (
-                typeof total !== "number" ||
-                !Number.isSafeInteger(total) ||
-                total < delta
-            ) {
-                throw new Error("Invalid cloud rank total");
-            }
-            return total;
+        uploadHistory(delta, batchId) {
+            return fetchHistoryTotal(api, { delta, batchId }, delta);
+        },
+        readHistoryTotal() {
+            return fetchHistoryTotal(api, { action: "read-total" }, 0);
         },
         writeHistoryValue(value: string): Promise<void> {
             return writeKv(api, HISTORY_RANK_KEY, value);

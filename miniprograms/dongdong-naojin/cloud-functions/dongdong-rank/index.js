@@ -5,9 +5,22 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database({ throwOnNotFound: false });
 const COLLECTION = "dongdongRankTotal";
 
+function storedTotal(record) {
+    const total = record === null ? 0 : record.total;
+    if (!Number.isSafeInteger(total) || total < 0) {
+        throw new Error("Invalid stored total");
+    }
+    return total;
+}
+
 exports.main = async (event) => {
     const { OPENID } = cloud.getWXContext();
     if (!OPENID) throw new Error("Missing WeChat identity");
+
+    if (event?.action === "read-total") {
+        const { data } = await db.collection(COLLECTION).doc(OPENID).get();
+        return { total: storedTotal(data) };
+    }
 
     const { delta, batchId } = event ?? {};
     if (!Number.isSafeInteger(delta) || delta <= 0) {
@@ -29,10 +42,7 @@ exports.main = async (event) => {
         const receiptDoc = collection.doc(receiptId);
         const { data: receipt } = await receiptDoc.get();
         const { data: record } = await scoreDoc.get();
-        const previous = record === null ? 0 : record.total;
-        if (!Number.isSafeInteger(previous) || previous < 0) {
-            throw new Error("Invalid stored total");
-        }
+        const previous = storedTotal(record);
         if (receipt !== null) {
             if (receipt.delta !== delta || record === null) {
                 throw new Error("Invalid score batch replay");

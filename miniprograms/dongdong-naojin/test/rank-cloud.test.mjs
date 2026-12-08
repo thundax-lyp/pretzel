@@ -19,6 +19,18 @@ function setup() {
         database(options) {
             assert.equal(options.throwOnNotFound, false);
             return {
+                collection(name) {
+                    assert.equal(name, "dongdongRankTotal");
+                    return {
+                        doc(id) {
+                            return {
+                                async get() {
+                                    return { data: records.get(id) ?? null };
+                                },
+                            };
+                        },
+                    };
+                },
                 async runTransaction(callback) {
                     const staged = new Map(records);
                     const result = await callback({
@@ -104,5 +116,6 @@ test("a committed history batch remains idempotent after losing the response", a
     assert.equal((await cloud.upload(later)).total, 65);
     assert.equal((await cloud.upload(batch)).total, 65);
     await assert.rejects(cloud.upload({ ...batch, delta: 41 }), /batch replay/);
+    assert.equal((await cloud.upload({ action: "read-total" })).total, 65);
     assert.equal(cloud.size(), 3);
 });

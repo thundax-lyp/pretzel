@@ -51,6 +51,7 @@ export interface RankPlatform {
     uploadHistory(delta: number, batchId: string): Promise<number>;
     /** 将服务端累计总分写回微信 KV 历史榜值（mgrank_total）。 */
     writeHistoryValue(value: string): Promise<void>;
+    readHistoryTotal(): Promise<number>;
 }
 
 /**
@@ -159,6 +160,7 @@ export class RankSync {
         nowMs: number,
     ): Promise<void> {
         const history = this.readHistory();
+        let confirmedThisFlush: number | undefined;
         if (history.pending > 0) {
             const batch = history.batch ?? {
                 id: createScoreId(),
@@ -176,6 +178,7 @@ export class RankSync {
                     pending: current.pending - batch.delta,
                     publishTotal: total,
                 });
+                confirmedThisFlush = total;
             } catch {
                 // 保留批次，下次沿用同一 ID 重试。
             }
@@ -184,10 +187,17 @@ export class RankSync {
         const { publishTotal } = this.readHistory();
         if (publishTotal === undefined) return;
         try {
-            await platform.writeHistoryValue(formatRankKv(publishTotal, nowMs));
+            const total =
+                confirmedThisFlush ?? (await platform.readHistoryTotal());
+            if (total < publishTotal)
+                throw new Error("Cloud rank total regressed");
+            await platform.writeHistoryValue(formatRankKv(total, nowMs));
             const { publishTotal: published, ...current } = this.readHistory();
             if (published === publishTotal) {
-                this.storage.set(PENDING_SCORE_KEY, current);
+                this.storage.set(PENDING_SCORE_KEY, {
+                    ...current,
+                    confirmed: total,
+                });
             }
         } catch {
             // 云端累计已经确认，下次只需重试发布。

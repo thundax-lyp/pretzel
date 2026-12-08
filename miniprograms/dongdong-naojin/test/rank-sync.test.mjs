@@ -44,6 +44,7 @@ function createPlatform(options = {}) {
             state.total += delta;
             return state.total;
         },
+        readHistoryTotal: async () => state.total,
         writeHistoryValue: async (value) => {
             state.history = value;
         },
@@ -260,4 +261,39 @@ test("weekly resubmission after reopen preserves the local source and cumulative
     assert.notEqual(platform.state.weekly.sourceId, first.sourceId);
     assert.equal(platform.state.weekly.contribution, 10);
     assert.equal(platform.state.weekly.previousScore, 0);
+});
+
+test("a device retry publishes the cloud total including another device's wins", async () => {
+    const platform = createPlatform();
+    const storageA = createStorage();
+    const deviceA = new RankSync(storageA, platform);
+    const deviceB = new RankSync(createStorage(), platform);
+    const publish = platform.writeHistoryValue;
+    platform.writeHistoryValue = async () => {
+        throw new Error("KV unavailable");
+    };
+
+    deviceA.recordLevelWin(40, NOW);
+    await deviceA.flushHistory(NOW);
+    assert.equal(deviceA.getPendingScore(), 0);
+    assert.equal(platform.state.history, undefined);
+
+    platform.writeHistoryValue = publish;
+    deviceB.recordLevelWin(25, NOW);
+    await deviceB.flushHistory(NOW);
+    assert.equal(parseRankKv(platform.state.history)?.score, 65);
+
+    const reopened = new RankSync(storageA, platform);
+    const read = platform.readHistoryTotal;
+    platform.readHistoryTotal = async () => {
+        throw new Error("cannot check current total");
+    };
+    await reopened.flushHistory(NOW);
+    assert.equal(parseRankKv(platform.state.history)?.score, 65);
+    platform.readHistoryTotal = read;
+    await reopened.flushHistory(NOW);
+
+    assert.deepEqual(platform.state.uploads, [40, 25]);
+    assert.equal(parseRankKv(platform.state.history)?.score, 65);
+    assert.equal(reopened.getTotalScore(), 65);
 });
