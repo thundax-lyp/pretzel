@@ -86,6 +86,7 @@ public static class MahjongWeChatExport
         loading["iconConfig"]["visible"] = false;
         loading["designWidth"] = 607;
         loading["designHeight"] = 1080;
+        loading["scaleMode"] = "SHOW_ALL";
         File.WriteAllText(configPath, config.ToJson());
     }
 
