@@ -4,15 +4,11 @@ using UnityEngine;
 
 internal sealed class MahjongClassicView
 {
-    private static readonly Color Brass = new Color32(135, 107, 57, 255);
     private static readonly Color Jade = new Color32(8, 51, 37, 255);
-    private static readonly Color Felt = new Color32(22, 79, 58, 255);
     internal static readonly Color Ink = new Color32(24, 72, 64, 255);
     private static readonly Color Cream = new Color32(255, 245, 222, 255);
-    private static readonly Color Gold = new Color32(235, 194, 106, 255);
     private static readonly Color DisabledTile = new Color32(145, 167, 154, 255);
-    private readonly Texture2D table = Load("Classic/table");
-    private readonly Texture2D frame = Load("Classic/table-frame");
+    private readonly Texture2D cloth = Load("Classic/table");
     private readonly Texture2D emblem = Load("Classic/table-emblem");
     private readonly Texture2D tools = Load("Classic/tools");
     private readonly Texture2D parityType = Load("Classic/parity-type");
@@ -82,33 +78,34 @@ internal sealed class MahjongClassicView
 
     public void Draw(MahjongRound round, MahjongDisplay display)
     {
-        GUI.DrawTexture(At(0, 0, 592, 1280), table);
+        GUI.DrawTexture(At(0, 0, 592, 1280), cloth);
+        Raised(Menu, 18, new Color32(72, 192, 171, 255), new Color32(44, 151, 132, 255));
+        DrawMenuBars(Menu, Color.white);
         GUI.DrawTexture(At(224, 58, 144, 61), emblem);
-        Rounded(Menu, 15, Brass);
-        Rounded(At(27, 59, 57, 54), 14, Jade);
-        for (int line = 0; line < 3; line++) Rounded(At(43, 75 + line * 8, 25, 4), 2, Cream);
+        Rounded(At(231, 124, 130, 27), 13, new Color32(190, 230, 215, 255));
         string count = (round.Board.Count + round.Tray.Count).ToString();
         float x = 296 - (36 + 10 * count.Length + 18 + 8) / 2f;
-        ParityText(11, x + 18, 138, 0.43f, Gold);
+        ParityText(11, x + 18, 138, 0.43f, Ink);
         x += 40;
         foreach (char digit in count)
         {
-            ParityText(13 + digit - '0', x + 5, 138, 0.43f, Gold);
+            ParityText(13 + digit - '0', x + 5, 138, 0.43f, Ink);
             x += 10;
         }
-        ParityText(12, x + 13, 138, 0.43f, Gold);
+        ParityText(12, x + 13, 138, 0.43f, Ink);
 
-        Rounded(At(98, 160, 396, 100), 17, new Color32(0, 16, 12, 180));
-        Rounded(At(98, 156, 396, 98), 17, Brass);
-        Rounded(At(101, 159, 390, 92), 14, Jade);
+        Raised(At(98, 156, 396, 98), 24, new Color32(255, 253, 243, 255), new Color32(206, 222, 196, 255));
         for (int index = 0; index < 6; index++)
         {
             Rect slot = Slot(index);
-            Rounded(slot, 8, new Color32(43, 103, 78, 255));
-            Rounded(new Rect(slot.x + 2, slot.y + 2, slot.width - 4, slot.height - 4), 6, Felt);
+            Rounded(slot, 9, new Color32(184, 217, 200, 255));
+            Rounded(new Rect(slot.x + 2, slot.y + 3, slot.width - 4, slot.height - 4), 7,
+                new Color32(215, 237, 222, 255));
         }
 
-        Slice(board, frame, 44, 34.73f, 360, 360);
+        Raised(board, 27, new Color32(255, 253, 238, 255), new Color32(224, 201, 154, 255));
+        var inset = At(0, 0, 9, 9).size;
+        Rounded(new Rect(board.position + inset, board.size - inset * 2), 20, new Color32(149, 207, 176, 255));
         foreach (var tile in PaintOrder(round))
         {
             if (round.Covered(tile)) GUI.color = DisabledTile;
@@ -131,15 +128,15 @@ internal sealed class MahjongClassicView
 
         if (display.Tutorial && !round.Cleared)
         {
-            Rounded(At(47, 1069, 498, 110), 22, new Color32(3, 31, 22, 225));
-            Label(2, At(65, 1079, 462, 28), Cream);
-            Label(4, At(65, 1110, 462, 28), Cream);
-            Label(5, At(65, 1141, 462, 28), Cream);
+            Rounded(At(47, 1069, 498, 110), 22, new Color32(232, 240, 217, 255));
+            Label(2, At(65, 1079, 462, 28), Ink);
+            Label(4, At(65, 1110, 462, 28), Ink);
+            Label(5, At(65, 1141, 462, 28), Ink);
         }
         else if (display.Hint >= 0)
         {
-            Rounded(At(47, 1069, 498, 44), 19, new Color32(3, 31, 22, 225));
-            Label(display.Hint, At(65, 1073, 462, 35), Cream);
+            Rounded(At(47, 1069, 498, 44), 19, new Color32(232, 240, 217, 255));
+            Label(display.Hint, At(65, 1073, 462, 35), Ink);
         }
         if (!display.Tutorial)
         {
