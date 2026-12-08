@@ -13,7 +13,7 @@
 
 - [Flip Zoo 玩法与产品需求](01-requirements/FLIP-ZOO-REQUIREMENTS.md)
 - [三缺一吗玩法与产品需求](01-requirements/MAHJONG-MATCH-REQUIREMENTS.md)
-- [每日动动脑玩法与产品需求](01-requirements/DONGDONG-NAOJIN-REQUIREMENTS.md)
+- [都来动动脑玩法与产品需求](01-requirements/DONGDONG-NAOJIN-REQUIREMENTS.md)
 - [奇闻之境解谜器产品需求](01-requirements/TALEBOUND-SOLVER-REQUIREMENTS.md)
 
 ## 设计
@@ -28,10 +28,10 @@
 - [三缺一吗 Cocos 客户端设计](30-designs/MAHJONG-MATCH-DESIGN.md)
 - [三缺一吗团结引擎客户端设计](30-designs/MAHJONG-MATCH-U3D-DESIGN.md)
 
-### 每日动动脑
+### 都来动动脑
 
-- [每日动动脑游戏设计](30-designs/DONGDONG-NAOJIN-DESIGN.md)
-- [每日动动脑玩法模块设计](30-designs/DONGDONG-NAOJIN-GAMEPLAY-DESIGN.md)
+- [都来动动脑游戏设计](30-designs/DONGDONG-NAOJIN-DESIGN.md)
+- [都来动动脑玩法模块设计](30-designs/DONGDONG-NAOJIN-GAMEPLAY-DESIGN.md)
 
 ### 奇闻之境解谜器
 

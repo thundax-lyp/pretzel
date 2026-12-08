@@ -99,7 +99,7 @@ export function addTitle(
     const node = addNode(parent, "title", 0, 0, x, y);
     const rich = node.addComponent(RichText);
     rich.string =
-        "<b><color=#FF7A00>每日</color><color=#1F1F1F>动动脑</color></b>";
+        "<b><color=#FF7A00>都来</color><color=#1F1F1F>动动脑</color></b>";
     rich.fontSize = fontSize;
     rich.lineHeight = Math.round(fontSize * 1.15);
     return rich;

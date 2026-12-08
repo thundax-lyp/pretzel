@@ -20,6 +20,7 @@ import { buildFlightTimeline } from "./word-recall-timeline.ts";
 
 const STRIP_Y = 281;
 const STRIP_HEIGHT = 72;
+const STRIP_TEXT_HEIGHT = 40;
 const CARD_HEIGHT = 190;
 const CARD_Y = [134, -72, -278];
 const COUNTER_Y = -408;
@@ -124,7 +125,16 @@ export class WordRecallBoard {
         );
         stripGraphics.fill();
         stripGraphics.stroke();
-        this.strip = strip.addComponent(RichText);
+        // RichText 按节点顶部排版，单独用行高节点承载，保证文字在胶囊内垂直居中。
+        const stripText = addNode(
+            strip,
+            "word-strip-text",
+            this.boardWidth,
+            STRIP_TEXT_HEIGHT,
+            0,
+            0,
+        );
+        this.strip = stripText.addComponent(RichText);
         this.strip.horizontalAlign = HorizontalTextAlignment.CENTER;
         this.strip.fontSize = 32;
         this.strip.lineHeight = 40;
@@ -208,7 +218,7 @@ export class WordRecallBoard {
         this.phase = "flying";
         if (this.strip !== null) {
             this.strip.string =
-                "<color=#FF7A00><b>第 1 步</b></color>  <color=#1F1F1F>记住飞过的动物</color>";
+                "<color=#FF7A00>第 1 步</color>  <color=#1F1F1F>记住飞过的动物</color>";
         }
         const words = this.game.getWords();
         const slots = buildFlightTimeline(
@@ -310,7 +320,7 @@ export class WordRecallBoard {
         const options = this.game.getOptions();
         if (this.strip !== null) {
             this.strip.string =
-                "<color=#FF7A00><b>第 2 步</b></color>  <color=#1F1F1F>勾出刚才飞过的动物</color>";
+                "<color=#FF7A00>第 2 步</color>  <color=#1F1F1F>勾出刚才飞过的动物</color>";
         }
         this.cards.forEach((card, index) => {
             if (index < options.length) {

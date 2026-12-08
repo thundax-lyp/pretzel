@@ -1,4 +1,4 @@
-import { Component, Node, Widget, _decorator } from "cc";
+import { Component, Game, Node, Widget, _decorator, game } from "cc";
 import {
     addButton,
     addGraphics,
@@ -31,14 +31,18 @@ import { SettingsDialog } from "./settings-dialog.ts";
 import { RankDialog } from "./rank-dialog.ts";
 import { GamePageUI } from "./game-page.ts";
 import { DailyProgressManager } from "../game/daily-progress.ts";
+import { RankSync } from "../game/rank-sync.ts";
 import { TrainingAudio } from "../core/training-audio.ts";
+import { enableShareMenu, shareGame, showHint } from "./wx-actions.ts";
 
 const { ccclass } = _decorator;
 
+const SHARE_TITLE = "清醒活到老";
+// 相对代码包根目录，由 pack:wechat 从 share/share-card.jpg 复制，避免网络图片分享失败。
+const SHARE_IMAGE_PATH = "share-card.jpg";
+
 @ccclass("HomeUI")
 export class HomeUI extends Component {
-    onShare: (() => void) | null = null;
-
     private readonly store = new SettingsStore();
     private dialog: SettingsDialog | null = null;
     private rankDialog: RankDialog | null = null;
@@ -46,17 +50,27 @@ export class HomeUI extends Component {
     private rootNode: Node | null = null;
     private gameNode: Node | null = null;
     private audio: TrainingAudio | null = null;
+    private readonly rankSync = new RankSync();
     private fontScale = 1;
 
     onLoad(): void {
         this.fontScale = this.store.getFontScale();
         this.audio = new TrainingAudio(this.node);
         this.buildRoot();
+        enableShareMenu({ title: SHARE_TITLE, imageUrl: SHARE_IMAGE_PATH });
+        // 冷启动与重新打开小游戏时，立即上传历史榜待同步累计分。
+        void this.rankSync.flushHistory();
+        game.on(Game.EVENT_SHOW, this.onAppShow, this);
     }
 
     onDestroy(): void {
+        game.off(Game.EVENT_SHOW, this.onAppShow, this);
         this.audio?.dispose();
         this.audio = null;
+    }
+
+    private onAppShow(): void {
+        void this.rankSync.flushHistory();
     }
 
     private rebuild(): void {
@@ -212,7 +226,7 @@ export class HomeUI extends Component {
             fill: WHITE,
             stroke: ORANGE,
             strokeWidth: 2,
-            onPress: () => this.onShare?.(),
+            onPress: () => shareGame(SHARE_TITLE, showHint, SHARE_IMAGE_PATH),
         });
         const shareIcon = addGraphics(share, 38, 38, -46, 0);
         drawShareIcon(shareIcon, 38, ORANGE);
