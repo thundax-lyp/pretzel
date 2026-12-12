@@ -1,9 +1,4 @@
-import { getBeijingWeekKey, HISTORY_RANK_KEY } from "../game/rank-score.ts";
-import {
-    parseSelfRank,
-    SELF_RANK_KEY,
-    type SelfRankKind,
-} from "../game/rank-self.ts";
+import { HISTORY_RANK_KEY } from "../game/rank-score.ts";
 import type { RankPlatform, WeeklyRankSubmission } from "../game/rank-sync.ts";
 
 interface WxKvEntry {
@@ -23,11 +18,6 @@ interface WxRankApi {
     setUserCloudStorage?: (options: {
         KVDataList: WxKvEntry[];
         success?: () => void;
-        fail?: (error?: unknown) => void;
-    }) => void;
-    getUserCloudStorage?: (options: {
-        keyList: string[];
-        success?: (result: { KVDataList?: WxKvEntry[] }) => void;
         fail?: (error?: unknown) => void;
     }) => void;
     cloud?: WxCloudApi;
@@ -111,28 +101,6 @@ export function authorizeRankPrivacy(): Promise<boolean> {
         });
     }
     return privacyRequest;
-}
-
-/** 读取开放数据域回写的自己的名次；未获取到或已过期时返回 null。 */
-export function readSelfRank(kind: SelfRankKind): Promise<number | null> {
-    const api = getWxRankApi();
-    if (api === null || typeof api.getUserCloudStorage !== "function") {
-        return Promise.resolve(null);
-    }
-    return new Promise((resolve) => {
-        api.getUserCloudStorage?.({
-            keyList: [SELF_RANK_KEY],
-            success: ({ KVDataList }) => {
-                const value = (KVDataList ?? []).find(
-                    (entry) => entry.key === SELF_RANK_KEY,
-                )?.value;
-                resolve(
-                    parseSelfRank(value, kind, getBeijingWeekKey(Date.now())),
-                );
-            },
-            fail: () => resolve(null),
-        });
-    });
 }
 
 function readCloudEnv(): string | undefined {

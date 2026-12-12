@@ -2,9 +2,12 @@
 // 主域通过 wx.getOpenDataContext().postMessage 发送 show-week / show-history / show-preview。
 const WEEK_KEY = "mgrank";
 const TOTAL_KEY = "mgrank_total";
-const SELF_KEY = "mgrank_self";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_ROWS = 5;
+const SELF_ROW_HEIGHT = 112;
+const PREVIEW_SELF_ROW_HEIGHT = 96;
+const SELF_ROW_GAP = 28;
+const PREVIEW_SELF_ROW_GAP = 14;
 // 好友读取失败后的重试次数与间隔：弱网或并发被拒时保留加载态再试，避免直接显示失败。
 const RANKING_RETRIES = 2;
 const RANKING_RETRY_DELAY_MS = 350;
@@ -17,6 +20,7 @@ let mode = "week";
 let status = "loading";
 let privacyBlocked = false;
 let entries = [];
+let selfEntry = null;
 let requestId = 0;
 let weeklyQueue = Promise.resolve();
 let rankingQueue = Promise.resolve();
@@ -112,40 +116,6 @@ async function submitWeekly({
     });
 }
 
-let publishedSelfRank = "";
-
-function weekKey(now = Date.now()) {
-    const date = new Date(weekStart(now) + 8 * 60 * 60 * 1000);
-    const month = `${date.getUTCMonth() + 1}`.padStart(2, "0");
-    const day = `${date.getUTCDate()}`.padStart(2, "0");
-    return `${date.getUTCFullYear()}-${month}-${day}`;
-}
-
-// 主域拿不到好友名次，这里把「我」的名次回写到本机 KV，供底部固定栏展示。
-function publishSelfRank() {
-    // 结算预览只取前三名，算不出完整名次，不覆盖上次的有效结果。
-    if (mode === "preview") return;
-    if (typeof wx.setUserCloudStorage !== "function") return;
-    try {
-        const index = entries.findIndex((entry) => entry.self);
-        // 没识别出自己时保留上次有效名次，避免覆盖成 0。
-        if (index < 0) return;
-        const payload = JSON.stringify({
-            mode,
-            rank: index + 1,
-            week: weekKey(),
-        });
-        if (payload === publishedSelfRank) return;
-        publishedSelfRank = payload;
-        wx.setUserCloudStorage({
-            KVDataList: [{ key: SELF_KEY, value: payload }],
-            fail: (error) => warn("publish self rank failed", error),
-        });
-    } catch (error) {
-        warn("publish self rank threw", error);
-    }
-}
-
 function readWeekly(values) {
     return readWeeklyRecord(values).score;
 }
@@ -159,6 +129,29 @@ function readTotal(values) {
     } catch {
         return 0;
     }
+}
+
+// 自己未上榜时仍显示本机分数；该接口只能在开放数据域调用，主域不参与读取。
+function readSelfScore(history) {
+    return new Promise((resolve) => {
+        if (typeof wx.getUserCloudStorage !== "function") {
+            resolve(0);
+            return;
+        }
+        const key = history ? TOTAL_KEY : WEEK_KEY;
+        try {
+            wx.getUserCloudStorage({
+                keyList: [key],
+                success: ({ KVDataList } = {}) => {
+                    const values = Array.isArray(KVDataList) ? KVDataList : [];
+                    resolve(history ? readTotal(values) : readWeekly(values));
+                },
+                fail: () => resolve(0),
+            });
+        } catch {
+            resolve(0);
+        }
+    });
 }
 
 function toEntries(data, history) {
@@ -219,16 +212,31 @@ async function settleEntries(data, history, version) {
     try {
         if (version !== requestId) return;
         const list = toEntries(data, history);
-        if (list.length > 0 && !list.some((entry) => entry.self)) {
-            const info = await readSelfInfo();
+        let info = null;
+        if (!list.some((entry) => entry.self)) {
+            info = await readSelfInfo();
             if (version !== requestId) return;
             markSelf(list, info);
+        }
+        const selfIndex = list.findIndex((entry) => entry.self);
+        let nextSelfEntry;
+        if (selfIndex >= 0) {
+            nextSelfEntry = { ...list[selfIndex], rank: selfIndex + 1 };
+        } else {
+            const score = await readSelfScore(history);
+            if (version !== requestId) return;
+            nextSelfEntry = {
+                name: info?.nickName ?? info?.nickname ?? "我",
+                avatar: info?.avatarUrl,
+                score,
+                rank: null,
+            };
         }
         status = "ready";
         privacyBlocked = false;
         entries = list;
+        selfEntry = nextSelfEntry;
         draw();
-        publishSelfRank();
     } catch {
         // 单条数据异常或画布不可用都不能卡住队列，否则后续打开会一直空白。
         if (version === requestId) {
@@ -381,6 +389,81 @@ function scheduleRedraw() {
     }, REDRAW_DELAY_MS);
 }
 
+function drawFixedSelfRow(context, width, height) {
+    if (selfEntry === null) return;
+    const preview = mode === "preview";
+    const rowHeight = preview ? PREVIEW_SELF_ROW_HEIGHT : SELF_ROW_HEIGHT;
+    const top = height - rowHeight;
+    const centerY = top + rowHeight / 2;
+    if (!preview) {
+        context.beginPath();
+        context.moveTo(0, top - 16);
+        context.lineTo(width, top - 16);
+        context.strokeStyle = "#E9DFD2";
+        context.lineWidth = 1;
+        context.stroke();
+    }
+
+    context.fillStyle = "#FFF1E3";
+    context.strokeStyle = "#FF7A00";
+    context.lineWidth = 2;
+    roundRect(context, width * 0.012, top, width * 0.976, rowHeight, 18);
+    context.fill();
+    context.stroke();
+
+    const fontSize = 34;
+    drawText(
+        selfEntry.rank === null ? "—" : `${selfEntry.rank}`,
+        width * 0.055,
+        centerY,
+        32,
+        "center",
+        "#C97A00",
+        true,
+    );
+    const avatarX = width * 0.15;
+    const avatarSize = preview ? 64 : 76;
+    const image = loadAvatar(selfEntry.avatar, draw);
+    if (image) {
+        drawAvatar(context, image, avatarX, centerY, avatarSize);
+    } else {
+        context.beginPath();
+        context.arc(avatarX, centerY, avatarSize / 2, 0, Math.PI * 2);
+        context.fillStyle = "#FFFFFF";
+        context.fill();
+        context.strokeStyle = "#FFD3A6";
+        context.lineWidth = 2;
+        context.stroke();
+        drawText(
+            Array.from(selfEntry.name)[0] ?? "我",
+            avatarX,
+            centerY,
+            fontSize * 0.85,
+            "center",
+            "#C97A00",
+            true,
+        );
+    }
+    drawText(
+        selfEntry.name,
+        width * 0.25,
+        centerY,
+        fontSize,
+        "left",
+        "#1F1F1F",
+        true,
+    );
+    drawText(
+        `${selfEntry.score} 分`,
+        width * 0.95,
+        centerY,
+        fontSize,
+        "right",
+        "#C97A00",
+        true,
+    );
+}
+
 function draw() {
     let canvas = null;
     try {
@@ -398,13 +481,18 @@ function draw() {
     redrawAttempts = 0;
     const context = canvas.getContext("2d");
     context.clearRect(0, 0, width, height);
+    const preview = mode === "preview";
+    const listHeight =
+        height -
+        (preview ? PREVIEW_SELF_ROW_HEIGHT : SELF_ROW_HEIGHT) -
+        (preview ? PREVIEW_SELF_ROW_GAP : SELF_ROW_GAP);
 
     if (status === "loading") {
         drawText(
             "正在加载好友榜…",
             width / 2,
-            height / 2,
-            height * 0.09,
+            listHeight / 2,
+            listHeight * 0.09,
             "center",
             "#6B5E52",
             true,
@@ -420,8 +508,8 @@ function draw() {
         drawText(
             text,
             width / 2,
-            height / 2,
-            height * 0.09,
+            listHeight / 2,
+            listHeight * 0.09,
             "center",
             "#6B5E52",
             true,
@@ -433,17 +521,16 @@ function draw() {
         drawText(
             mode === "history" ? "暂无累计上榜好友" : "本周暂无上榜好友",
             width / 2,
-            height / 2,
-            height * 0.09,
+            listHeight / 2,
+            listHeight * 0.09,
             "center",
             "#6B5E52",
             true,
         );
-        return;
     }
 
     const rows = mode === "preview" ? 3 : MAX_ROWS;
-    const rowHeight = height / rows;
+    const rowHeight = listHeight / rows;
     const avatarSize = rowHeight * 0.62;
     const avatarX = width * 0.15;
     const fontSize = rowHeight * 0.3;
@@ -507,6 +594,7 @@ function draw() {
             true,
         );
     });
+    drawFixedSelfRow(context, width, height);
 }
 
 function showRanking(nextMode) {
@@ -514,6 +602,7 @@ function showRanking(nextMode) {
     const version = ++requestId;
     status = "loading";
     privacyBlocked = false;
+    selfEntry = null;
     redrawAttempts = 0;
     draw();
     // 打开榜单前等待已接收的周榜写分，避免重复进入时读回旧成绩；

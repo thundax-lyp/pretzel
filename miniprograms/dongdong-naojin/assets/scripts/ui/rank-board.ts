@@ -61,21 +61,16 @@ export function buildSelfRow(score: number, rank: number | null): RankRow {
 }
 
 /**
- * 读取排行榜自身数据。
- * 好友列表由开放数据域绘制，主域只提供自己的周榜/历史榜分数；
- * 好友名次由开放数据域回写到本机 KV，未取到时序号显示「—」。
+ * 读取排行榜本地降级数据。
+ * 好友列表与自身好友名次由开放数据域绘制，本地自身行只显示分数和「—」。
  */
-export function loadRankView(
-    kind: RankBoardKind,
-    sync?: RankSync,
-    selfRank: number | null = null,
-): RankView {
+export function loadRankView(kind: RankBoardKind, sync?: RankSync): RankView {
     const rank = sync ?? getRankSync();
     const score =
         kind === "week" ? rank.getWeeklyScore() : rank.getTotalScore();
     return {
         available: false,
         rows: [],
-        selfRow: buildSelfRow(score, selfRank),
+        selfRow: buildSelfRow(score, null),
     };
 }

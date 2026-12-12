@@ -15,10 +15,10 @@ function setup(weeklyScore, updatedAt = NOW) {
         kv: JSON.stringify({
             wxgame: { score: weeklyScore, update_time: updatedAt / 1000 },
         }),
+        totalKv: JSON.stringify({ wxgame: { score: 0 } }),
         reads: 0,
+        readKeyLists: [],
         writes: 0,
-        selfWrites: 0,
-        selfRankValue: null,
         friendReads: 0,
         inFlightReads: 0,
         maxInFlightReads: 0,
@@ -30,7 +30,7 @@ function setup(weeklyScore, updatedAt = NOW) {
         selfInfo: undefined,
         selfInfoCalls: 0,
         texts: [],
-        canvas: { width: 636, height: 540 },
+        canvas: { width: 636, height: 680 },
         canvasThrows: false,
     };
     const timers = [];
@@ -93,9 +93,20 @@ function setup(weeklyScore, updatedAt = NOW) {
         },
         getUserCloudStorage({ keyList, success, fail }) {
             state.reads++;
-            assert.deepEqual([...keyList], ["mgrank"]);
+            state.readKeyLists.push([...keyList]);
+            const key = keyList[0];
+            assert.ok(key === "mgrank" || key === "mgrank_total");
             if (state.failRead) fail();
-            else success({ KVDataList: [{ key: "mgrank", value: state.kv }] });
+            else {
+                success({
+                    KVDataList: [
+                        {
+                            key,
+                            value: key === "mgrank" ? state.kv : state.totalKv,
+                        },
+                    ],
+                });
+            }
         },
         getUserInfo({ success, fail }) {
             state.selfInfoCalls++;
@@ -106,12 +117,6 @@ function setup(weeklyScore, updatedAt = NOW) {
             success({ data: [state.selfInfo] });
         },
         setUserCloudStorage({ KVDataList, success, fail }) {
-            if (KVDataList[0].key === "mgrank_self") {
-                state.selfWrites++;
-                state.selfRankValue = KVDataList[0].value;
-                if (success) success();
-                return;
-            }
             state.writes++;
             assert.equal(KVDataList[0].key, "mgrank");
             const commit = () => {
@@ -333,7 +338,7 @@ test("a shared canvas without size yet redraws once it is ready", async () => {
     await new Promise(setImmediate);
     assert.deepEqual(rank.state.texts, []);
 
-    rank.state.canvas = { width: 636, height: 540 };
+    rank.state.canvas = { width: 636, height: 680 };
     rank.flushTimers();
     await new Promise(setImmediate);
     assert.equal(rank.status(), "ready");
@@ -378,41 +383,35 @@ function friendEntry(name, score, extra = {}) {
     };
 }
 
-test("the board publishes the self rank for the fixed bar", async () => {
+test("the fixed self row draws the actual friend rank without a KV writeback", async () => {
     const rank = setup(200);
     rank.state.friendData = [
         friendEntry("小美", 300),
-        friendEntry("我", 200, { isSelfUser: true }),
+        friendEntry("我自己", 200, { isSelfUser: true }),
     ];
     rank.show("show-week");
     await new Promise(setImmediate);
-    assert.equal(rank.state.selfWrites, 1);
-    assert.deepEqual(JSON.parse(rank.state.selfRankValue), {
-        mode: "week",
-        rank: 2,
-        week: "2026-12-07",
-    });
+    assert.ok(rank.state.texts.includes("我自己"));
+    assert.ok(rank.state.texts.includes("2"));
+    assert.ok(rank.state.texts.includes("200 分"));
+    assert.equal(rank.state.writes, 0);
 });
 
-test("publishing the self rank is skipped for the settlement preview", async () => {
+test("the settlement preview draws a self row with its full-list rank", async () => {
     const rank = setup(200);
-    rank.state.friendData = [friendEntry("小美", 300)];
+    rank.state.canvas = { width: 588, height: 338 };
+    rank.state.friendData = [
+        friendEntry("小美", 500),
+        friendEntry("阿明", 400),
+        friendEntry("小林", 300),
+        friendEntry("我自己", 200, { isSelfUser: true }),
+    ];
     rank.show("show-preview");
     await new Promise(setImmediate);
-    assert.equal(rank.state.selfWrites, 0);
-});
-
-test("the same self rank is not rewritten on every refresh", async () => {
-    const rank = setup(200);
-    rank.state.friendData = [
-        friendEntry("小美", 300),
-        friendEntry("我", 200, { isSelfUser: true }),
-    ];
-    rank.show("show-week");
-    await new Promise(setImmediate);
-    rank.show("show-week");
-    await new Promise(setImmediate);
-    assert.equal(rank.state.selfWrites, 1);
+    assert.ok(rank.state.texts.includes("我自己"));
+    assert.ok(rank.state.texts.includes("4"));
+    assert.ok(rank.state.texts.includes("200 分"));
+    assert.equal(rank.state.writes, 0);
 });
 
 test("the player is found by openId when isSelfUser is missing", async () => {
@@ -425,8 +424,8 @@ test("the player is found by openId when isSelfUser is missing", async () => {
     rank.show("show-week");
     await new Promise(setImmediate);
     assert.equal(rank.state.selfInfoCalls, 1);
-    assert.equal(rank.state.selfWrites, 1);
-    assert.equal(JSON.parse(rank.state.selfRankValue).rank, 2);
+    assert.ok(rank.state.texts.includes("2"));
+    assert.ok(rank.state.texts.includes("我"));
 });
 
 test("the player falls back to a unique avatar and nickname match", async () => {
@@ -438,17 +437,37 @@ test("the player falls back to a unique avatar and nickname match", async () => 
     rank.state.selfInfo = { avatarUrl: "avatar-self", nickName: "我" };
     rank.show("show-week");
     await new Promise(setImmediate);
-    assert.equal(JSON.parse(rank.state.selfRankValue).rank, 2);
+    assert.ok(rank.state.texts.includes("2"));
 });
 
-test("an unidentified player keeps the previously published rank", async () => {
+test("an unlisted player draws their own weekly score and a dash", async () => {
     const rank = setup(200);
     rank.state.friendData = [
         friendEntry("小美", 300, { openid: "friend-open-id" }),
     ];
-    rank.state.selfInfo = { openId: "self-open-id" };
+    rank.state.selfInfo = {
+        openId: "self-open-id",
+        nickName: "我自己",
+    };
     rank.show("show-week");
     await new Promise(setImmediate);
     assert.equal(rank.status(), "ready");
-    assert.equal(rank.state.selfWrites, 0);
+    assert.deepEqual(rank.state.readKeyLists.at(-1), ["mgrank"]);
+    assert.ok(rank.state.texts.includes("我自己"));
+    assert.ok(rank.state.texts.includes("—"));
+    assert.ok(rank.state.texts.includes("200 分"));
+    assert.equal(rank.state.writes, 0);
+});
+
+test("an unlisted player reads their lifetime score for the history row", async () => {
+    const rank = setup(200);
+    rank.state.totalKv = JSON.stringify({ wxgame: { score: 760 } });
+    rank.state.friendData = [];
+    rank.state.selfInfo = { nickName: "我自己" };
+    rank.show("show-history");
+    await new Promise(setImmediate);
+    assert.deepEqual(rank.state.readKeyLists.at(-1), ["mgrank_total"]);
+    assert.ok(rank.state.texts.includes("我自己"));
+    assert.ok(rank.state.texts.includes("—"));
+    assert.ok(rank.state.texts.includes("760 分"));
 });

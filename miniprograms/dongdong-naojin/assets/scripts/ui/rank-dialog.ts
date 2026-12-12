@@ -33,7 +33,6 @@ import {
     authorizeRankPrivacy,
     hasOpenDataContext,
     postRankMessage,
-    readSelfRank,
 } from "../platform/wx-rank.ts";
 
 const MUTED = new Color().fromHEX("#6B5E52");
@@ -57,8 +56,8 @@ const ROW_STEP = 108;
 const MAX_ROWS = 5;
 const SELF_ROW_HEIGHT = 112;
 const SELF_ROW_Y = -316;
-const LIST_AREA_HEIGHT = 540;
-const LIST_AREA_Y = 38;
+const LIST_AREA_HEIGHT = 680;
+const LIST_AREA_Y = -32;
 
 const DIVIDER_Y = -244;
 const CLOSE_Y = -442;
@@ -112,7 +111,6 @@ export class RankDialog extends Dialog {
     private tabLabels: Label[] = [];
     private tabUnderlines: Graphics[] = [];
     private kind: RankBoardKind = "week";
-    private selfRank: number | null = null;
 
     constructor(host: Node, callbacks: RankDialogCallbacks = {}) {
         super({ closeOnMaskTap: false });
@@ -140,14 +138,6 @@ export class RankDialog extends Dialog {
 
         this.renderBoard();
 
-        const divider = addGraphics(panel, CONTENT_WIDTH, 1, 0, DIVIDER_Y);
-        divider.fillColor = DIVIDER;
-        divider.rect(-HALF_CONTENT, -0.5, CONTENT_WIDTH, 1);
-        divider.fill();
-
-        this.renderSelfRow();
-        void this.refreshSelfRank();
-
         const close = addButton(
             panel,
             "close-button",
@@ -172,7 +162,6 @@ export class RankDialog extends Dialog {
         this.selfRowNode = null;
         this.tabLabels = [];
         this.tabUnderlines = [];
-        this.selfRank = null;
         if (container === null || !container.isValid) {
             this.callbacks.onClosed?.();
             return;
@@ -204,11 +193,8 @@ export class RankDialog extends Dialog {
     private selectKind(kind: RankBoardKind): void {
         if (this.kind === kind) return;
         this.kind = kind;
-        this.selfRank = null;
         this.refreshTabs();
         this.renderBoard();
-        this.renderSelfRow();
-        void this.refreshSelfRank();
     }
 
     private refreshTabs(): void {
@@ -231,6 +217,8 @@ export class RankDialog extends Dialog {
         const panel = this.panel;
         if (panel === null || !panel.isValid) return;
         this.boardNode?.destroy();
+        this.selfRowNode?.destroy();
+        this.selfRowNode = null;
         const board = addNode(panel, "rank-board", 0, 0, 0, 0);
         this.boardNode = board;
         // 好友数据只能由开放数据域读取，主域通过 SubContextView 显示。
@@ -239,6 +227,7 @@ export class RankDialog extends Dialog {
     }
 
     private renderLocalBoard(board: Node): void {
+        this.renderLocalSelfRow();
         const data = loadRankView(this.kind);
         if (!data.available) {
             this.addUnavailable(board);
@@ -254,6 +243,7 @@ export class RankDialog extends Dialog {
         if (!board.isValid) return;
         if (!granted) {
             this.addPrivacyPrompt(board);
+            this.renderLocalSelfRow();
             return;
         }
         // 历史累计由主域上传后才写进 mgrank_total；先补传待上传队列再读榜，
@@ -286,6 +276,7 @@ export class RankDialog extends Dialog {
             // 构建产物缺少 openDataContext 配置时 SubContextView 初始化会抛错，降级为提示。
             list.destroy();
             this.addUnavailable(board);
+            this.renderLocalSelfRow();
             return;
         }
         postRankMessage(
@@ -295,27 +286,18 @@ export class RankDialog extends Dialog {
         );
     }
 
-    private renderSelfRow(): void {
+    /** 开放数据域或授权不可用时，仅由主域绘制本地分数，名次保持「—」。 */
+    private renderLocalSelfRow(): void {
         const panel = this.panel;
         if (panel === null || !panel.isValid) return;
         this.selfRowNode?.destroy();
-        this.selfRowNode = this.addSelfRow(
-            panel,
-            loadRankView(this.kind, undefined, this.selfRank).selfRow,
-        );
-    }
-
-    /** 名次由开放数据域回写到本机 KV，读取后补一次自身行渲染。 */
-    private async refreshSelfRank(): Promise<void> {
-        if (!hasOpenDataContext()) return;
-        const kind = this.kind;
-        // 读取本机 KV 同属隐私接口，未取得授权时保持「—」。
-        if (!(await authorizeRankPrivacy())) return;
-        const rank = await readSelfRank(kind);
-        if (this.panel === null || !this.panel.isValid) return;
-        if (this.kind !== kind || rank === this.selfRank) return;
-        this.selfRank = rank;
-        this.renderSelfRow();
+        const container = addNode(panel, "local-self-row", 0, 0, 0, 0);
+        this.selfRowNode = container;
+        const divider = addGraphics(container, CONTENT_WIDTH, 1, 0, DIVIDER_Y);
+        divider.fillColor = DIVIDER;
+        divider.rect(-HALF_CONTENT, -0.5, CONTENT_WIDTH, 1);
+        divider.fill();
+        this.addSelfRow(container, loadRankView(this.kind).selfRow);
     }
 
     private addPrivacyPrompt(parent: Node): void {

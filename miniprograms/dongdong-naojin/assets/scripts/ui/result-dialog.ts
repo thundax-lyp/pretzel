@@ -248,7 +248,6 @@ export class ResultDialog extends Dialog {
             if (!panel.isValid) return;
             this.paintPreviewHeader(panel);
             if (this.createRankPreview(panel)) {
-                this.paintSelfRow(panel, view.selfRow);
                 this.paintRankLink(panel);
                 return;
             }
@@ -295,13 +294,13 @@ export class ResultDialog extends Dialog {
         this.paintRankLink(panel);
     }
 
-    /** 创建好友榜预览视图；失败时返回 false，由调用方降级为本地数据。 */
+    /** 创建好友榜预览视图，包含前三名与开放数据域绘制的自身行。 */
     private createRankPreview(panel: Node): boolean {
-        const list = addNode(panel, "rank-preview", 588, 228, 0, -104);
+        const list = addNode(panel, "rank-preview", 588, 338, 0, -159);
         list.active = false;
         try {
             const subContext = list.addComponent(SubContextView);
-            subContext.designResolutionSize.set(588, 228);
+            subContext.designResolutionSize.set(588, 338);
             subContext.fps = 12;
             list.active = true;
         } catch {
