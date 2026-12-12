@@ -14,6 +14,14 @@ const GRID_TOP_Y = 217;
 const GRID_WIDTH = 662;
 const GRID_GAP = 12;
 const STATUS_Y = 261;
+// 方格内数字字号：上一版为 50，这里按要求放大到 2 倍。
+const CELL_FONT_SIZE = 100;
+// 数字与格线之间保留的内边距；配合 SHRINK 兜底，字体完整显示且不压到格线。
+const CELL_TEXT_INSET = 8;
+// 打勾徽标与格线的间距、最大半径；数字实际占用半径用于避免徽标压住放大后的数字。
+const BADGE_GAP = 3;
+const BADGE_MAX_RADIUS = 15;
+const NUMBER_HALF_HEIGHT = CELL_FONT_SIZE * 0.38;
 
 const MUTED = new Color().fromHEX("#8A7560");
 const INK = new Color().fromHEX("#1F1F1F");
@@ -75,6 +83,7 @@ export class SchulteBoard {
         const cellSize = (GRID_WIDTH - GRID_GAP * (size - 1)) / size;
         const half = GRID_WIDTH / 2;
         const startY = GRID_TOP_Y - cellSize / 2;
+        const textSize = cellSize - CELL_TEXT_INSET;
 
         addLabel(parent, "已找到", 26, MUTED, -271, STATUS_Y, {
             width: 120,
@@ -119,27 +128,49 @@ export class SchulteBoard {
                 y,
             );
             const graphics = node.addComponent(Graphics);
-            const label = addLabel(node, `${number}`, 50, INK, 0, 0, {
-                bold: true,
-            });
+            const label = addLabel(
+                node,
+                `${number}`,
+                CELL_FONT_SIZE,
+                INK,
+                0,
+                0,
+                {
+                    bold: true,
+                    width: textSize,
+                    height: textSize,
+                    lineHeight: CELL_FONT_SIZE,
+                    align: HorizontalTextAlignment.CENTER,
+                },
+            );
+            // 徽标贴右上角；格子放不下时按剩余空间缩小，保证不覆盖数字也不越过格线。
+            const badgeRadius = Math.min(
+                BADGE_MAX_RADIUS,
+                Math.max(
+                    6,
+                    (cellSize / 2 - BADGE_GAP - NUMBER_HALF_HEIGHT) / 2,
+                ),
+            );
+            const badgeOffset = cellSize / 2 - BADGE_GAP - badgeRadius;
+            const tickScale = badgeRadius / BADGE_MAX_RADIUS;
             const badge = addNode(
                 node,
                 "badge",
-                30,
-                30,
-                cellSize / 2 - 20,
-                cellSize / 2 - 20,
+                badgeRadius * 2,
+                badgeRadius * 2,
+                badgeOffset,
+                badgeOffset,
             );
             const badgeGraphics = badge.addComponent(Graphics);
             badgeGraphics.fillColor = CHECK_GREEN;
-            badgeGraphics.circle(0, 0, 15);
+            badgeGraphics.circle(0, 0, badgeRadius);
             badgeGraphics.fill();
             badgeGraphics.strokeColor = WHITE;
-            badgeGraphics.lineWidth = 3.5;
+            badgeGraphics.lineWidth = 3.5 * tickScale;
             badgeGraphics.lineCap = Graphics.LineCap.ROUND;
-            badgeGraphics.moveTo(-6, 0);
-            badgeGraphics.lineTo(-2, -6);
-            badgeGraphics.lineTo(7, 5);
+            badgeGraphics.moveTo(-6 * tickScale, 0);
+            badgeGraphics.lineTo(-2 * tickScale, -6 * tickScale);
+            badgeGraphics.lineTo(7 * tickScale, 5 * tickScale);
             badgeGraphics.stroke();
             badge.active = false;
 

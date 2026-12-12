@@ -28,7 +28,12 @@ import {
 } from "./ui-builder.ts";
 import { loadRankView } from "./rank-board.ts";
 import type { RankBoardKind, RankRow } from "./rank-board.ts";
-import { hasOpenDataContext, postRankMessage } from "../platform/wx-rank.ts";
+import { getRankSync } from "../game/rank-sync.ts";
+import {
+    authorizeRankPrivacy,
+    hasOpenDataContext,
+    postRankMessage,
+} from "../platform/wx-rank.ts";
 
 const MUTED = new Color().fromHEX("#6B5E52");
 const SELF_BG = new Color().fromHEX("#FFF1E3");
@@ -51,11 +56,18 @@ const ROW_STEP = 108;
 const MAX_ROWS = 5;
 const SELF_ROW_HEIGHT = 112;
 const SELF_ROW_Y = -316;
-const LIST_AREA_HEIGHT = 540;
-const LIST_AREA_Y = 38;
+const LIST_AREA_HEIGHT = 680;
+const LIST_AREA_Y = -32;
 
 const DIVIDER_Y = -244;
 const CLOSE_Y = -442;
+
+// 打开历史榜前补传本地累计的最长等待时间，超时按已存 KV 读榜。
+const HISTORY_SYNC_TIMEOUT_MS = 2000;
+
+function wait(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 const AVATAR_PALETTES = [
     {
@@ -126,13 +138,6 @@ export class RankDialog extends Dialog {
 
         this.renderBoard();
 
-        const divider = addGraphics(panel, CONTENT_WIDTH, 1, 0, DIVIDER_Y);
-        divider.fillColor = DIVIDER;
-        divider.rect(-HALF_CONTENT, -0.5, CONTENT_WIDTH, 1);
-        divider.fill();
-
-        this.renderSelfRow();
-
         const close = addButton(
             panel,
             "close-button",
@@ -190,7 +195,6 @@ export class RankDialog extends Dialog {
         this.kind = kind;
         this.refreshTabs();
         this.renderBoard();
-        this.renderSelfRow();
     }
 
     private refreshTabs(): void {
@@ -213,19 +217,54 @@ export class RankDialog extends Dialog {
         const panel = this.panel;
         if (panel === null || !panel.isValid) return;
         this.boardNode?.destroy();
+        this.selfRowNode?.destroy();
+        this.selfRowNode = null;
         const board = addNode(panel, "rank-board", 0, 0, 0, 0);
         this.boardNode = board;
-        if (hasOpenDataContext()) {
-            // 好友数据只能由开放数据域读取，主域通过 SubContextView 显示。
-            const list = addNode(
-                board,
-                "rank-open-data",
-                CONTENT_WIDTH,
-                LIST_AREA_HEIGHT,
-                0,
-                LIST_AREA_Y,
-            );
-            list.active = false;
+        // 好友数据只能由开放数据域读取，主域通过 SubContextView 显示。
+        if (hasOpenDataContext()) void this.renderFriendBoard(board);
+        else this.renderLocalBoard(board);
+    }
+
+    private renderLocalBoard(board: Node): void {
+        this.renderLocalSelfRow();
+        const data = loadRankView(this.kind);
+        if (!data.available) {
+            this.addUnavailable(board);
+            return;
+        }
+        data.rows.slice(0, MAX_ROWS).forEach((row, index) => {
+            this.addRow(board, row, ROW_START_Y - index * ROW_STEP, index);
+        });
+    }
+
+    private async renderFriendBoard(board: Node): Promise<void> {
+        const granted = await authorizeRankPrivacy();
+        if (!board.isValid) return;
+        if (!granted) {
+            this.addPrivacyPrompt(board);
+            this.renderLocalSelfRow();
+            return;
+        }
+        // 历史累计由主域上传后才写进 mgrank_total；先补传待上传队列再读榜，
+        // 否则榜上自己的分数会滞后，甚至因分数为 0 整条不显示。
+        if (this.kind === "history") {
+            await Promise.race([
+                getRankSync().flushHistory(),
+                wait(HISTORY_SYNC_TIMEOUT_MS),
+            ]);
+            if (!board.isValid) return;
+        }
+        const list = addNode(
+            board,
+            "rank-open-data",
+            CONTENT_WIDTH,
+            LIST_AREA_HEIGHT,
+            0,
+            LIST_AREA_Y,
+        );
+        list.active = false;
+        try {
             const subContext = list.addComponent(SubContextView);
             subContext.designResolutionSize.set(
                 CONTENT_WIDTH,
@@ -233,31 +272,58 @@ export class RankDialog extends Dialog {
             );
             subContext.fps = 12;
             list.active = true;
-            postRankMessage(
-                this.kind === "week"
-                    ? { action: "show-week" }
-                    : { action: "show-history" },
-            );
+        } catch {
+            // 构建产物缺少 openDataContext 配置时 SubContextView 初始化会抛错，降级为提示。
+            list.destroy();
+            this.addUnavailable(board);
+            this.renderLocalSelfRow();
             return;
         }
-        const data = loadRankView(this.kind);
-        if (data.available) {
-            data.rows.slice(0, MAX_ROWS).forEach((row, index) => {
-                this.addRow(board, row, ROW_START_Y - index * ROW_STEP, index);
-            });
-            return;
-        }
-        this.addUnavailable(board);
+        postRankMessage(
+            this.kind === "week"
+                ? { action: "show-week" }
+                : { action: "show-history" },
+        );
     }
 
-    private renderSelfRow(): void {
+    /** 开放数据域或授权不可用时，仅由主域绘制本地分数，名次保持「—」。 */
+    private renderLocalSelfRow(): void {
         const panel = this.panel;
         if (panel === null || !panel.isValid) return;
         this.selfRowNode?.destroy();
-        this.selfRowNode = this.addSelfRow(
-            panel,
-            loadRankView(this.kind).selfRow,
+        const container = addNode(panel, "local-self-row", 0, 0, 0, 0);
+        this.selfRowNode = container;
+        const divider = addGraphics(container, CONTENT_WIDTH, 1, 0, DIVIDER_Y);
+        divider.fillColor = DIVIDER;
+        divider.rect(-HALF_CONTENT, -0.5, CONTENT_WIDTH, 1);
+        divider.fill();
+        this.addSelfRow(container, loadRankView(this.kind).selfRow);
+    }
+
+    private addPrivacyPrompt(parent: Node): void {
+        addLabel(
+            parent,
+            "好友榜需要同意隐私保护指引后才能查看",
+            34,
+            INK,
+            0,
+            60,
+            { width: 600 },
         );
+        const authorize = addButton(
+            parent,
+            "authorize-button",
+            300,
+            100,
+            0,
+            -60,
+            {
+                radius: 22,
+                fill: ORANGE,
+                onPress: () => this.renderBoard(),
+            },
+        );
+        addLabel(authorize, "去授权", 40, WHITE, 0, 0, { bold: true });
     }
 
     private addUnavailable(parent: Node): void {
@@ -329,7 +395,7 @@ export class RankDialog extends Dialog {
     ): void {
         const palette = AVATAR_PALETTES[paletteIndex % AVATAR_PALETTES.length];
         const rankColor = row.isSelf ? ORANGE : MUTED;
-        addLabel(node, `${row.rank}`, 32, rankColor, -276, 0, {
+        addLabel(node, row.rankText, 32, rankColor, -276, 0, {
             width: 44,
             bold: row.isSelf,
         });

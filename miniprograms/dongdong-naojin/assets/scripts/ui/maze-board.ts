@@ -2,15 +2,19 @@ import { Color, EventTouch, Graphics, Node, UITransform, Vec3 } from "cc";
 import { addGraphics, addNode, WHITE } from "./ui-builder.ts";
 import { MazeGame } from "../mini-games/maze/maze-game.ts";
 import { type Maze, type MazeCell } from "../mini-games/maze/maze.ts";
-
-const CARD_Y = -50;
-const CARD_WIDTH = 662;
-const CARD_HEIGHT = 690;
-const MAZE_HALF = 280;
-const TOP_Y = 230;
-const STATUS_CARD_Y = -499;
-const STATUS_CARD_WIDTH = 662;
-const STATUS_CARD_HEIGHT = 132;
+import {
+    getMazeCellPosition,
+    getMazeCorridorWidth,
+    getMazeSpacing,
+    MAZE_CARD_HEIGHT,
+    MAZE_CARD_WIDTH,
+    MAZE_CARD_Y,
+    MAZE_GRID_HALF,
+    MAZE_GRID_TOP,
+    MAZE_STATUS_CARD_HEIGHT,
+    MAZE_STATUS_CARD_WIDTH,
+    MAZE_STATUS_CARD_Y,
+} from "./maze-layout.ts";
 
 const CARD_BG = new Color().fromHEX("#EFDFC6");
 const CARD_BORDER = new Color().fromHEX("#E3CFAF");
@@ -42,7 +46,7 @@ export class MazeBoard {
         const maze = game.getMaze();
         if (maze === null) throw new Error("maze not loaded");
         this.maze = maze;
-        this.spacing = (MAZE_HALF * 2) / (maze.size - 1);
+        this.spacing = getMazeSpacing(maze.size);
         this.build(parent);
     }
 
@@ -51,30 +55,27 @@ export class MazeBoard {
     }
 
     private cellPosition(cell: MazeCell): { x: number; y: number } {
-        return {
-            x: -MAZE_HALF + cell.x * this.spacing,
-            y: TOP_Y - cell.y * this.spacing,
-        };
+        return getMazeCellPosition(this.maze.size, cell);
     }
 
     private build(parent: Node): void {
         const card = addNode(
             parent,
             "maze-card",
-            CARD_WIDTH,
-            CARD_HEIGHT,
+            MAZE_CARD_WIDTH,
+            MAZE_CARD_HEIGHT,
             0,
-            CARD_Y,
+            MAZE_CARD_Y,
         );
         const cardGraphics = card.addComponent(Graphics);
         cardGraphics.fillColor = CARD_BG;
         cardGraphics.strokeColor = CARD_BORDER;
         cardGraphics.lineWidth = 2;
         cardGraphics.roundRect(
-            -CARD_WIDTH / 2,
-            -CARD_HEIGHT / 2,
-            CARD_WIDTH,
-            CARD_HEIGHT,
+            -MAZE_CARD_WIDTH / 2,
+            -MAZE_CARD_HEIGHT / 2,
+            MAZE_CARD_WIDTH,
+            MAZE_CARD_HEIGHT,
             28,
         );
         cardGraphics.fill();
@@ -94,20 +95,20 @@ export class MazeBoard {
         const status = addNode(
             parent,
             "maze-status",
-            STATUS_CARD_WIDTH,
-            STATUS_CARD_HEIGHT,
+            MAZE_STATUS_CARD_WIDTH,
+            MAZE_STATUS_CARD_HEIGHT,
             0,
-            STATUS_CARD_Y,
+            MAZE_STATUS_CARD_Y,
         );
         const statusGraphics = status.addComponent(Graphics);
         statusGraphics.fillColor = WHITE;
         statusGraphics.strokeColor = CARD_BORDER;
         statusGraphics.lineWidth = 2;
         statusGraphics.roundRect(
-            -STATUS_CARD_WIDTH / 2,
-            -STATUS_CARD_HEIGHT / 2,
-            STATUS_CARD_WIDTH,
-            STATUS_CARD_HEIGHT,
+            -MAZE_STATUS_CARD_WIDTH / 2,
+            -MAZE_STATUS_CARD_HEIGHT / 2,
+            MAZE_STATUS_CARD_WIDTH,
+            MAZE_STATUS_CARD_HEIGHT,
             24,
         );
         statusGraphics.fill();
@@ -125,7 +126,7 @@ export class MazeBoard {
 
     private drawCorridors(graphics: Graphics): void {
         graphics.strokeColor = CORRIDOR;
-        graphics.lineWidth = Math.max(18, this.spacing * 0.66);
+        graphics.lineWidth = getMazeCorridorWidth(this.maze.size);
         graphics.lineCap = Graphics.LineCap.ROUND;
         graphics.lineJoin = Graphics.LineJoin.ROUND;
         for (let y = 0; y < this.maze.size; y += 1) {
@@ -261,12 +262,15 @@ export class MazeBoard {
             0,
             Math.min(
                 size - 1,
-                Math.round((local.x + MAZE_HALF) / this.spacing),
+                Math.round((local.x + MAZE_GRID_HALF) / this.spacing),
             ),
         );
         const y = Math.max(
             0,
-            Math.min(size - 1, Math.round((TOP_Y - local.y) / this.spacing)),
+            Math.min(
+                size - 1,
+                Math.round((MAZE_GRID_TOP - local.y) / this.spacing),
+            ),
         );
         return { x, y };
     }

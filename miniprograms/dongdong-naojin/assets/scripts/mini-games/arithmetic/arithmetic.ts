@@ -14,7 +14,14 @@ export const ARITHMETIC_LIMITS: Record<DifficultyLevel, number> = {
     5: 9,
 };
 
-export const ARITHMETIC_TIME_LIMIT_MS = 45000;
+export const ARITHMETIC_TIME_LIMITS: Record<DifficultyLevel, number> = {
+    1: 120000,
+    2: 110000,
+    3: 100000,
+    4: 90000,
+    5: 70000,
+};
+export const ARITHMETIC_TIME_WARN_MS = 10000;
 export const ARITHMETIC_WRONG_PENALTY_MS = 2000;
 
 function randomInt(random: () => number, min: number, max: number): number {

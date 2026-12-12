@@ -10,7 +10,7 @@ export interface DailyProgressState {
     date: string;
     /** 当前周期难度等级 1～5，每日首次进入重置为 1 */
     cycleLevel: DifficultyLevel;
-    /** 当前周期内已成功通关的玩法 id（去重），集齐 11 种即完成一轮 */
+    /** 当前周期内已成功通关的玩法 id（去重），集齐 13 种即完成一轮 */
     cleared: GameId[];
 }
 
@@ -57,7 +57,7 @@ function createFreshState(date: string): DailyProgressState {
  * - 每日首次进入游戏时，清空本地进度，难度重置为 1（最简单层级）。
  * - 一个周期内难度固定为当前周期等级；成功通关的玩法不再在本轮出现，
  *   下一局从「尚未通关」的玩法中随机选取。
- * - 集齐全部 11 种玩法后，整体难度提升一级（上限 5），开启新一轮循环。
+ * - 集齐全部 13 种玩法后，整体难度提升一级（上限 5），开启新一轮循环。
  * - 仅 success=true 的局计入通关；失败不推进、不清空。
  * - 全部状态保存在本地 StorageManager，不请求远程。
  */
@@ -111,7 +111,7 @@ export class DailyProgressManager {
         return this.load();
     }
 
-    /** 决定下一局玩法与难度；集齐 11 种时自动升轮并持久化。 */
+    /** 决定下一局玩法与难度；集齐 13 种时自动升轮并持久化。 */
     nextChallenge(): DailyChallenge {
         const state = this.load();
         let candidates = GAME_IDS.filter((id) => !state.cleared.includes(id));

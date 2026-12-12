@@ -1,6 +1,10 @@
 import { BaseGame } from "../base-game.ts";
 import type { ScoreInput } from "../../game/score-manager.ts";
-import { COLOR_PLATE_LIMITS, type ColorPlateQuestion } from "./color-plate.ts";
+import {
+    COLOR_PLATE_LIMITS,
+    PLATE_STYLES,
+    type ColorPlateQuestion,
+} from "./color-plate.ts";
 
 export type ColorPlateTapOutcome = "correct" | "wrong" | "ignored";
 
@@ -33,10 +37,15 @@ export class ColorPlateGame extends BaseGame {
             if (!question.options.includes(question.digit)) {
                 throw new Error("color plate options must contain the digit");
             }
+            if (!PLATE_STYLES.includes(question.style)) {
+                throw new Error("color plate style is unknown");
+            }
         });
         this.questions = questions.map((question) => ({
             digit: question.digit,
             options: [...question.options],
+            style: question.style,
+            colors: { ...question.colors },
         }));
         this.index = 0;
         this.failed = false;

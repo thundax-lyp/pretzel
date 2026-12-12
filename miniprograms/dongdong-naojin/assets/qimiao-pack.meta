@@ -1,0 +1,13 @@
+{
+    "ver": "1.2.0",
+    "importer": "directory",
+    "imported": true,
+    "uuid": "d843ba63-b388-487a-bb28-c6d52259d9fc",
+    "files": [],
+    "subMetas": {},
+    "userData": {
+        "isBundle": true,
+        "bundleName": "qimiao-pack",
+        "priority": 1
+    }
+}

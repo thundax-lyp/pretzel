@@ -1,5 +1,6 @@
 import { getRankSync, type RankSync } from "../game/rank-sync.ts";
 import { getBeijingWeekKey } from "../game/rank-score.ts";
+import { formatSelfRank } from "../game/rank-self.ts";
 
 export { getBeijingWeekKey };
 
@@ -12,6 +13,7 @@ export interface RankEntry {
 
 export interface RankRow {
     rank: number;
+    rankText: string;
     name: string;
     scoreText: string;
     avatarText: string;
@@ -39,6 +41,7 @@ export function shortenName(name: string, maxChars: number): string {
 export function buildRankRows(entries: RankEntry[]): RankRow[] {
     return entries.map((entry, index) => ({
         rank: index + 1,
+        rankText: `${index + 1}`,
         name: shortenName(entry.name, 7),
         scoreText: formatScore(entry.score),
         avatarText: Array.from(entry.name)[0] ?? "?",
@@ -46,9 +49,10 @@ export function buildRankRows(entries: RankEntry[]): RankRow[] {
     }));
 }
 
-export function buildSelfRow(score: number, rank: number): RankRow {
+export function buildSelfRow(score: number, rank: number | null): RankRow {
     return {
-        rank,
+        rank: rank ?? 0,
+        rankText: formatSelfRank(rank),
         name: "我",
         scoreText: formatScore(score),
         avatarText: "我",
@@ -57,8 +61,8 @@ export function buildSelfRow(score: number, rank: number): RankRow {
 }
 
 /**
- * 读取排行榜自身数据。
- * 好友列表由开放数据域绘制，主域只提供自己的周榜/历史榜分数。
+ * 读取排行榜本地降级数据。
+ * 好友列表与自身好友名次由开放数据域绘制，本地自身行只显示分数和「—」。
  */
 export function loadRankView(kind: RankBoardKind, sync?: RankSync): RankView {
     const rank = sync ?? getRankSync();
@@ -67,6 +71,6 @@ export function loadRankView(kind: RankBoardKind, sync?: RankSync): RankView {
     return {
         available: false,
         rows: [],
-        selfRow: buildSelfRow(score, 0),
+        selfRow: buildSelfRow(score, null),
     };
 }

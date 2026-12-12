@@ -56,22 +56,31 @@ test("rank rows are numbered from one and keep avatar initial", () => {
     assert.equal(rows.length, 2);
     assert.deepEqual(rows[0], {
         rank: 1,
+        rankText: "1",
         name: "王秀兰",
         scoreText: "1280 分",
         avatarText: "王",
         isSelf: false,
     });
     assert.equal(rows[1].rank, 2);
+    assert.equal(rows[1].rankText, "2");
     assert.equal(rows[1].avatarText, "李");
 });
 
 test("self row marks the local player", () => {
     const row = buildSelfRow(760, 6);
     assert.equal(row.rank, 6);
+    assert.equal(row.rankText, "6");
     assert.equal(row.name, "我");
     assert.equal(row.avatarText, "我");
     assert.equal(row.scoreText, "760 分");
     assert.equal(row.isSelf, true);
+});
+
+test("self row shows a dash when the friend rank is unknown", () => {
+    const row = buildSelfRow(760, null);
+    assert.equal(row.rank, 0);
+    assert.equal(row.rankText, "—");
 });
 
 test("rank view degrades to local score without platform data", () => {

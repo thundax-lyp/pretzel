@@ -1,16 +1,28 @@
 import { BaseGame } from "../base-game.ts";
 import type { ScoreInput } from "../../game/score-manager.ts";
+import type { DifficultyLevel } from "../../data/game-config.ts";
 import { SERIES_TERM_COUNT, type NumberSeries } from "./number-series.ts";
 
 export type SeriesTapOutcome = "correct" | "wrong" | "ignored";
 
-export const SERIES_TIME_LIMIT_MS = 15000;
+/** 难度决定本局倒计时：越难留下的时间越少。 */
+export const SERIES_TIME_LIMITS: Record<DifficultyLevel, number> = {
+    1: 120000,
+    2: 110000,
+    3: 100000,
+    4: 90000,
+    5: 70000,
+};
+
+/** 剩余时间进入该区间时切换为警示样式。 */
+export const SERIES_TIME_WARN_MS = 10000;
 
 export class NumberSeriesGame extends BaseGame {
     private series: NumberSeries | null = null;
     private solved = false;
     private failed = false;
-    private answeredElapsedMs = 0;
+    /** 作答时刻；提交后倒计时停在该值，不再继续减少。 */
+    private answeredAtMs: number | null = null;
 
     loadSeries(series: NumberSeries): void {
         if (series.terms.length !== SERIES_TERM_COUNT) {
@@ -33,7 +45,7 @@ export class NumberSeriesGame extends BaseGame {
         };
         this.solved = false;
         this.failed = false;
-        this.answeredElapsedMs = 0;
+        this.answeredAtMs = null;
         this.correctCount = 0;
         this.totalCount = 0;
         this.errorCount = 0;
@@ -58,10 +70,10 @@ export class NumberSeriesGame extends BaseGame {
         const option = this.series.options[index];
         if (option === undefined) return "ignored";
         this.totalCount += 1;
+        this.answeredAtMs = this.currentElapsedMs();
         if (option === this.series.answer) {
             this.solved = true;
             this.correctCount += 1;
-            this.answeredElapsedMs = this.currentElapsedMs();
             return "correct";
         }
         this.failed = true;
@@ -77,14 +89,20 @@ export class NumberSeriesGame extends BaseGame {
         return this.failed;
     }
 
+    /** 提交后固定在作答时刻，倒计时随之停止；未提交时按当前时间推进。 */
     getRemainingMs(): number {
         if (this.series === null) return 0;
-        return Math.max(0, SERIES_TIME_LIMIT_MS - this.currentElapsedMs());
+        const elapsedMs = this.answeredAtMs ?? this.currentElapsedMs();
+        return Math.max(0, this.timeLimitMs - elapsedMs);
     }
 
     isTimeout(): boolean {
         if (this.series === null) return false;
-        return this.getRemainingMs() <= 0;
+        return this.answeredAtMs === null && this.getRemainingMs() <= 0;
+    }
+
+    getTimeLimitMs(): number {
+        return this.timeLimitMs;
     }
 
     protected buildScoreInput(): ScoreInput {
@@ -96,12 +114,13 @@ export class NumberSeriesGame extends BaseGame {
             errorCount: this.errorCount,
             toleranceLimit: 1,
             timeRule: "reaction",
-            remainingTimeRatio: remaining / SERIES_TIME_LIMIT_MS,
-            averageReactionMs:
-                this.answeredElapsedMs > 0
-                    ? this.answeredElapsedMs
-                    : SERIES_TIME_LIMIT_MS,
+            remainingTimeRatio: remaining / this.timeLimitMs,
+            averageReactionMs: this.answeredAtMs ?? this.timeLimitMs,
             difficulty: this.config.difficulty,
         };
+    }
+
+    private get timeLimitMs(): number {
+        return SERIES_TIME_LIMITS[this.config.difficulty];
     }
 }

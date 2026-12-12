@@ -32,6 +32,7 @@
 
 - [都来动动脑游戏设计](30-designs/DONGDONG-NAOJIN-DESIGN.md)
 - [都来动动脑玩法模块设计](30-designs/DONGDONG-NAOJIN-GAMEPLAY-DESIGN.md)
+- [七秒回忆玩法规约与图片题库](30-designs/DONGDONG-NAOJIN-SEVEN-SECOND-MEMORY-QUESTION-BANK.md)
 
 ### 奇闻之境解谜器
 

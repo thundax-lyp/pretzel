@@ -11,13 +11,14 @@ import {
 import { addLabel, addNode, WHITE } from "./ui-builder.ts";
 import { ArithmeticGame } from "../mini-games/arithmetic/arithmetic-game.ts";
 
-const CARD_Y = 228;
+// 卡片顶边需留在页面计时行（进度条 y=345）下方，否则会盖住倒计时。
+const CARD_Y = 159;
 const CARD_WIDTH = 662;
 const CARD_HEIGHT = 322;
 const OPTION_WIDTH = 322;
 const OPTION_HEIGHT = 214;
 const OPTION_X = [-170, 170];
-const OPTION_Y = [-80, -312];
+const OPTION_Y = [-120, -352];
 const DOT_END_X = 290;
 const DOT_STEP = 24;
 const DOT_Y = 117;

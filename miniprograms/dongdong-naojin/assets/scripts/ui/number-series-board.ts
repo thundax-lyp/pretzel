@@ -2,7 +2,7 @@ import { Color, Graphics, Label, Node, Vec3, tween } from "cc";
 import { addLabel, addNode, WHITE } from "./ui-builder.ts";
 import { NumberSeriesGame } from "../mini-games/series/number-series-game.ts";
 
-const CARD_Y = 228;
+const CARD_Y = 159;
 const CARD_WIDTH = 662;
 const CARD_HEIGHT = 322;
 const CELL_WIDTH = 114;
@@ -12,7 +12,7 @@ const CELL_X = [-268, -134, 0, 134, 268];
 const OPTION_WIDTH = 322;
 const OPTION_HEIGHT = 228;
 const OPTION_X = [-170, 170];
-const OPTION_Y = [-87, -339];
+const OPTION_Y = [-127, -379];
 
 const CARD_BORDER = new Color().fromHEX("#EFE3D2");
 const CELL_BG = new Color().fromHEX("#FCFAF6");

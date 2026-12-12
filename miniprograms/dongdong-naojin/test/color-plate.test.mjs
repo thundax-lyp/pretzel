@@ -2,11 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
     buildColorPlateQuestions,
+    buildPlateColors,
     COLOR_PLATE_LIMITS,
+    colorPlateWarnMs,
     isDigitDot,
-    PLATE_PALETTES,
+    mixPlateColor,
+    PLATE_COLOR_PAIRS,
+    PLATE_STYLES,
 } from "../assets/scripts/mini-games/color-plate/color-plate.ts";
 import { ColorPlateGame } from "../assets/scripts/mini-games/color-plate/color-plate-game.ts";
+import { isTimerUrgent } from "../assets/scripts/ui/timer-display.ts";
 
 function createGame(clock) {
     return new ColorPlateGame(
@@ -15,12 +20,43 @@ function createGame(clock) {
     );
 }
 
+function plateColors() {
+    return buildPlateColors(2, 0);
+}
+
 const SAMPLE = [
     { digit: 5, options: [5, 3, 8, 6] },
     { digit: 3, options: [3, 5, 9, 2] },
     { digit: 8, options: [8, 0, 6, 1] },
     { digit: 6, options: [6, 4, 9, 7] },
-];
+].map((question) => ({
+    ...question,
+    style: "dot",
+    colors: plateColors(),
+}));
+
+function seeded(seed) {
+    let value = seed;
+    return () => {
+        value = (value * 48271) % 2147483647;
+        return value / 2147483647;
+    };
+}
+
+function variantKey(question) {
+    return `${question.style}|${question.colors.base}|${question.colors.target}`;
+}
+
+function channelDistance(from, to) {
+    const channels = (hex) =>
+        [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const left = channels(from);
+    const right = channels(to);
+    return left.reduce(
+        (sum, value, index) => sum + Math.abs(value - right[index]),
+        0,
+    );
+}
 
 test("G08 difficulty tables match the design", () => {
     assert.deepEqual(COLOR_PLATE_LIMITS, {
@@ -32,7 +68,7 @@ test("G08 difficulty tables match the design", () => {
     });
 });
 
-test("question generation keeps digits and options valid", () => {
+test("question generation keeps digits, options and plate variants valid", () => {
     for (const level of [1, 2, 3, 4, 5]) {
         const questions = buildColorPlateQuestions(level, () => 0.37);
         assert.equal(questions.length, COLOR_PLATE_LIMITS[level].questions);
@@ -42,12 +78,53 @@ test("question generation keeps digits and options valid", () => {
             assert.equal(question.options.length, 4);
             assert.equal(new Set(question.options).size, 4);
             assert.ok(question.options.includes(question.digit));
+            assert.ok(PLATE_STYLES.includes(question.style));
+            assert.ok(question.colors.base.startsWith("#"));
+            assert.ok(question.colors.target.startsWith("#"));
         });
     }
     assert.deepEqual(
         buildColorPlateQuestions(3, () => 0.37),
         buildColorPlateQuestions(3, () => 0.37),
     );
+});
+
+test("a round mixes several similar plate styles and palettes", () => {
+    const random = seeded(11);
+    const styles = new Set();
+    const pairs = new Set();
+    for (let round = 0; round < 20; round += 1) {
+        const questions = buildColorPlateQuestions(5, random);
+        questions.forEach((question, index) => {
+            styles.add(question.style);
+            pairs.add(`${question.colors.base}→${question.colors.target}`);
+            if (index > 0) {
+                assert.notEqual(
+                    variantKey(question),
+                    variantKey(questions[index - 1]),
+                );
+            }
+        });
+    }
+    assert.deepEqual([...styles].sort(), [...PLATE_STYLES].sort());
+    assert.equal(pairs.size, PLATE_COLOR_PAIRS.length);
+});
+
+test("target color moves closer to the base as difficulty rises", () => {
+    const levels = [1, 2, 3, 4, 5].map((level) => buildPlateColors(level, 0));
+    const distances = levels.map((colors) =>
+        channelDistance(colors.base, colors.target),
+    );
+    distances.forEach((distance, index) => {
+        if (index === 0) return;
+        assert.ok(
+            distance < distances[index - 1],
+            `level ${index + 1} should be closer than level ${index}`,
+        );
+    });
+    assert.equal(mixPlateColor("#000000", "#FFFFFF", 0), "#000000");
+    assert.equal(mixPlateColor("#000000", "#FFFFFF", 1), "#FFFFFF");
+    assert.equal(mixPlateColor("#000000", "#FFFFFF", 0.5), "#808080");
 });
 
 test("digit dots follow the seven-segment geometry", () => {
@@ -57,12 +134,6 @@ test("digit dots follow the seven-segment geometry", () => {
     assert.equal(isDigitDot(65, -75, 1, 23), true);
     assert.equal(isDigitDot(0, 0, 1, 23), false);
     assert.equal(isDigitDot(200, 200, 8, 23), false);
-});
-
-test("palettes get closer in hue as difficulty rises", () => {
-    assert.equal(PLATE_PALETTES[1].base, "#C9784A");
-    assert.equal(PLATE_PALETTES[1].target, "#7C9B6B");
-    assert.equal(PLATE_PALETTES[5].target, "#B98B66");
 });
 
 test("solving every plate completes the round", () => {
@@ -113,14 +184,34 @@ test("invalid payloads are rejected", () => {
     assert.throws(() => game.loadQuestions([SAMPLE[0]]));
     assert.throws(() =>
         game.loadQuestions([
-            { digit: 5, options: [5, 5, 1, 2] },
+            { ...SAMPLE[0], options: [5, 5, 1, 2] },
             ...SAMPLE.slice(1),
         ]),
     );
     assert.throws(() =>
         game.loadQuestions([
-            { digit: 10, options: [10, 1, 2, 3] },
+            { ...SAMPLE[0], digit: 10, options: [10, 1, 2, 3] },
             ...SAMPLE.slice(1),
         ]),
     );
+    assert.throws(() =>
+        game.loadQuestions([
+            { ...SAMPLE[0], style: "stripe" },
+            ...SAMPLE.slice(1),
+        ]),
+    );
+});
+
+test("the warning covers the last third of every question", () => {
+    const expected = [4200, 3850, 3500, 3150, 2800];
+    [1, 2, 3, 4, 5].forEach((difficulty, index) => {
+        const budget = COLOR_PLATE_LIMITS[difficulty].perQuestionMs;
+        const warnMs = colorPlateWarnMs(budget);
+        assert.equal(warnMs, expected[index]);
+        assert.equal(isTimerUrgent(budget, warnMs), false);
+        assert.equal(isTimerUrgent(warnMs + 1, warnMs), false);
+        assert.equal(isTimerUrgent(warnMs, warnMs), true);
+        assert.equal(isTimerUrgent(0, warnMs), false);
+    });
+    assert.equal(colorPlateWarnMs(2000), 1000);
 });

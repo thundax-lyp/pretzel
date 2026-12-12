@@ -22,6 +22,10 @@ interface WxRankApi {
     }) => void;
     cloud?: WxCloudApi;
     getOpenDataContext?: () => { postMessage(data: unknown): void };
+    requirePrivacyAuthorize?: (options: {
+        success?: () => void;
+        fail?: (error?: unknown) => void;
+    }) => void;
 }
 
 export type RankMessage =
@@ -42,9 +46,21 @@ function getWxRankApi(): WxRankApi | null {
         : null;
 }
 
-/** 主域是否能访问开放数据域（微信小游戏内）。 */
+/** 主域是否能访问开放数据域（微信小游戏内，且 game.json 已配置 openDataContext）。 */
 export function hasOpenDataContext(): boolean {
-    return typeof getWxRankApi()?.getOpenDataContext === "function";
+    const api = getWxRankApi();
+    if (typeof api?.getOpenDataContext !== "function") return false;
+    try {
+        const context = api.getOpenDataContext();
+        return (
+            typeof context === "object" &&
+            context !== null &&
+            typeof context.postMessage === "function"
+        );
+    } catch {
+        // 构建产物未声明 openDataContext 时微信会直接报错，这里按不可用降级。
+        return false;
+    }
 }
 
 /** 主域向开放数据域发送指令；不可用时返回 false。 */
@@ -53,6 +69,38 @@ export function postRankMessage(message: RankMessage): boolean {
     if (context === undefined) return false;
     context.postMessage(message);
     return true;
+}
+
+let privacyGranted = false;
+let privacyRequest: Promise<boolean> | null = null;
+
+/**
+ * 好友关系数据属于隐私接口，需在 MP 后台声明并取得用户同意后才能读取。
+ * 同一运行实例内复用结果，并发调用共用一次授权请求；用户拒绝后可再次调用重试。
+ */
+export function authorizeRankPrivacy(): Promise<boolean> {
+    if (privacyGranted) return Promise.resolve(true);
+    const api = getWxRankApi();
+    if (typeof api?.requirePrivacyAuthorize !== "function") {
+        // 旧基础库没有隐私授权要求，直接放行。
+        return Promise.resolve(true);
+    }
+    if (privacyRequest === null) {
+        privacyRequest = new Promise<boolean>((resolve) => {
+            api.requirePrivacyAuthorize?.({
+                success: () => resolve(true),
+                fail: (error) => {
+                    console.warn("[rank] privacy authorization failed", error);
+                    resolve(false);
+                },
+            });
+        }).then((granted) => {
+            privacyGranted = granted;
+            privacyRequest = null;
+            return granted;
+        });
+    }
+    return privacyRequest;
 }
 
 function readCloudEnv(): string | undefined {

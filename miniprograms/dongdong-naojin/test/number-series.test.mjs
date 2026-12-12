@@ -6,12 +6,13 @@ import {
 } from "../assets/scripts/mini-games/series/number-series.ts";
 import {
     NumberSeriesGame,
-    SERIES_TIME_LIMIT_MS,
+    SERIES_TIME_LIMITS,
+    SERIES_TIME_WARN_MS,
 } from "../assets/scripts/mini-games/series/number-series-game.ts";
 
-function createGame(clock) {
+function createGame(clock, difficulty = 3) {
     return new NumberSeriesGame(
-        { gameId: "G06", difficulty: 3 },
+        { gameId: "G06", difficulty },
         () => clock.value,
     );
 }
@@ -65,6 +66,60 @@ test("series generation is deterministic for an injected random source", () => {
     );
 });
 
+test("each difficulty starts the countdown with its own budget", () => {
+    assert.deepEqual(
+        [1, 2, 3, 4, 5].map((level) => SERIES_TIME_LIMITS[level]),
+        [120000, 110000, 100000, 90000, 70000],
+    );
+    assert.equal(SERIES_TIME_WARN_MS, 10000);
+    for (const difficulty of [1, 2, 3, 4, 5]) {
+        const clock = { value: 500 };
+        const game = createGame(clock, difficulty);
+        game.loadSeries(SAMPLE);
+        game.start();
+        const limit = SERIES_TIME_LIMITS[difficulty];
+        assert.equal(game.getTimeLimitMs(), limit);
+        assert.equal(game.getRemainingMs(), limit);
+        clock.value += 2500;
+        assert.equal(game.getRemainingMs(), limit - 2500);
+    }
+});
+
+test("submitting an answer stops the countdown at that moment", () => {
+    const clock = { value: 0 };
+    const game = createGame(clock, 1);
+    game.loadSeries(SAMPLE);
+    game.start();
+    clock.value += 3000;
+    assert.equal(
+        game.tapOption(SAMPLE.options.indexOf(SAMPLE.answer)),
+        "correct",
+    );
+    const frozen = game.getRemainingMs();
+    assert.equal(frozen, 117000);
+    clock.value += 90000;
+    assert.equal(game.getRemainingMs(), frozen);
+    assert.equal(game.isTimeout(), false);
+    assert.equal(game.finish().success, true);
+});
+
+test("a wrong answer also stops the countdown", () => {
+    const clock = { value: 0 };
+    const game = createGame(clock, 2);
+    game.loadSeries(SAMPLE);
+    game.start();
+    clock.value += 4000;
+    const wrong = SAMPLE.options.findIndex(
+        (option) => option !== SAMPLE.answer,
+    );
+    assert.equal(game.tapOption(wrong), "wrong");
+    assert.equal(game.getRemainingMs(), 106000);
+    clock.value += 60000;
+    assert.equal(game.getRemainingMs(), 106000);
+    assert.equal(game.isTimeout(), false);
+    assert.equal(game.finish().score, 0);
+});
+
 test("picking the right option solves the round", () => {
     const clock = { value: 1000 };
     const game = createGame(clock);
@@ -94,11 +149,15 @@ test("a wrong option ends the round with zero score", () => {
 
 test("timeout ends the round and taps stop counting", () => {
     const clock = { value: 1000 };
-    const game = createGame(clock);
+    const game = createGame(clock, 2);
     game.loadSeries(SAMPLE);
     game.start();
-    clock.value = 1000 + SERIES_TIME_LIMIT_MS + 1;
+    clock.value += SERIES_TIME_LIMITS[2] - 1;
+    assert.equal(game.getRemainingMs(), 1);
+    assert.equal(game.isTimeout(), false);
+    clock.value += 1;
     assert.equal(game.getRemainingMs(), 0);
+    assert.equal(game.isTimeout(), true);
     assert.equal(game.tapOption(0), "ignored");
     assert.equal(game.finish().score, 0);
 });
