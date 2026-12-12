@@ -2,7 +2,7 @@ import { BaseGame } from "../base-game.ts";
 import type { ScoreInput } from "../../game/score-manager.ts";
 import {
     ARITHMETIC_LIMITS,
-    ARITHMETIC_TIME_LIMIT_MS,
+    ARITHMETIC_TIME_LIMITS,
     ARITHMETIC_WRONG_PENALTY_MS,
     type ArithmeticQuestion,
 } from "./arithmetic.ts";
@@ -16,6 +16,8 @@ export class ArithmeticGame extends BaseGame {
     private index = 0;
     private penaltyMs = 0;
     private solved = false;
+    /** 答完全部题目的时刻；此后倒计时停住，不再继续减少。 */
+    private solvedAtMs: number | null = null;
 
     loadQuestions(questions: ArithmeticQuestion[]): void {
         const expected = ARITHMETIC_LIMITS[this.config.difficulty];
@@ -42,6 +44,7 @@ export class ArithmeticGame extends BaseGame {
         this.index = 0;
         this.penaltyMs = 0;
         this.solved = false;
+        this.solvedAtMs = null;
         this.correctCount = 0;
         this.totalCount = 0;
         this.errorCount = 0;
@@ -94,7 +97,10 @@ export class ArithmeticGame extends BaseGame {
             this.results.push("wrong");
         }
         this.index += 1;
-        if (this.index >= this.questions.length) this.solved = true;
+        if (this.index >= this.questions.length) {
+            this.solved = true;
+            this.solvedAtMs = this.currentElapsedMs();
+        }
         return correct ? "correct" : "wrong";
     }
 
@@ -102,16 +108,18 @@ export class ArithmeticGame extends BaseGame {
         return this.solved;
     }
 
+    getTimeLimitMs(): number {
+        return this.timeLimitMs;
+    }
+
     getRemainingMs(): number {
         if (this.questions.length === 0) return 0;
-        return Math.max(
-            0,
-            ARITHMETIC_TIME_LIMIT_MS - this.currentElapsedMs() - this.penaltyMs,
-        );
+        const elapsedMs = this.solvedAtMs ?? this.currentElapsedMs();
+        return Math.max(0, this.timeLimitMs - elapsedMs - this.penaltyMs);
     }
 
     isTimeout(): boolean {
-        if (this.questions.length === 0) return false;
+        if (this.questions.length === 0 || this.solved) return false;
         return this.getRemainingMs() <= 0;
     }
 
@@ -124,9 +132,13 @@ export class ArithmeticGame extends BaseGame {
             errorCount: this.errorCount,
             toleranceLimit: Math.max(1, this.questions.length),
             timeRule: "timed",
-            remainingTimeRatio: remaining / ARITHMETIC_TIME_LIMIT_MS,
+            remainingTimeRatio: remaining / this.timeLimitMs,
             averageReactionMs: 0,
             difficulty: this.config.difficulty,
         };
+    }
+
+    private get timeLimitMs(): number {
+        return ARITHMETIC_TIME_LIMITS[this.config.difficulty];
     }
 }

@@ -27,7 +27,11 @@ import {
 import { drawSprout, drawTrophy } from "./icons.ts";
 import { loadRankView } from "./rank-board.ts";
 import type { RankRow } from "./rank-board.ts";
-import { hasOpenDataContext, postRankMessage } from "../platform/wx-rank.ts";
+import {
+    authorizeRankPrivacy,
+    hasOpenDataContext,
+    postRankMessage,
+} from "../platform/wx-rank.ts";
 import type { GameResult } from "../data/game-config.ts";
 
 const MUTED = new Color().fromHEX("#8A7560");
@@ -79,6 +83,9 @@ export class ResultDialog extends Dialog {
     private readonly host: Node;
     private readonly config: ResultDialogOptions;
     private container: Node | null = null;
+    private panel: Node | null = null;
+    private previewNode: Node | null = null;
+    private previewReleased = false;
 
     constructor(host: Node, options: ResultDialogOptions) {
         super({ closeOnMaskTap: false });
@@ -100,6 +107,7 @@ export class ResultDialog extends Dialog {
             PANEL_BORDER,
         );
         playDialogIn(panel);
+        this.panel = panel;
         if (this.config.errorMessage !== undefined) {
             this.paintError(panel, this.config.errorMessage);
             return;
@@ -110,6 +118,9 @@ export class ResultDialog extends Dialog {
     protected onClose(): void {
         const container = this.container;
         this.container = null;
+        this.panel = null;
+        this.previewNode = null;
+        this.previewReleased = false;
         if (!container) return;
         playDialogOut(container, "result-panel", () => undefined);
     }
@@ -227,20 +238,22 @@ export class ResultDialog extends Dialog {
     }
 
     private paintLeaderboard(panel: Node): void {
+        void this.paintRankList(panel);
+    }
+
+    private async paintRankList(panel: Node): Promise<void> {
         const view = loadRankView("week");
-        if (hasOpenDataContext()) {
+        // 好友关系数据需要用户同意隐私保护指引后才能读取。
+        if (hasOpenDataContext() && (await authorizeRankPrivacy())) {
+            if (!panel.isValid) return;
             this.paintPreviewHeader(panel);
-            const list = addNode(panel, "rank-preview", 588, 228, 0, -104);
-            list.active = false;
-            const subContext = list.addComponent(SubContextView);
-            subContext.designResolutionSize.set(588, 228);
-            subContext.fps = 12;
-            list.active = true;
-            postRankMessage({ action: "show-preview" });
-            this.paintSelfRow(panel, view.selfRow);
-            this.paintRankLink(panel);
-            return;
+            if (this.createRankPreview(panel)) {
+                this.paintSelfRow(panel, view.selfRow);
+                this.paintRankLink(panel);
+                return;
+            }
         }
+        if (!panel.isValid) return;
         if (!view.available) {
             addLabel(panel, "好友排行暂不可用", 30, MUTED, 0, -90, {
                 width: 480,
@@ -280,6 +293,41 @@ export class ResultDialog extends Dialog {
 
         this.paintSelfRow(panel, view.selfRow);
         this.paintRankLink(panel);
+    }
+
+    /** 创建好友榜预览视图；失败时返回 false，由调用方降级为本地数据。 */
+    private createRankPreview(panel: Node): boolean {
+        const list = addNode(panel, "rank-preview", 588, 228, 0, -104);
+        list.active = false;
+        try {
+            const subContext = list.addComponent(SubContextView);
+            subContext.designResolutionSize.set(588, 228);
+            subContext.fps = 12;
+            list.active = true;
+        } catch {
+            list.destroy();
+            return false;
+        }
+        this.previewNode = list;
+        postRankMessage({ action: "show-preview" });
+        return true;
+    }
+
+    /** 微信只有一张共享画布，打开好友排行榜前必须先释放预览视图。 */
+    suspendRankPreview(): void {
+        if (this.previewNode === null) return;
+        this.previewNode.destroy();
+        this.previewNode = null;
+        this.previewReleased = true;
+    }
+
+    /** 排行榜关闭后重建预览并重新请求，避免结算页停在排行模式或被压扁。 */
+    resumeRankPreview(): void {
+        const panel = this.panel;
+        if (!this.previewReleased || panel === null || !panel.isValid) return;
+        this.previewReleased = false;
+        if (!hasOpenDataContext()) return;
+        this.createRankPreview(panel);
     }
 
     private paintTopRow(panel: Node, row: RankRow, index: number): void {

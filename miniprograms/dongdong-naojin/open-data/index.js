@@ -2,15 +2,30 @@
 // 主域通过 wx.getOpenDataContext().postMessage 发送 show-week / show-history / show-preview。
 const WEEK_KEY = "mgrank";
 const TOTAL_KEY = "mgrank_total";
+const SELF_KEY = "mgrank_self";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_ROWS = 5;
+// 好友读取失败后的重试次数与间隔：弱网或并发被拒时保留加载态再试，避免直接显示失败。
+const RANKING_RETRIES = 2;
+const RANKING_RETRY_DELAY_MS = 350;
+// 等待本机周榜写分的最长时间；写分卡住时仍按已存数据读榜。
+const WRITE_WAIT_MS = 1500;
+// 隐私授权未完成时重试没有意义：这些错误码分别对应用户未同意、未声明该项信息、后台未声明任何信息。
+const PRIVACY_ERRNOS = [104, 112, 1000, 1025, 1026];
 
 let mode = "week";
 let status = "loading";
+let privacyBlocked = false;
 let entries = [];
 let requestId = 0;
 let weeklyQueue = Promise.resolve();
+let rankingQueue = Promise.resolve();
+let redrawTimer = null;
+let redrawAttempts = 0;
 const avatars = new Map();
+// 画布由主域 SubContextView 创建，首帧前宽高可能还是 0；此时最多重绘 20 次（约 2 秒）。
+const REDRAW_DELAY_MS = 100;
+const REDRAW_LIMIT = 20;
 
 function weekStart(timestampMs) {
     const date = new Date(timestampMs + 8 * 60 * 60 * 1000);
@@ -95,7 +110,40 @@ async function submitWeekly({
             fail: reject,
         });
     });
-    if (mode !== "history" && requestId > 0) requestRanking();
+}
+
+let publishedSelfRank = "";
+
+function weekKey(now = Date.now()) {
+    const date = new Date(weekStart(now) + 8 * 60 * 60 * 1000);
+    const month = `${date.getUTCMonth() + 1}`.padStart(2, "0");
+    const day = `${date.getUTCDate()}`.padStart(2, "0");
+    return `${date.getUTCFullYear()}-${month}-${day}`;
+}
+
+// 主域拿不到好友名次，这里把「我」的名次回写到本机 KV，供底部固定栏展示。
+function publishSelfRank() {
+    // 结算预览只取前三名，算不出完整名次，不覆盖上次的有效结果。
+    if (mode === "preview") return;
+    if (typeof wx.setUserCloudStorage !== "function") return;
+    try {
+        const index = entries.findIndex((entry) => entry.self);
+        // 没识别出自己时保留上次有效名次，避免覆盖成 0。
+        if (index < 0) return;
+        const payload = JSON.stringify({
+            mode,
+            rank: index + 1,
+            week: weekKey(),
+        });
+        if (payload === publishedSelfRank) return;
+        publishedSelfRank = payload;
+        wx.setUserCloudStorage({
+            KVDataList: [{ key: SELF_KEY, value: payload }],
+            fail: (error) => warn("publish self rank failed", error),
+        });
+    } catch (error) {
+        warn("publish self rank threw", error);
+    }
 }
 
 function readWeekly(values) {
@@ -115,7 +163,9 @@ function readTotal(values) {
 
 function toEntries(data, history) {
     return data
+        .filter((entry) => typeof entry === "object" && entry !== null)
         .map((entry) => ({
+            id: entry.openid ?? entry.openId,
             name: entry.nickname || "微信玩家",
             avatar: entry.avatarUrl,
             self: entry.isSelfUser === true,
@@ -127,25 +177,149 @@ function toEntries(data, history) {
         .sort((a, b) => b.score - a.score);
 }
 
-function requestRanking() {
-    const history = mode === "history";
-    const version = ++requestId;
-    status = "loading";
-    draw();
-    wx.getFriendCloudStorage({
-        keyList: [history ? TOTAL_KEY : WEEK_KEY],
-        success: ({ data }) => {
+// isSelfUser 在部分基础库的返回体里不存在，此时用自己 openId 或资料兜底识别。
+function readSelfInfo() {
+    return new Promise((resolve) => {
+        if (typeof wx.getUserInfo !== "function") {
+            resolve(null);
+            return;
+        }
+        try {
+            wx.getUserInfo({
+                openIdList: ["selfOpenId"],
+                success: ({ data } = {}) =>
+                    resolve(Array.isArray(data) ? (data[0] ?? null) : null),
+                fail: () => resolve(null),
+            });
+        } catch {
+            resolve(null);
+        }
+    });
+}
+
+function markSelf(list, info) {
+    if (typeof info !== "object" || info === null) return;
+    const openId = info.openId ?? info.openid;
+    if (openId) {
+        const matched = list.find((entry) => entry.id === openId);
+        if (matched !== undefined) {
+            matched.self = true;
+            return;
+        }
+    }
+    const name = info.nickName ?? info.nickname;
+    if (!info.avatarUrl || !name) return;
+    const matches = list.filter(
+        (entry) => entry.avatar === info.avatarUrl && entry.name === name,
+    );
+    if (matches.length === 1) matches[0].self = true;
+}
+
+async function settleEntries(data, history, version) {
+    try {
+        if (version !== requestId) return;
+        const list = toEntries(data, history);
+        if (list.length > 0 && !list.some((entry) => entry.self)) {
+            const info = await readSelfInfo();
             if (version !== requestId) return;
-            status = "ready";
-            entries = toEntries(data ?? [], history);
-            draw();
-        },
-        fail: () => {
-            if (version !== requestId) return;
+            markSelf(list, info);
+        }
+        status = "ready";
+        privacyBlocked = false;
+        entries = list;
+        draw();
+        publishSelfRank();
+    } catch {
+        // 单条数据异常或画布不可用都不能卡住队列，否则后续打开会一直空白。
+        if (version === requestId) {
             status = "failed";
             draw();
-        },
+        }
+    }
+}
+
+function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function warn(...args) {
+    if (typeof console !== "object" || console === null) return;
+    if (typeof console.warn !== "function") return;
+    console.warn("[rank]", ...args);
+}
+
+function isPrivacyError(error) {
+    if (typeof error !== "object" || error === null) return false;
+    if (PRIVACY_ERRNOS.includes(error.errno)) return true;
+    return typeof error.errMsg === "string" && error.errMsg.includes("privacy");
+}
+
+function fetchFriends(history, version, retries) {
+    return new Promise((resolve) => {
+        if (typeof wx.getFriendCloudStorage !== "function") {
+            warn("getFriendCloudStorage is unavailable in this environment");
+            status = "failed";
+            draw();
+            resolve();
+            return;
+        }
+        wx.getFriendCloudStorage({
+            keyList: [history ? TOTAL_KEY : WEEK_KEY],
+            success: ({ data } = {}) => {
+                // 识别自己可能需要一次异步 getUserInfo，完成后再结束本次读取。
+                void settleEntries(
+                    Array.isArray(data) ? data : [],
+                    history,
+                    version,
+                ).finally(resolve);
+            },
+            fail: (error) => {
+                warn("getFriendCloudStorage failed", error);
+                if (version !== requestId) {
+                    resolve();
+                    return;
+                }
+                if (isPrivacyError(error)) {
+                    // 隐私授权失败由主域负责再次申请，这里直接提示，不再重试。
+                    privacyBlocked = true;
+                    status = "failed";
+                    draw();
+                    resolve();
+                    return;
+                }
+                if (retries > 0) {
+                    setTimeout(
+                        () =>
+                            resolve(
+                                fetchFriends(history, version, retries - 1),
+                            ),
+                        RANKING_RETRY_DELAY_MS,
+                    );
+                    return;
+                }
+                status = "failed";
+                draw();
+                resolve();
+            },
+        });
     });
+}
+
+// 开放数据域同时只允许一个 getFriendCloudStorage 在飞，否则后到的调用直接失败；
+// 因此所有展示请求串行执行，只保留最新版本的结果，旧请求返回后直接丢弃。
+function requestRanking(version) {
+    rankingQueue = rankingQueue
+        .then(() => {
+            if (version !== requestId) return;
+            return fetchFriends(mode === "history", version, RANKING_RETRIES);
+        })
+        .catch(() => {
+            if (version === requestId) {
+                status = "failed";
+                draw();
+            }
+        });
+    return rankingQueue;
 }
 
 function roundRect(context, x, y, width, height, radius) {
@@ -198,13 +372,32 @@ function drawText(text, x, y, size, align, color, bold) {
     context.fillText(text, x, y);
 }
 
+function scheduleRedraw() {
+    if (redrawTimer !== null || redrawAttempts >= REDRAW_LIMIT) return;
+    redrawAttempts += 1;
+    redrawTimer = setTimeout(() => {
+        redrawTimer = null;
+        draw();
+    }, REDRAW_DELAY_MS);
+}
+
 function draw() {
-    const canvas = wx.getSharedCanvas();
+    let canvas = null;
+    try {
+        canvas = wx.getSharedCanvas();
+    } catch {
+        canvas = null;
+    }
+    const width = canvas === null ? 0 : canvas.width;
+    const height = canvas === null ? 0 : canvas.height;
+    // 画布尺寸由主域 SubContextView 决定，首帧前可能仍为 0，此时延时重绘而不是直接放弃。
+    if (!(width > 0) || !(height > 0)) {
+        scheduleRedraw();
+        return;
+    }
+    redrawAttempts = 0;
     const context = canvas.getContext("2d");
-    const width = canvas.width;
-    const height = canvas.height;
     context.clearRect(0, 0, width, height);
-    if (width <= 0 || height <= 0) return;
 
     if (status === "loading") {
         drawText(
@@ -219,8 +412,13 @@ function draw() {
         return;
     }
     if (status === "failed") {
+        const text = privacyBlocked
+            ? "需要同意隐私授权后查看好友榜"
+            : mode === "preview"
+              ? "排行加载失败"
+              : "加载失败，请重新打开";
         drawText(
-            mode === "preview" ? "排行加载失败" : "加载失败，请重新打开",
+            text,
             width / 2,
             height / 2,
             height * 0.09,
@@ -311,6 +509,20 @@ function draw() {
     });
 }
 
+function showRanking(nextMode) {
+    mode = nextMode;
+    const version = ++requestId;
+    status = "loading";
+    privacyBlocked = false;
+    redrawAttempts = 0;
+    draw();
+    // 打开榜单前等待已接收的周榜写分，避免重复进入时读回旧成绩；
+    // 写分在弱网卡住时按超时继续读榜，不让榜单停在加载态。
+    void Promise.race([weeklyQueue, wait(WRITE_WAIT_MS)]).then(() => {
+        if (version === requestId) requestRanking(version);
+    });
+}
+
 wx.onMessage((message) => {
     const action = message?.action;
     if (action === "sync-week") {
@@ -320,13 +532,10 @@ wx.onMessage((message) => {
                 // 下次主域发送本机累计时重试。
             });
     } else if (action === "show-week") {
-        mode = "week";
-        requestRanking();
+        showRanking("week");
     } else if (action === "show-history") {
-        mode = "history";
-        requestRanking();
+        showRanking("history");
     } else if (action === "show-preview") {
-        mode = "preview";
-        requestRanking();
+        showRanking("preview");
     }
 });

@@ -80,7 +80,7 @@ test("stability ratio caps at tolerance limit", () => {
     assert.equal(ScoreManager.stabilityRatio(9, 5), 0);
 });
 
-test("all twelve games have a time rule", () => {
+test("all thirteen games have a time rule", () => {
     const ids = [
         "G01",
         "G02",
@@ -94,8 +94,9 @@ test("all twelve games have a time rule", () => {
         "G10",
         "G11",
         "G12",
+        "G13",
     ];
-    assert.equal(Object.keys(GAME_TIME_RULES).length, 12);
+    assert.equal(Object.keys(GAME_TIME_RULES).length, 13);
     for (const id of ids) {
         assert.ok(
             ["timed", "reaction", "precision"].includes(GAME_TIME_RULES[id]),

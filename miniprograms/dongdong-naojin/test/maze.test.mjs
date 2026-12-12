@@ -7,6 +7,21 @@ import {
     MAZE_LIMITS,
 } from "../assets/scripts/mini-games/maze/maze.ts";
 import { MazeGame } from "../assets/scripts/mini-games/maze/maze-game.ts";
+import {
+    computePageScale,
+    PAGE_CONTENT_WIDTH,
+    PAGE_SIDE_MARGIN,
+} from "../assets/scripts/ui/dialog-fit.ts";
+import {
+    getMazeCellPosition,
+    getMazeCorridorWidth,
+    MAZE_CARD_HEIGHT,
+    MAZE_CARD_WIDTH,
+    MAZE_CARD_Y,
+    MAZE_GRID_HALF,
+    MAZE_STATUS_CARD_HEIGHT,
+    MAZE_STATUS_CARD_Y,
+} from "../assets/scripts/ui/maze-layout.ts";
 
 function createGame(difficulty, clock) {
     return new MazeGame({ gameId: "G10", difficulty }, () => clock.value);
@@ -142,4 +157,65 @@ test("maze payloads with the wrong size are rejected", () => {
     const game = createGame(1, { value: 0 });
     assert.throws(() => game.loadMaze(generateMaze(6, () => 0.42)));
     assert.throws(() => game.loadMaze({ size: 5, right: [], down: [] }));
+});
+
+test("maze drawings and touch targets stay inside the card at every difficulty", () => {
+    for (const level of [1, 2, 3, 4, 5]) {
+        const size = MAZE_LIMITS[level].size;
+        const start = getMazeCellPosition(size, { x: 0, y: 0 });
+        const goal = getMazeCellPosition(size, {
+            x: size - 1,
+            y: size - 1,
+        });
+        const corridorRadius = getMazeCorridorWidth(size) / 2;
+        const bounds = {
+            left: Math.min(
+                -MAZE_GRID_HALF - corridorRadius,
+                start.x - 32,
+                goal.x - 37,
+            ),
+            right: Math.max(
+                MAZE_GRID_HALF + corridorRadius,
+                start.x + 32,
+                goal.x + 37,
+            ),
+            top: Math.max(start.y + corridorRadius, start.y + 32),
+            bottom: Math.min(goal.y - corridorRadius, goal.y - 36),
+        };
+
+        assert.equal((start.y + goal.y) / 2, 0);
+        assert.ok(bounds.left >= -MAZE_CARD_WIDTH / 2);
+        assert.ok(bounds.right <= MAZE_CARD_WIDTH / 2);
+        assert.ok(bounds.top <= MAZE_CARD_HEIGHT / 2);
+        assert.ok(bounds.bottom >= -MAZE_CARD_HEIGHT / 2);
+    }
+});
+
+test("maze and status panels fit common viewport sizes without scrolling", () => {
+    const cardBottom = MAZE_CARD_Y - MAZE_CARD_HEIGHT / 2;
+    const statusTop = MAZE_STATUS_CARD_Y + MAZE_STATUS_CARD_HEIGHT / 2;
+    const statusBottom = MAZE_STATUS_CARD_Y - MAZE_STATUS_CARD_HEIGHT / 2;
+    assert.ok(cardBottom > statusTop);
+
+    for (const [windowWidth, windowHeight] of [
+        [320, 568],
+        [375, 667],
+        [390, 844],
+        [414, 896],
+        [472, 1024],
+        [768, 1024],
+        [1024, 768],
+    ]) {
+        const visibleHeight = 1334;
+        const visibleWidth = (visibleHeight * windowWidth) / windowHeight;
+        const scale = computePageScale(PAGE_CONTENT_WIDTH, visibleWidth);
+        assert.ok(
+            MAZE_CARD_WIDTH * scale <=
+                visibleWidth - PAGE_SIDE_MARGIN * 2 + 1e-6,
+        );
+        assert.ok(statusBottom * scale >= -visibleHeight / 2);
+        assert.ok(
+            (MAZE_CARD_Y + MAZE_CARD_HEIGHT / 2) * scale < visibleHeight / 2,
+        );
+    }
 });

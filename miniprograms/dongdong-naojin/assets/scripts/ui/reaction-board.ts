@@ -108,7 +108,7 @@ export class ReactionBoard {
         this.subtitle = addLabel(
             parent,
             "在屏幕任意位置点击",
-            30,
+            60,
             SUBTLE_WHITE,
             0,
             CENTER_Y - 40,
@@ -190,7 +190,7 @@ export class ReactionBoard {
         this.phase = "waiting";
         this.drawCircle(RED);
         if (this.headline !== null) this.headline.string = "等待…";
-        if (this.subtitle !== null) this.subtitle.string = "变绿后立即点击";
+        if (this.subtitle !== null) this.subtitle.string = "后立即点击";
         this.callbacks.onRoundLabel(
             `第 ${this.game.getRoundIndex()} 轮 / 共 ${REACTION_ROUNDS} 轮`,
         );

@@ -20,7 +20,10 @@ import { buildFlightTimeline } from "./word-recall-timeline.ts";
 
 const STRIP_Y = 281;
 const STRIP_HEIGHT = 72;
-const STRIP_TEXT_HEIGHT = 40;
+// RichText 从行盒顶部开始排版，行高大于字号时字形会整体偏上；
+// 让行高与字号一致，文字才能在 72 高的胶囊里真正上下居中。
+const STRIP_FONT_SIZE = 32;
+const STRIP_TEXT_HEIGHT = STRIP_FONT_SIZE;
 const CARD_HEIGHT = 190;
 const CARD_Y = [134, -72, -278];
 const COUNTER_Y = -408;
@@ -125,7 +128,7 @@ export class WordRecallBoard {
         );
         stripGraphics.fill();
         stripGraphics.stroke();
-        // RichText 按节点顶部排版，单独用行高节点承载，保证文字在胶囊内垂直居中。
+        // RichText 按节点顶部排版，行高与字号一致时才与节点中心对齐。
         const stripText = addNode(
             strip,
             "word-strip-text",
@@ -136,8 +139,8 @@ export class WordRecallBoard {
         );
         this.strip = stripText.addComponent(RichText);
         this.strip.horizontalAlign = HorizontalTextAlignment.CENTER;
-        this.strip.fontSize = 32;
-        this.strip.lineHeight = 40;
+        this.strip.fontSize = STRIP_FONT_SIZE;
+        this.strip.lineHeight = STRIP_TEXT_HEIGHT;
 
         this.memoryLayer = addNode(parent, "animal-memory-layer", 0, 0, 0, 0);
         this.optionLayer = addNode(parent, "word-option-layer", 0, 0, 0, 0);

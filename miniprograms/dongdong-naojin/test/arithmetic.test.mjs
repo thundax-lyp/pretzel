@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
     ARITHMETIC_LIMITS,
-    ARITHMETIC_TIME_LIMIT_MS,
+    ARITHMETIC_TIME_LIMITS,
+    ARITHMETIC_TIME_WARN_MS,
     ARITHMETIC_WRONG_PENALTY_MS,
     buildArithmeticQuestions,
 } from "../assets/scripts/mini-games/arithmetic/arithmetic.ts";
@@ -138,13 +139,72 @@ test("finishing every question wrong still fails the round", () => {
     assert.equal(result.score, 0);
 });
 
+test("each difficulty starts the countdown with its own budget", () => {
+    assert.deepEqual(
+        [1, 2, 3, 4, 5].map((level) => ARITHMETIC_TIME_LIMITS[level]),
+        [120000, 110000, 100000, 90000, 70000],
+    );
+    assert.equal(ARITHMETIC_TIME_WARN_MS, 10000);
+    for (const difficulty of [1, 2, 3, 4, 5]) {
+        const clock = { value: 2000 };
+        const game = createGame(difficulty, clock);
+        game.loadQuestions(buildArithmeticQuestions(difficulty, () => 0.3));
+        game.start();
+        const limit = ARITHMETIC_TIME_LIMITS[difficulty];
+        assert.equal(game.getTimeLimitMs(), limit);
+        assert.equal(game.getRemainingMs(), limit);
+        clock.value += 1500;
+        assert.equal(game.getRemainingMs(), limit - 1500);
+    }
+});
+
+test("finishing every question stops the countdown", () => {
+    const clock = { value: 0 };
+    const game = createGame(2, clock);
+    const questions = buildArithmeticQuestions(2, () => 0.3);
+    game.loadQuestions(questions);
+    game.start();
+    for (const question of questions) {
+        clock.value += 2000;
+        game.tapOption(question.options.indexOf(question.answer));
+    }
+    assert.equal(game.isSolved(), true);
+    const frozen = game.getRemainingMs();
+    assert.equal(frozen, ARITHMETIC_TIME_LIMITS[2] - 2000 * questions.length);
+    clock.value += 60000;
+    assert.equal(game.getRemainingMs(), frozen);
+    assert.equal(game.isTimeout(), false);
+    assert.equal(game.finish().success, true);
+});
+
+test("the countdown keeps a two-second penalty per wrong answer", () => {
+    const clock = { value: 0 };
+    const game = createGame(1, clock);
+    game.loadQuestions(buildArithmeticQuestions(1, () => 0.3));
+    game.start();
+    clock.value += 3000;
+    const current = game.getQuestion();
+    const wrong = current.options.findIndex(
+        (option) => option !== current.answer,
+    );
+    game.tapOption(wrong);
+    assert.equal(
+        game.getRemainingMs(),
+        ARITHMETIC_TIME_LIMITS[1] - 3000 - ARITHMETIC_WRONG_PENALTY_MS,
+    );
+});
+
 test("timeout ends the round and taps stop counting", () => {
     const clock = { value: 1000 };
     const game = createGame(1, clock);
     game.loadQuestions(buildArithmeticQuestions(1, () => 0.3));
     game.start();
-    clock.value = 1000 + ARITHMETIC_TIME_LIMIT_MS + 1;
+    clock.value += ARITHMETIC_TIME_LIMITS[1] - 1;
+    assert.equal(game.getRemainingMs(), 1);
+    assert.equal(game.isTimeout(), false);
+    clock.value += 1;
     assert.equal(game.getRemainingMs(), 0);
+    assert.equal(game.isTimeout(), true);
     assert.equal(game.tapOption(0), "ignored");
     assert.equal(game.finish().score, 0);
 });

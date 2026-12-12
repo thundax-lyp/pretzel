@@ -2,13 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// 构建后将找不同 Bundle 转为微信小游戏分包，降低主包体积。
+// 构建后将玩法图片 Bundle 转为微信小游戏分包，降低主包体积。
 // 用法：Cocos 构建 wechatgame 后执行 node scripts/pack-wechat-subpackages.mjs
 const project = fileURLToPath(new URL("../", import.meta.url));
 const output = path.resolve(
     process.argv[2] ?? path.join(project, "build", "wechatgame"),
 );
-const bundles = ["fd-pack-a", "fd-pack-b"];
+const bundles = ["fd-pack-a", "fd-pack-b", "qimiao-pack"];
 const mainLimit = 4_000_000;
 const totalLimit = 30_000_000;
 

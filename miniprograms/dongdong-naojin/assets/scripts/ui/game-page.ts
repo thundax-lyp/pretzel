@@ -56,12 +56,14 @@ import {
 import { ReactionBoard } from "./reaction-board.ts";
 import {
     NumberSeriesGame,
-    SERIES_TIME_LIMIT_MS,
+    SERIES_TIME_LIMITS,
+    SERIES_TIME_WARN_MS,
 } from "../mini-games/series/number-series-game.ts";
 import { buildNumberSeries } from "../mini-games/series/number-series.ts";
 import { NumberSeriesBoard } from "./number-series-board.ts";
 import {
-    ARITHMETIC_TIME_LIMIT_MS,
+    ARITHMETIC_TIME_LIMITS,
+    ARITHMETIC_TIME_WARN_MS,
     buildArithmeticQuestions,
 } from "../mini-games/arithmetic/arithmetic.ts";
 import { ArithmeticGame } from "../mini-games/arithmetic/arithmetic-game.ts";
@@ -69,7 +71,7 @@ import { ArithmeticBoard } from "./arithmetic-board.ts";
 import {
     buildColorPlateQuestions,
     COLOR_PLATE_LIMITS,
-    PLATE_PALETTES,
+    colorPlateWarnMs,
 } from "../mini-games/color-plate/color-plate.ts";
 import { ColorPlateGame } from "../mini-games/color-plate/color-plate-game.ts";
 import { ColorPlateBoard } from "./color-plate-board.ts";
@@ -84,6 +86,10 @@ import {
 } from "../mini-games/rotation/rotation-questions.ts";
 import { RotationGame } from "../mini-games/rotation/rotation-game.ts";
 import { RotationBoard } from "./rotation-board.ts";
+import { SevenSecondMemoryGame } from "../mini-games/seven-second-memory/seven-second-memory-game.ts";
+import { buildSevenSecondMemoryRound } from "../mini-games/seven-second-memory/round.ts";
+import { SevenSecondMemoryBoard } from "./seven-second-memory-board.ts";
+import { loadSevenSecondMemoryFrame } from "./seven-second-memory-frames.ts";
 import type { TrainingAudio } from "../core/training-audio.ts";
 import { MazeBoard } from "./maze-board.ts";
 import {
@@ -113,11 +119,13 @@ import {
     WHITE,
 } from "./ui-builder.ts";
 import { drawGearIcon } from "./icons.ts";
+import { formatTimerSeconds, isTimerUrgent } from "./timer-display.ts";
 
 const { ccclass } = _decorator;
 
 const TEXT_MUTED = new Color().fromHEX("#8A7560");
 const TIMER_FILL = new Color().fromHEX("#FFB020");
+const WARN_TEXT = new Color().fromHEX("#E25B4A");
 const AREA_BORDER = new Color().fromHEX("#E3D3BE");
 const SAFE_TEXT = new Color().fromHEX("#C9B69C");
 const DECO = new Color(255, 241, 227, 140);
@@ -250,7 +258,7 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
                 y: -509,
             },
             {
-                text: "点中选项即判定 · 本局限时 15 秒",
+                text: "点中选项即判定 · 限时按难度从 120 秒递减到 70 秒",
                 size: 26,
                 color: new Color().fromHEX("#A89680"),
                 y: -553,
@@ -271,7 +279,7 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
                 y: -483,
             },
             {
-                text: "答错会扣 2 秒并自动切题，不用怕",
+                text: "答错扣 2 秒 · 限时按难度从 120 秒递减到 70 秒",
                 size: 26,
                 color: new Color().fromHEX("#A89680"),
                 y: -527,
@@ -289,7 +297,7 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
                 text: "图中藏着 1 个数字，看清楚了就点下面的答案",
                 size: 27,
                 color: TEXT_MUTED,
-                y: -591,
+                y: -640,
             },
         ],
     },
@@ -359,6 +367,27 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
             },
         ],
     },
+    G13: {
+        frame: false,
+        statusPanel: false,
+        showDivider: false,
+        timerLabel: "开始倒计时",
+        timerPrefix: "",
+        footerLines: [
+            {
+                text: "看图只有 10 秒，答错会继续下一题",
+                size: 26,
+                color: TEXT_MUTED,
+                y: -565,
+            },
+            {
+                text: "5 题共用本局倒计时，全部答对即可过关",
+                size: 26,
+                color: new Color().fromHEX("#A89680"),
+                y: -609,
+            },
+        ],
+    },
 };
 
 const DEFAULT_LAYOUT: PageLayout = {
@@ -390,6 +419,7 @@ export const PLAYABLE_GAMES: GameId[] = [
     "G10",
     "G11",
     "G12",
+    "G13",
 ];
 
 interface PlayableGame {
@@ -399,6 +429,7 @@ interface PlayableGame {
     destroy(): void;
     finish(): GameResult;
     getRemainingMs(): number;
+    update?(): void;
 }
 
 export interface GamePageOptions {
@@ -419,9 +450,10 @@ export class GamePageUI extends Component {
     private readonly daily = new DailyProgressManager();
     private options: GamePageOptions | null = null;
     private game: PlayableGame | null = null;
-    private board: { dispose(): void } | null = null;
+    private board: { dispose(): void; update?(): void } | null = null;
     private boardNode: Node | null = null;
     private rootNode: Node | null = null;
+    private pageNode: Node | null = null;
     private contentNode: Node | null = null;
     private timerFill: Graphics | null = null;
     private secondsLabel: Label | null = null;
@@ -438,8 +470,10 @@ export class GamePageUI extends Component {
     private roundVersion = 0;
     private lastFindDifferenceId: string | null = null;
     private timeLimitMs = 1;
+    private timerWarnMs = 0;
     private lastRatio = -1;
     private lastSecond = -1;
+    private lastUrgent = false;
 
     open(options: GamePageOptions): void {
         this.options = options;
@@ -449,20 +483,37 @@ export class GamePageUI extends Component {
         this.beginRound();
     }
 
+    onLoad(): void {
+        view.on("canvas-resize", this.fitPage, this);
+    }
+
     update(): void {
         if (this.ended || this.game === null) return;
+        this.game.update?.();
+        this.board?.update?.();
         const remaining = this.game.getRemainingMs();
         this.renderTimer(remaining);
         if (remaining <= 0) this.finish();
     }
 
     onDestroy(): void {
+        view.off("canvas-resize", this.fitPage, this);
         this.roundVersion += 1;
         this.board?.dispose();
         this.board = null;
         this.game?.destroy();
         this.game = null;
         this.manager.commitSessionScore();
+    }
+
+    private fitPage(): void {
+        const page = this.pageNode;
+        if (page === null || !page.isValid) return;
+        const pageScale = computePageScale(
+            BAR_WIDTH,
+            view.getVisibleSize().width,
+        );
+        page.setScale(pageScale, pageScale, 1);
     }
 
     private buildUi(): void {
@@ -479,11 +530,8 @@ export class GamePageUI extends Component {
 
         // 玩法内容整体挂在 page 下，按可见宽度等比收缩，窄屏手机不会左右裁切。
         const page = addNode(root, "page", 0, 0, 0, 0);
-        const pageScale = computePageScale(
-            BAR_WIDTH,
-            view.getVisibleSize().width,
-        );
-        page.setScale(pageScale, pageScale, 1);
+        this.pageNode = page;
+        this.fitPage();
 
         const deco = addGraphics(page, 380, 380, 285, 547);
         deco.fillColor = DECO;
@@ -605,6 +653,7 @@ export class GamePageUI extends Component {
         this.ended = false;
         this.lastRatio = -1;
         this.lastSecond = -1;
+        this.timerWarnMs = 0;
         this.closeResultDialog();
         this.board?.dispose();
         this.board = null;
@@ -673,6 +722,19 @@ export class GamePageUI extends Component {
                 });
             } else if (options.gameId === "G12") {
                 this.startRotation(options.difficulty);
+            } else if (options.gameId === "G13") {
+                void this.startSevenSecondMemory(
+                    options.difficulty,
+                    roundVersion,
+                ).catch(() => {
+                    if (!this.isCurrentRound(roundVersion)) return;
+                    this.ended = true;
+                    this.setStatus("玩法加载失败");
+                    this.openResultDialog(
+                        undefined,
+                        "玩法加载失败，请稍后再试",
+                    );
+                });
             } else {
                 throw new Error(`game not playable yet: ${options.gameId}`);
             }
@@ -809,7 +871,8 @@ export class GamePageUI extends Component {
         }) as NumberSeriesGame;
         game.loadSeries(buildNumberSeries(difficulty));
         this.game = game;
-        this.timeLimitMs = SERIES_TIME_LIMIT_MS;
+        this.timeLimitMs = SERIES_TIME_LIMITS[difficulty];
+        this.timerWarnMs = SERIES_TIME_WARN_MS;
         game.start();
         const boardNode = this.ensureBoardNode();
         this.board = new NumberSeriesBoard(boardNode, game, {
@@ -827,7 +890,8 @@ export class GamePageUI extends Component {
         }) as ArithmeticGame;
         game.loadQuestions(buildArithmeticQuestions(difficulty));
         this.game = game;
-        this.timeLimitMs = ARITHMETIC_TIME_LIMIT_MS;
+        this.timeLimitMs = ARITHMETIC_TIME_LIMITS[difficulty];
+        this.timerWarnMs = ARITHMETIC_TIME_WARN_MS;
         game.start();
         const boardNode = this.ensureBoardNode();
         this.board = new ArithmeticBoard(boardNode, game, {
@@ -844,18 +908,15 @@ export class GamePageUI extends Component {
         }) as ColorPlateGame;
         game.loadQuestions(buildColorPlateQuestions(difficulty));
         this.game = game;
-        this.timeLimitMs = COLOR_PLATE_LIMITS[difficulty].perQuestionMs;
+        const perQuestionMs = COLOR_PLATE_LIMITS[difficulty].perQuestionMs;
+        this.timeLimitMs = perQuestionMs;
+        this.timerWarnMs = colorPlateWarnMs(perQuestionMs);
         game.start();
         const boardNode = this.ensureBoardNode();
-        this.board = new ColorPlateBoard(
-            boardNode,
-            game,
-            PLATE_PALETTES[difficulty],
-            {
-                onSolved: () => this.finish(),
-                onFailed: () => this.finish(),
-            },
-        );
+        this.board = new ColorPlateBoard(boardNode, game, {
+            onSolved: () => this.finish(),
+            onFailed: () => this.finish(),
+        });
         this.renderTimer(this.timeLimitMs);
         this.setStatus("图中藏着 1 个数字");
     }
@@ -900,6 +961,37 @@ export class GamePageUI extends Component {
         });
         this.renderTimer(this.timeLimitMs);
         this.setStatus("看清箭头，按指令转动后选出方向");
+    }
+
+    private async startSevenSecondMemory(
+        difficulty: DifficultyLevel,
+        roundVersion: number,
+    ): Promise<void> {
+        const round = buildSevenSecondMemoryRound();
+        const frame = await loadSevenSecondMemoryFrame(round.resource);
+        if (!this.isCurrentRound(roundVersion)) return;
+        const game = createBrainGame({
+            gameId: "G13",
+            difficulty,
+        }) as SevenSecondMemoryGame;
+        game.loadRound(round);
+        this.game = game;
+        game.start();
+        this.timeLimitMs = game.getPhaseLimitMs();
+        const boardNode = this.ensureBoardNode();
+        this.board = new SevenSecondMemoryBoard(boardNode, game, frame, {
+            onPhaseChange: (phase, limitMs) => {
+                this.timeLimitMs = limitMs;
+                if (phase === "countdown") {
+                    this.setTimerLabel("开始倒计时");
+                } else if (phase === "preview") {
+                    this.setTimerLabel("看图剩余");
+                } else if (phase === "question" || phase === "feedback") {
+                    this.setTimerLabel("本局剩余");
+                }
+            },
+        });
+        this.renderTimer(this.timeLimitMs);
     }
 
     private startMaze(difficulty: DifficultyLevel): void {
@@ -960,19 +1052,30 @@ export class GamePageUI extends Component {
     private renderTimer(remainingMs: number): void {
         const safeMs = Math.max(0, remainingMs);
         const seconds = Math.ceil(safeMs / 1000);
+        // 剩余时间进入警示区间时，秒数和进度条同时转为警示色。
+        const urgent = isTimerUrgent(remainingMs, this.timerWarnMs);
+        const urgentChanged = urgent !== this.lastUrgent;
+        this.lastUrgent = urgent;
         if (seconds !== this.lastSecond && this.secondsLabel !== null) {
             this.lastSecond = seconds;
-            this.secondsLabel.string = `${this.timerPrefix}${seconds} 秒`;
+            this.secondsLabel.string = `${this.timerPrefix}${formatTimerSeconds(remainingMs)}`;
+        }
+        if (urgentChanged && this.secondsLabel !== null) {
+            this.secondsLabel.color = urgent ? WARN_TEXT : INK;
         }
         const ratio = Math.max(0, Math.min(1, safeMs / this.timeLimitMs));
-        if (this.lastRatio >= 0 && Math.abs(ratio - this.lastRatio) < 0.005)
+        if (
+            !urgentChanged &&
+            this.lastRatio >= 0 &&
+            Math.abs(ratio - this.lastRatio) < 0.005
+        )
             return;
         this.lastRatio = ratio;
         const fill = this.timerFill;
         if (fill === null) return;
         fill.clear();
         if (ratio <= 0) return;
-        fill.fillColor = TIMER_FILL;
+        fill.fillColor = urgent ? WARN_TEXT : TIMER_FILL;
         fill.roundRect(-HALF_BAR, -8, Math.max(BAR_WIDTH * ratio, 16), 16, 8);
         fill.fill();
     }
@@ -1075,6 +1178,7 @@ export class GamePageUI extends Component {
         this.game = null;
         this.rootNode?.destroy();
         this.rootNode = null;
+        this.pageNode = null;
         this.contentNode = null;
         this.timerFill = null;
         this.secondsLabel = null;
@@ -1089,9 +1193,12 @@ export class GamePageUI extends Component {
 
     private openRankingDialog(): void {
         if (this.rankDialog !== null && this.rankDialog.isOpen()) return;
+        // 结算预览与好友排行榜共用同一张共享画布，打开榜单前先释放预览视图。
+        this.resultDialog?.suspendRankPreview();
         this.rankDialog = new RankDialog(this.node, {
             onClosed: () => {
                 this.rankDialog = null;
+                this.resultDialog?.resumeRankPreview();
             },
         });
         this.rankDialog.open();

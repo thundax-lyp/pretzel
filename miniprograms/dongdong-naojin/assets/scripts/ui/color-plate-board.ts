@@ -3,21 +3,26 @@ import { addLabel, addNode, WHITE } from "./ui-builder.ts";
 import { ColorPlateGame } from "../mini-games/color-plate/color-plate-game.ts";
 import {
     isDigitDot,
-    type PlateColors,
+    type ColorPlateQuestion,
+    type PlateStyle,
 } from "../mini-games/color-plate/color-plate.ts";
 
-const CARD_Y = 130;
+// 卡片顶边需留在页面计时行（进度条 y=345）下方，否则会盖住倒计时。
+const CARD_Y = 61;
 const CARD_WIDTH = 662;
 const CARD_HEIGHT = 518;
 const PLATE_RADIUS = 232;
 const DOT_STEP = 24;
 const DOT_RADIUS = 7;
+const RING_RADIUS = 8;
+const RING_LINE = 3;
+const SQUARE_SIZE = 12;
 const DOT_LIMIT = 214;
 const DIGIT_HALF_WIDTH = 23;
 const OPTION_WIDTH = 322;
 const OPTION_HEIGHT = 182;
 const OPTION_X = [-170, 170];
-const OPTION_Y = [-256, -454];
+const OPTION_Y = [-310, -508];
 
 const CARD_BORDER = new Color().fromHEX("#EFE3D2");
 const INK = new Color().fromHEX("#1F1F1F");
@@ -44,7 +49,6 @@ export interface ColorPlateBoardCallbacks {
 export class ColorPlateBoard {
     private readonly game: ColorPlateGame;
     private readonly callbacks: ColorPlateBoardCallbacks;
-    private readonly palette: PlateColors;
     private readonly options: OptionRef[] = [];
     private plateGraphics: Graphics | null = null;
     private timer: ReturnType<typeof setTimeout> | null = null;
@@ -54,12 +58,10 @@ export class ColorPlateBoard {
     constructor(
         parent: Node,
         game: ColorPlateGame,
-        palette: PlateColors,
         callbacks: ColorPlateBoardCallbacks,
     ) {
         this.game = game;
         this.callbacks = callbacks;
-        this.palette = palette;
         this.build(parent);
         this.renderQuestion();
     }
@@ -126,7 +128,7 @@ export class ColorPlateBoard {
     private renderQuestion(): void {
         const question = this.game.getQuestion();
         if (question === null) return;
-        this.drawPlate(question.digit);
+        this.drawPlate(question);
         question.options.forEach((digit, index) => {
             const option = this.options[index];
             if (option === undefined) return;
@@ -135,39 +137,74 @@ export class ColorPlateBoard {
         });
     }
 
-    private drawPlate(digit: number): void {
+    private drawPlate(question: ColorPlateQuestion): void {
         const graphics = this.plateGraphics;
         if (graphics === null) return;
         graphics.clear();
-        graphics.fillColor = new Color().fromHEX(this.palette.background);
+        graphics.fillColor = new Color().fromHEX(question.colors.background);
         graphics.circle(0, 0, PLATE_RADIUS);
         graphics.fill();
 
-        const baseDots: [number, number][] = [];
-        const targetDots: [number, number][] = [];
+        const baseCells: [number, number][] = [];
+        const targetCells: [number, number][] = [];
         for (let x = -DOT_LIMIT; x <= DOT_LIMIT; x += DOT_STEP) {
             for (let y = -DOT_LIMIT; y <= DOT_LIMIT; y += DOT_STEP) {
                 if (Math.hypot(x, y) > DOT_LIMIT) continue;
-                if (isDigitDot(x, y, digit, DIGIT_HALF_WIDTH)) {
-                    targetDots.push([x, y]);
+                if (isDigitDot(x, y, question.digit, DIGIT_HALF_WIDTH)) {
+                    targetCells.push([x, y]);
                 } else {
-                    baseDots.push([x, y]);
+                    baseCells.push([x, y]);
                 }
             }
         }
 
-        graphics.fillColor = new Color().fromHEX(this.palette.base);
-        baseDots.forEach(([x, y]) => graphics.circle(x, y, DOT_RADIUS));
-        graphics.fill();
+        this.paintCells(
+            graphics,
+            baseCells,
+            question.colors.base,
+            question.style,
+        );
+        this.paintCells(
+            graphics,
+            targetCells,
+            question.colors.target,
+            question.style,
+        );
 
-        graphics.fillColor = new Color().fromHEX(this.palette.target);
-        targetDots.forEach(([x, y]) => graphics.circle(x, y, DOT_RADIUS));
-        graphics.fill();
-
-        graphics.strokeColor = new Color().fromHEX(this.palette.ring);
+        graphics.strokeColor = new Color().fromHEX(question.colors.ring);
         graphics.lineWidth = 3;
         graphics.circle(0, 0, PLATE_RADIUS);
         graphics.stroke();
+    }
+
+    // 目标数字与底图使用同一种形状，仅靠颜色区分；样式只决定这一局的图版外观。
+    private paintCells(
+        graphics: Graphics,
+        cells: [number, number][],
+        color: string,
+        style: PlateStyle,
+    ): void {
+        if (style === "ring") {
+            graphics.strokeColor = new Color().fromHEX(color);
+            graphics.lineWidth = RING_LINE;
+            cells.forEach(([x, y]) => graphics.circle(x, y, RING_RADIUS));
+            graphics.stroke();
+            return;
+        }
+        graphics.fillColor = new Color().fromHEX(color);
+        cells.forEach(([x, y]) => {
+            if (style === "square") {
+                graphics.rect(
+                    x - SQUARE_SIZE / 2,
+                    y - SQUARE_SIZE / 2,
+                    SQUARE_SIZE,
+                    SQUARE_SIZE,
+                );
+                return;
+            }
+            graphics.circle(x, y, DOT_RADIUS);
+        });
+        graphics.fill();
     }
 
     private handleTap(index: number): void {

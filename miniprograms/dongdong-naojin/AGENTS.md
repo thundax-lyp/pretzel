@@ -11,4 +11,4 @@
 
 ## 构建和验收
 
-先在根目录安装共享检查依赖，再在本工程执行 `npm ci` 与 `npm run check`。在 Creator 中构建微信小游戏，随后从本工程执行 `npm run pack:wechat`，再将 `build/wechatgame/` 导入微信开发者工具。打包会将 `fd-pack-a`、`fd-pack-b` 转成微信分包并检查包大小。更改找不同素材或打包脚本后，在模拟器实际进入找不同玩法并确认分包图片可加载。
+先在根目录安装共享检查依赖，再在本工程执行 `npm ci` 与 `npm run check`。在 Creator 中构建微信小游戏，随后从本工程执行 `npm run pack:wechat`，再将 `build/wechatgame/` 导入微信开发者工具。打包会将 `fd-pack-a`、`fd-pack-b`、`qimiao-pack` 转成微信分包并检查包大小。更改找不同或七秒回忆素材、打包脚本后，在模拟器实际进入对应玩法并确认分包图片可加载。
