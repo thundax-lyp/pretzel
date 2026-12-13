@@ -7,11 +7,11 @@ export type SeriesTapOutcome = "correct" | "wrong" | "ignored";
 
 /** 难度决定本局倒计时：越难留下的时间越少。 */
 export const SERIES_TIME_LIMITS: Record<DifficultyLevel, number> = {
-    1: 120000,
-    2: 110000,
-    3: 100000,
-    4: 90000,
-    5: 70000,
+    1: 35000,
+    2: 30000,
+    3: 25000,
+    4: 20000,
+    5: 10000,
 };
 
 /** 剩余时间进入该区间时切换为警示样式。 */
@@ -28,6 +28,19 @@ export class NumberSeriesGame extends BaseGame {
         if (series.terms.length !== SERIES_TERM_COUNT) {
             throw new Error(`series needs ${SERIES_TERM_COUNT} terms`);
         }
+        if (
+            !series.terms.every(
+                (term) => Number.isSafeInteger(term) && term >= 0,
+            )
+        ) {
+            throw new Error("series terms must be non-negative integers");
+        }
+        if (!Number.isSafeInteger(series.answer) || series.answer < 0) {
+            throw new Error("series answer must be a non-negative integer");
+        }
+        if (series.answer !== series.terms[series.terms.length - 1]) {
+            throw new Error("series answer must be the last term");
+        }
         if (series.options.length !== 4) {
             throw new Error("series needs 4 options");
         }
@@ -36,6 +49,10 @@ export class NumberSeriesGame extends BaseGame {
         }
         if (!series.options.includes(series.answer)) {
             throw new Error("series options must contain the answer");
+        }
+        const visible = new Set(series.terms.slice(0, -1));
+        if (series.options.some((option) => visible.has(option))) {
+            throw new Error("series options must not repeat visible terms");
         }
         this.series = {
             terms: [...series.terms],
@@ -54,7 +71,11 @@ export class NumberSeriesGame extends BaseGame {
     getSeries(): NumberSeries | null {
         return this.series === null
             ? null
-            : { ...this.series, terms: [...this.series.terms] };
+            : {
+                  ...this.series,
+                  terms: [...this.series.terms],
+                  options: [...this.series.options],
+              };
     }
 
     tapOption(index: number): SeriesTapOutcome {
@@ -113,7 +134,8 @@ export class NumberSeriesGame extends BaseGame {
             totalCount: this.totalCount,
             errorCount: this.errorCount,
             toleranceLimit: 1,
-            timeRule: "reaction",
+            // 需求把数字推理归为精确类：零错误时时间系数直接取 1。
+            timeRule: "precision",
             remainingTimeRatio: remaining / this.timeLimitMs,
             averageReactionMs: this.answeredAtMs ?? this.timeLimitMs,
             difficulty: this.config.difficulty,

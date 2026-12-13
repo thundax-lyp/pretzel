@@ -15,16 +15,15 @@ function createGame(difficulty, clock) {
 
 test("G02 difficulty tables match the design", () => {
     const expected = [
-        { steps: 3, reverse: false, highlightMs: 1000 },
-        { steps: 4, reverse: false, highlightMs: 900 },
-        { steps: 5, reverse: false, highlightMs: 800 },
-        { steps: 4, reverse: true, highlightMs: 800 },
-        { steps: 5, reverse: true, highlightMs: 800 },
+        { steps: 3, highlightMs: 1000 },
+        { steps: 4, highlightMs: 900 },
+        { steps: 5, highlightMs: 800 },
+        { steps: 6, highlightMs: 700 },
+        { steps: 8, highlightMs: 600 },
     ];
     [1, 2, 3, 4, 5].forEach((level, index) => {
         const limits = SEQUENCE_TRACE_LIMITS[level];
         assert.equal(limits.steps, expected[index].steps);
-        assert.equal(limits.reverse, expected[index].reverse);
         assert.equal(limits.highlightMs, expected[index].highlightMs);
         assert.ok(limits.timeLimitMs > 0);
     });
@@ -63,19 +62,27 @@ test("forward levels accept the displayed order", () => {
     assert.ok(result.score > 0);
 });
 
-test("reverse levels expect the reversed order", () => {
-    const clock = { value: 1000 };
-    const game = createGame(4, clock);
-    game.loadSequence([1, 3, 5, 7]);
-    game.start();
-    game.beginInput();
-    assert.deepEqual(game.getExpectedSequence(), [7, 5, 3, 1]);
-    assert.equal(game.tap(7), "correct");
-    assert.equal(game.tap(5), "correct");
-    assert.equal(game.tap(3), "correct");
-    assert.equal(game.tap(1), "correct");
-    assert.equal(game.isSolved(), true);
-    assert.equal(game.finish().success, true);
+test("levels 4 and 5 accept every click in the order shown by the demo", () => {
+    const cases = [
+        { level: 4, sequence: [0, 1, 2, 3, 4, 5] },
+        { level: 5, sequence: [0, 1, 2, 3, 4, 5, 6, 7] },
+    ];
+    cases.forEach(({ level, sequence }) => {
+        const clock = { value: 1000 };
+        const game = createGame(level, clock);
+        game.loadSequence(sequence);
+        game.start();
+        game.beginInput();
+        sequence.forEach((cell, index) => {
+            assert.equal(
+                game.tap(cell),
+                "correct",
+                `L${level} 第 ${index + 1} 步判定错误`,
+            );
+        });
+        assert.equal(game.isSolved(), true);
+        assert.equal(game.finish().success, true);
+    });
 });
 
 test("one wrong tap ends the round with zero score", () => {
@@ -102,6 +109,21 @@ test("timeout fails the round and taps stop counting", () => {
     assert.equal(game.getRemainingMs(), 0);
     assert.equal(game.tap(0), "ignored");
     assert.equal(game.finish().score, 0);
+});
+
+test("pause freezes input and the demo gate, resume restores both", () => {
+    const clock = { value: 1000 };
+    const game = createGame(1, clock);
+    game.loadSequence([0, 2, 4]);
+    game.start();
+    assert.equal(game.isRunning(), true);
+    game.pause();
+    assert.equal(game.isRunning(), false);
+    assert.equal(game.tap(0), "ignored");
+    game.beginInput();
+    game.resume();
+    assert.equal(game.isRunning(), true);
+    assert.equal(game.tap(0), "correct");
 });
 
 test("invalid sequences are rejected", () => {

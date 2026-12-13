@@ -24,6 +24,12 @@ import {
 import { GameManager } from "../core/game-manager.ts";
 import { getRankSync } from "../game/rank-sync.ts";
 import {
+    clearPrivacyPresenter,
+    setPrivacyPresenter,
+} from "../platform/wx-privacy.ts";
+import type { PrivacyRequester } from "../platform/wx-privacy.ts";
+import { PrivacyDialog } from "./privacy-dialog.ts";
+import {
     MEMORY_FLIP_LAYOUTS,
     MemoryFlipGame,
 } from "../mini-games/memory-flip/memory-flip-game.ts";
@@ -252,13 +258,13 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
         timerPrefix: "",
         footerLines: [
             {
-                text: "看相邻数字之间差多少，再点下面的答案",
+                text: "先找出数字之间的规律，再点下面的答案",
                 size: 28,
                 color: TEXT_MUTED,
                 y: -509,
             },
             {
-                text: "点中选项即判定 · 限时按难度从 120 秒递减到 70 秒",
+                text: "点中选项即判定 · 限时按难度从 35 秒递减到 10 秒",
                 size: 26,
                 color: new Color().fromHEX("#A89680"),
                 y: -553,
@@ -464,6 +470,10 @@ export class GamePageUI extends Component {
     private settingsDialog: GameSettingsDialog | null = null;
     private resultDialog: ResultDialog | null = null;
     private rankDialog: RankDialog | null = null;
+    private privacyDialog: PrivacyDialog | null = null;
+    private readonly privacyPresenter = (requester: PrivacyRequester): void => {
+        this.presentPrivacy(requester);
+    };
     private pendingNextGameId: GameId | null = null;
     private pendingNextDifficulty: DifficultyLevel | null = null;
     private ended = false;
@@ -485,6 +495,7 @@ export class GamePageUI extends Component {
 
     onLoad(): void {
         view.on("canvas-resize", this.fitPage, this);
+        setPrivacyPresenter(this.privacyPresenter);
     }
 
     update(): void {
@@ -498,12 +509,31 @@ export class GamePageUI extends Component {
 
     onDestroy(): void {
         view.off("canvas-resize", this.fitPage, this);
+        clearPrivacyPresenter(this.privacyPresenter);
         this.roundVersion += 1;
         this.board?.dispose();
         this.board = null;
         this.game?.destroy();
         this.game = null;
         this.manager.commitSessionScore();
+    }
+
+    private presentPrivacy(requester: PrivacyRequester): void {
+        const current = this.privacyDialog;
+        if (current !== null && current.isOpen()) {
+            current.attach(requester);
+            return;
+        }
+        // 隐私弹窗期间暂停本局，避免倒计时被授权流程消耗。
+        if (!this.ended) this.game?.pause();
+        const dialog = new PrivacyDialog(this.node, requester, {
+            onClosed: () => {
+                if (this.privacyDialog === dialog) this.privacyDialog = null;
+                if (!this.ended) this.game?.resume();
+            },
+        });
+        this.privacyDialog = dialog;
+        dialog.open();
     }
 
     private fitPage(): void {
@@ -799,7 +829,7 @@ export class GamePageUI extends Component {
             onFailed: () => this.finish(),
         });
         this.renderTimer(this.timeLimitMs);
-        this.setStatus("记住点亮的顺序");
+        this.setStatus("2 秒后自动演示点亮顺序");
     }
 
     private ensureBoardNode(): Node {
