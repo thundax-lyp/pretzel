@@ -34,6 +34,13 @@ import { DailyProgressManager } from "../game/daily-progress.ts";
 import { getRankSync } from "../game/rank-sync.ts";
 import { TrainingAudio } from "../core/training-audio.ts";
 import { enableShareMenu, shareGame, showHint } from "./wx-actions.ts";
+import {
+    clearPrivacyPresenter,
+    primePrivacyAuthorization,
+    setPrivacyPresenter,
+} from "../platform/wx-privacy.ts";
+import type { PrivacyRequester } from "../platform/wx-privacy.ts";
+import { PrivacyDialog } from "./privacy-dialog.ts";
 
 const { ccclass } = _decorator;
 
@@ -46,6 +53,10 @@ export class HomeUI extends Component {
     private readonly store = new SettingsStore();
     private dialog: SettingsDialog | null = null;
     private rankDialog: RankDialog | null = null;
+    private privacyDialog: PrivacyDialog | null = null;
+    private readonly privacyPresenter = (requester: PrivacyRequester): void => {
+        this.presentPrivacy(requester);
+    };
     private debugDialog: DebugGameDialog | null = null;
     private rootNode: Node | null = null;
     private gameNode: Node | null = null;
@@ -61,13 +72,33 @@ export class HomeUI extends Component {
         // 冷启动与重新打开小游戏时，立即上传历史榜待同步累计分。
         this.rankSync.syncWeekly();
         void this.rankSync.flushHistory();
+        // 好友关系与分数写入同属隐私接口，先注册弹窗并完成一次授权，
+        // 避免开放数据域在用户打开榜单前被 errno 1026 拦截。
+        setPrivacyPresenter(this.privacyPresenter);
+        primePrivacyAuthorization();
         game.on(Game.EVENT_SHOW, this.onAppShow, this);
     }
 
     onDestroy(): void {
+        clearPrivacyPresenter(this.privacyPresenter);
         game.off(Game.EVENT_SHOW, this.onAppShow, this);
         this.audio?.dispose();
         this.audio = null;
+    }
+
+    private presentPrivacy(requester: PrivacyRequester): void {
+        const current = this.privacyDialog;
+        if (current !== null && current.isOpen()) {
+            current.attach(requester);
+            return;
+        }
+        const dialog = new PrivacyDialog(this.node, requester, {
+            onClosed: () => {
+                if (this.privacyDialog === dialog) this.privacyDialog = null;
+            },
+        });
+        this.privacyDialog = dialog;
+        dialog.open();
     }
 
     private onAppShow(): void {
@@ -77,6 +108,8 @@ export class HomeUI extends Component {
 
     private rebuild(): void {
         this.rootNode?.destroy();
+        // 从训练页返回时游戏页会清空全局展示方，这里重新接管剩余首页的生命周期。
+        setPrivacyPresenter(this.privacyPresenter);
         this.rootNode = null;
         this.fontScale = this.store.getFontScale();
         this.buildRoot();

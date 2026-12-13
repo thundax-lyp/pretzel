@@ -32,6 +32,7 @@ import { getRankSync } from "../game/rank-sync.ts";
 import {
     authorizeRankPrivacy,
     hasOpenDataContext,
+    inspectRankPrivacy,
     postRankMessage,
 } from "../platform/wx-rank.ts";
 
@@ -223,7 +224,12 @@ export class RankDialog extends Dialog {
         this.boardNode = board;
         // 好友数据只能由开放数据域读取，主域通过 SubContextView 显示。
         if (hasOpenDataContext()) void this.renderFriendBoard(board);
-        else this.renderLocalBoard(board);
+        else {
+            console.warn(
+                "[rank] open data context is unavailable, fallback to local board",
+            );
+            this.renderLocalBoard(board);
+        }
     }
 
     private renderLocalBoard(board: Node): void {
@@ -239,9 +245,13 @@ export class RankDialog extends Dialog {
     }
 
     private async renderFriendBoard(board: Node): Promise<void> {
+        // 授权弹窗在这里自动唤起（调用链来自用户点击排行榜），不依赖「去授权」按钮。
         const granted = await authorizeRankPrivacy();
         if (!board.isValid) return;
         if (!granted) {
+            const privacy = await inspectRankPrivacy();
+            if (!board.isValid) return;
+            console.warn("[rank] privacy blocked", privacy);
             this.addPrivacyPrompt(board);
             this.renderLocalSelfRow();
             return;
@@ -272,18 +282,25 @@ export class RankDialog extends Dialog {
             );
             subContext.fps = 12;
             list.active = true;
-        } catch {
+        } catch (error) {
             // 构建产物缺少 openDataContext 配置时 SubContextView 初始化会抛错，降级为提示。
+            console.warn("[rank] sub context init failed", error);
             list.destroy();
             this.addUnavailable(board);
             this.renderLocalSelfRow();
             return;
         }
-        postRankMessage(
+        const posted = postRankMessage(
             this.kind === "week"
                 ? { action: "show-week" }
                 : { action: "show-history" },
         );
+        if (!posted) {
+            console.warn("[rank] open data message was not delivered");
+            list.destroy();
+            this.addUnavailable(board);
+            this.renderLocalSelfRow();
+        }
     }
 
     /** 开放数据域或授权不可用时，仅由主域绘制本地分数，名次保持「—」。 */

@@ -8,7 +8,6 @@ export const SEQUENCE_GRID_SIZE = 9;
 
 export interface SequenceTraceLimits {
     steps: number;
-    reverse: boolean;
     highlightMs: number;
     timeLimitMs: number;
 }
@@ -17,16 +16,15 @@ export const SEQUENCE_TRACE_LIMITS: Record<
     DifficultyLevel,
     SequenceTraceLimits
 > = {
-    1: { steps: 3, reverse: false, highlightMs: 1000, timeLimitMs: 53000 },
-    2: { steps: 4, reverse: false, highlightMs: 900, timeLimitMs: 53600 },
-    3: { steps: 5, reverse: false, highlightMs: 800, timeLimitMs: 54000 },
-    4: { steps: 4, reverse: true, highlightMs: 800, timeLimitMs: 53200 },
-    5: { steps: 5, reverse: true, highlightMs: 800, timeLimitMs: 54000 },
+    1: { steps: 3, highlightMs: 1000, timeLimitMs: 53000 },
+    2: { steps: 4, highlightMs: 900, timeLimitMs: 53600 },
+    3: { steps: 5, highlightMs: 800, timeLimitMs: 54000 },
+    4: { steps: 6, highlightMs: 700, timeLimitMs: 53200 },
+    5: { steps: 8, highlightMs: 600, timeLimitMs: 54000 },
 };
 
 export class SequenceTraceGame extends BaseGame {
     private sequence: number[] = [];
-    private expected: number[] = [];
     private cursor = 0;
     private presenting = true;
     private failed = false;
@@ -48,9 +46,6 @@ export class SequenceTraceGame extends BaseGame {
             throw new Error("sequence contains an out of range cell");
         }
         this.sequence = [...sequence];
-        this.expected = limits.reverse
-            ? [...sequence].reverse()
-            : [...sequence];
         this.cursor = 0;
         this.presenting = true;
         this.failed = false;
@@ -61,10 +56,6 @@ export class SequenceTraceGame extends BaseGame {
 
     getDisplaySequence(): number[] {
         return [...this.sequence];
-    }
-
-    getExpectedSequence(): number[] {
-        return [...this.expected];
     }
 
     getCursor(): number {
@@ -79,12 +70,13 @@ export class SequenceTraceGame extends BaseGame {
         return SEQUENCE_TRACE_LIMITS[this.config.difficulty].highlightMs;
     }
 
-    isReverse(): boolean {
-        return SEQUENCE_TRACE_LIMITS[this.config.difficulty].reverse;
-    }
-
     isPresenting(): boolean {
         return this.presenting;
+    }
+
+    /** 演示与作答都只在 running 时推进；设置弹窗暂停本局时用它冻结演示。 */
+    isRunning(): boolean {
+        return this.running;
     }
 
     isFailed(): boolean {
@@ -105,7 +97,7 @@ export class SequenceTraceGame extends BaseGame {
         ) {
             return "ignored";
         }
-        if (cell === this.expected[this.cursor]) {
+        if (cell === this.sequence[this.cursor]) {
             this.cursor += 1;
             this.correctCount += 1;
             this.totalCount += 1;
@@ -118,7 +110,7 @@ export class SequenceTraceGame extends BaseGame {
     }
 
     isSolved(): boolean {
-        return this.sequence.length > 0 && this.cursor >= this.expected.length;
+        return this.sequence.length > 0 && this.cursor >= this.sequence.length;
     }
 
     getRemainingMs(): number {

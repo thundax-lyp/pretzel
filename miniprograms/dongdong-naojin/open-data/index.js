@@ -19,6 +19,8 @@ const PRIVACY_ERRNOS = [104, 112, 1000, 1025, 1026];
 let mode = "week";
 let status = "loading";
 let privacyBlocked = false;
+// 隐私失败时把错误码带到界面上，便于区分「用户拒绝」与「后台未声明接口」。
+let privacyCode = "";
 let entries = [];
 let selfEntry = null;
 let requestId = 0;
@@ -26,6 +28,7 @@ let weeklyQueue = Promise.resolve();
 let rankingQueue = Promise.resolve();
 let redrawTimer = null;
 let redrawAttempts = 0;
+let canvasWarned = false;
 const avatars = new Map();
 // 画布由主域 SubContextView 创建，首帧前宽高可能还是 0；此时最多重绘 20 次（约 2 秒）。
 const REDRAW_DELAY_MS = 100;
@@ -234,11 +237,14 @@ async function settleEntries(data, history, version) {
         }
         status = "ready";
         privacyBlocked = false;
+        privacyCode = "";
         entries = list;
         selfEntry = nextSelfEntry;
+        warn("ranking ready", data.length, list.length);
         draw();
-    } catch {
+    } catch (error) {
         // 单条数据异常或画布不可用都不能卡住队列，否则后续打开会一直空白。
+        warn("settle entries failed", error);
         if (version === requestId) {
             status = "failed";
             draw();
@@ -260,6 +266,12 @@ function isPrivacyError(error) {
     if (typeof error !== "object" || error === null) return false;
     if (PRIVACY_ERRNOS.includes(error.errno)) return true;
     return typeof error.errMsg === "string" && error.errMsg.includes("privacy");
+}
+
+function errorCodeLabel(error) {
+    if (typeof error !== "object" || error === null) return "";
+    const code = error.errno;
+    return Number.isInteger(code) ? `（错误码 ${code}）` : "";
 }
 
 function fetchFriends(history, version, retries) {
@@ -290,6 +302,7 @@ function fetchFriends(history, version, retries) {
                 if (isPrivacyError(error)) {
                     // 隐私授权失败由主域负责再次申请，这里直接提示，不再重试。
                     privacyBlocked = true;
+                    privacyCode = errorCodeLabel(error);
                     status = "failed";
                     draw();
                     resolve();
@@ -475,10 +488,15 @@ function draw() {
     const height = canvas === null ? 0 : canvas.height;
     // 画布尺寸由主域 SubContextView 决定，首帧前可能仍为 0，此时延时重绘而不是直接放弃。
     if (!(width > 0) || !(height > 0)) {
+        if (redrawAttempts >= REDRAW_LIMIT && !canvasWarned) {
+            canvasWarned = true;
+            warn("shared canvas is still empty", width, height);
+        }
         scheduleRedraw();
         return;
     }
     redrawAttempts = 0;
+    canvasWarned = false;
     const context = canvas.getContext("2d");
     context.clearRect(0, 0, width, height);
     const preview = mode === "preview";
@@ -501,7 +519,7 @@ function draw() {
     }
     if (status === "failed") {
         const text = privacyBlocked
-            ? "需要同意隐私授权后查看好友榜"
+            ? `需要同意隐私授权后查看好友榜${privacyCode}`
             : mode === "preview"
               ? "排行加载失败"
               : "加载失败，请重新打开";

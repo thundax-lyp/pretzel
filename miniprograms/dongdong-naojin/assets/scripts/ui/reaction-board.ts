@@ -13,6 +13,8 @@ const CHIP_X = [-226, 0, 226];
 
 const GREEN = new Color().fromHEX("#2BB24C");
 const RED = new Color().fromHEX("#E25B4A");
+// 成功点击后圆钮的中性暖灰：与页面奶白/暖灰基调一致，避免继续停留在绿色。
+const RESULT_GRAY = new Color().fromHEX("#B3ABA0");
 const GREEN_RING = new Color(43, 178, 76, 31);
 const GREEN_RING_SOFT = new Color(43, 178, 76, 66);
 const WHITE_RING = new Color(255, 255, 255, 46);
@@ -243,10 +245,11 @@ export class ReactionBoard {
         const outcome = this.game.recordReaction(reaction);
         if (outcome === "ignored") return;
         this.phase = "result";
-        this.drawCircle(GREEN);
+        // 点击成功立即由绿色切成灰色，标题换成本次毫秒数，副标题给出正反馈。
+        this.drawCircle(RESULT_GRAY);
         if (this.headline !== null)
             this.headline.string = `${Math.round(reaction)} ms`;
-        if (this.subtitle !== null) this.subtitle.string = "已记录";
+        if (this.subtitle !== null) this.subtitle.string = "你真厉害！";
         this.renderChips();
         if (outcome === "done") {
             this.callbacks.onRoundLabel("3 轮完成");

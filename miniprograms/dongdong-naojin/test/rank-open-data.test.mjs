@@ -296,7 +296,9 @@ test("a privacy rejection asks for authorization instead of retrying", async () 
     await new Promise(setImmediate);
     assert.equal(rank.state.friendReads, 1);
     assert.equal(rank.status(), "failed");
-    assert.ok(rank.state.texts.includes("需要同意隐私授权后查看好友榜"));
+    assert.ok(
+        rank.state.texts.includes("需要同意隐私授权后查看好友榜（错误码 104）"),
+    );
 
     rank.state.failFriendReads = 0;
     rank.state.friendFailError = null;

@@ -30,6 +30,13 @@ const COUNT_TEXT = new Color().fromHEX("#8A7560");
 
 type CellState = "idle" | "highlight" | "correct" | "wrong";
 
+// 进入页面后先停顿 2 秒再开始自动演示，保证用户先看清整个棋盘。
+const DEMO_DELAY_MS = 2000;
+// 相邻两格演示之间的间隔。
+const STEP_GAP_MS = 200;
+// 本局被暂停时轮询等待的间隔。
+const PAUSE_POLL_MS = 100;
+
 interface CellRef {
     index: number;
     node: Node;
@@ -127,12 +134,15 @@ export class SequenceTraceBoard {
         );
 
         const steps = this.game.getSteps();
+        // 进度点最多 8 个：整体左移并按固定间距排布，避免与右侧计数重叠。
+        const dotStep = 26;
+        const dotStart = -((steps - 1) * dotStep) / 2 - 50;
         for (let index = 0; index < steps; index += 1) {
             const dot = addGraphics(
                 parent,
                 18,
                 18,
-                -85 + index * 30,
+                dotStart + index * dotStep,
                 NOTICE_Y - 38,
             );
             this.dotGraphics.push(dot);
@@ -142,7 +152,7 @@ export class SequenceTraceBoard {
             `0 / ${steps}`,
             26,
             COUNT_TEXT,
-            105,
+            135,
             NOTICE_Y - 48,
             {
                 width: 100,
@@ -152,30 +162,42 @@ export class SequenceTraceBoard {
     }
 
     private startPresentation(): void {
-        const sequence = this.game.getDisplaySequence();
-        const highlightMs = this.game.getHighlightMs();
-        const step = (index: number): void => {
-            if (this.disposed) return;
-            if (index >= sequence.length) {
-                this.game.beginInput();
-                const text = this.game.isReverse()
-                    ? "请按相反顺序点击"
-                    : "请按顺序点击";
-                if (this.titleLabel !== null) this.titleLabel.string = text;
-                this.callbacks.onStatus(text);
-                return;
-            }
-            const cell = sequence[index];
-            this.renderCell(cell, "highlight");
+        if (this.titleLabel !== null) this.titleLabel.string = "准备观看演示";
+        this.callbacks.onStatus("2 秒后自动演示点亮顺序");
+        this.timers.push(setTimeout(() => this.playStep(0), DEMO_DELAY_MS));
+    }
+
+    private playStep(index: number): void {
+        if (this.disposed) return;
+        // 设置弹窗暂停本局时演示同步暂停，恢复后从当前一步继续。
+        if (!this.game.isRunning()) {
             this.timers.push(
-                setTimeout(() => {
-                    if (this.disposed) return;
-                    this.renderCell(cell, "idle");
-                    this.timers.push(setTimeout(() => step(index + 1), 200));
-                }, highlightMs),
+                setTimeout(() => this.playStep(index), PAUSE_POLL_MS),
             );
-        };
-        step(0);
+            return;
+        }
+        const sequence = this.game.getDisplaySequence();
+        if (index >= sequence.length) {
+            this.game.beginInput();
+            const text = "请按顺序点击";
+            if (this.titleLabel !== null) this.titleLabel.string = text;
+            this.callbacks.onStatus(text);
+            return;
+        }
+        if (index === 0 && this.titleLabel !== null) {
+            this.titleLabel.string = "记住点亮的顺序";
+        }
+        const cell = sequence[index];
+        this.renderCell(cell, "highlight");
+        this.timers.push(
+            setTimeout(() => {
+                if (this.disposed) return;
+                this.renderCell(cell, "idle");
+                this.timers.push(
+                    setTimeout(() => this.playStep(index + 1), STEP_GAP_MS),
+                );
+            }, this.game.getHighlightMs()),
+        );
     }
 
     private handleTap(index: number): void {
