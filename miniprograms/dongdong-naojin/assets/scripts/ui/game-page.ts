@@ -108,6 +108,12 @@ import {
     loadFindDifferenceFrames,
 } from "./find-difference-board.ts";
 import { GameSettingsDialog } from "./game-settings-dialog.ts";
+import {
+    PET_WHACK_LIMITS,
+    PET_WHACK_WARN_MS,
+} from "../mini-games/pet-whack/pet-whack-setup.ts";
+import { PetWhackGame } from "../mini-games/pet-whack/pet-whack-game.ts";
+import { PetWhackBoard } from "./pet-whack-board.ts";
 import { ResultDialog } from "./result-dialog.ts";
 import { RankDialog } from "./rank-dialog.ts";
 import { SettingsStore } from "./settings-store.ts";
@@ -394,6 +400,27 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
             },
         ],
     },
+    G14: {
+        frame: false,
+        statusPanel: false,
+        showDivider: false,
+        timerLabel: "本局剩余",
+        timerPrefix: "",
+        footerLines: [
+            {
+                text: "拍中 10 只温顺的小动物就过关",
+                size: 28,
+                color: TEXT_MUTED,
+                y: -600,
+            },
+            {
+                text: "拍错会咬人的动物扣 5 秒 · 点空洞不扣时间",
+                size: 26,
+                color: new Color().fromHEX("#A89680"),
+                y: -644,
+            },
+        ],
+    },
 };
 
 const DEFAULT_LAYOUT: PageLayout = {
@@ -426,6 +453,7 @@ export const PLAYABLE_GAMES: GameId[] = [
     "G11",
     "G12",
     "G13",
+    "G14",
 ];
 
 interface PlayableGame {
@@ -465,6 +493,7 @@ export class GamePageUI extends Component {
     private secondsLabel: Label | null = null;
     private timerLabelRef: Label | null = null;
     private timerPrefix = "";
+    private penaltyFlashTimer: ReturnType<typeof setTimeout> | null = null;
     private statusLabel: Label | null = null;
     private scoreLabel: Label | null = null;
     private settingsDialog: GameSettingsDialog | null = null;
@@ -510,6 +539,9 @@ export class GamePageUI extends Component {
     onDestroy(): void {
         view.off("canvas-resize", this.fitPage, this);
         clearPrivacyPresenter(this.privacyPresenter);
+        if (this.penaltyFlashTimer !== null)
+            clearTimeout(this.penaltyFlashTimer);
+        this.penaltyFlashTimer = null;
         this.roundVersion += 1;
         this.board?.dispose();
         this.board = null;
@@ -684,6 +716,9 @@ export class GamePageUI extends Component {
         this.lastRatio = -1;
         this.lastSecond = -1;
         this.timerWarnMs = 0;
+        if (this.penaltyFlashTimer !== null)
+            clearTimeout(this.penaltyFlashTimer);
+        this.penaltyFlashTimer = null;
         this.closeResultDialog();
         this.board?.dispose();
         this.board = null;
@@ -765,6 +800,19 @@ export class GamePageUI extends Component {
                         "玩法加载失败，请稍后再试",
                     );
                 });
+            } else if (options.gameId === "G14") {
+                this.setStatus("动物图案加载中…");
+                void this.startPetWhack(options.difficulty, roundVersion).catch(
+                    () => {
+                        if (!this.isCurrentRound(roundVersion)) return;
+                        this.ended = true;
+                        this.setStatus("玩法加载失败");
+                        this.openResultDialog(
+                            undefined,
+                            "玩法加载失败，请稍后再试",
+                        );
+                    },
+                );
             } else {
                 throw new Error(`game not playable yet: ${options.gameId}`);
             }
@@ -1024,6 +1072,35 @@ export class GamePageUI extends Component {
         this.renderTimer(this.timeLimitMs);
     }
 
+    private async startPetWhack(
+        difficulty: DifficultyLevel,
+        roundVersion: number,
+    ): Promise<void> {
+        const frames = await loadAnimalPortraitFrames();
+        if (!this.isCurrentRound(roundVersion)) return;
+        const game = createBrainGame({
+            gameId: "G14",
+            difficulty,
+        }) as PetWhackGame;
+        game.start();
+        this.game = game;
+        // 图集加载期间可能已打开设置或隐私弹窗，新实例需保持暂停直到弹窗关闭。
+        const waitingSettings =
+            this.settingsDialog !== null && this.settingsDialog.isOpen();
+        const waitingPrivacy =
+            this.privacyDialog !== null && this.privacyDialog.isOpen();
+        if (waitingSettings || waitingPrivacy) game.pause();
+        this.timeLimitMs = PET_WHACK_LIMITS[difficulty].timeLimitMs;
+        this.timerWarnMs = PET_WHACK_WARN_MS;
+        const boardNode = this.ensureBoardNode();
+        this.board = new PetWhackBoard(boardNode, game, frames, {
+            onSolved: () => this.finish(),
+            onPenalty: () => this.flashTimerPenalty(),
+        });
+        this.renderTimer(this.timeLimitMs);
+        this.setStatus("只拍温顺的小动物");
+    }
+
     private startMaze(difficulty: DifficultyLevel): void {
         const game = createBrainGame({
             gameId: "G10",
@@ -1108,6 +1185,20 @@ export class GamePageUI extends Component {
         fill.fillColor = urgent ? WARN_TEXT : TIMER_FILL;
         fill.roundRect(-HALF_BAR, -8, Math.max(BAR_WIDTH * ratio, 16), 16, 8);
         fill.fill();
+    }
+
+    /** 误拍扣时：让剩余秒数短暂变红，给出与棋盘一致的即时反馈。 */
+    private flashTimerPenalty(): void {
+        const label = this.secondsLabel;
+        if (label === null) return;
+        label.color = WARN_TEXT;
+        if (this.penaltyFlashTimer !== null)
+            clearTimeout(this.penaltyFlashTimer);
+        this.penaltyFlashTimer = setTimeout(() => {
+            this.penaltyFlashTimer = null;
+            if (this.secondsLabel === null || !this.node.isValid) return;
+            this.secondsLabel.color = this.lastUrgent ? WARN_TEXT : INK;
+        }, 600);
     }
 
     private finish(): void {

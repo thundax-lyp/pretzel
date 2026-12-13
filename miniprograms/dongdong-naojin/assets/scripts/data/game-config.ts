@@ -13,7 +13,8 @@ export type GameId =
     | "G10"
     | "G11"
     | "G12"
-    | "G13";
+    | "G13"
+    | "G14";
 
 export type TimeRule = "timed" | "reaction" | "precision";
 
@@ -78,6 +79,7 @@ export const GAME_IDS: readonly GameId[] = [
     "G11",
     "G12",
     "G13",
+    "G14",
 ];
 
 export const GAME_NAMES: Record<GameId, string> = {
@@ -94,6 +96,7 @@ export const GAME_NAMES: Record<GameId, string> = {
     G11: "找不同",
     G12: "方向反转",
     G13: "七秒回忆",
+    G14: "打宠物",
 };
 
 export const GAME_TIME_RULES: Record<GameId, TimeRule> = {
@@ -110,4 +113,5 @@ export const GAME_TIME_RULES: Record<GameId, TimeRule> = {
     G11: "timed",
     G12: "precision",
     G13: "precision",
+    G14: "timed",
 };

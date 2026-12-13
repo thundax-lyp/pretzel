@@ -4,6 +4,7 @@ import { ColorPlateGame } from "./color-plate/color-plate-game.ts";
 import { FindDifferenceGame } from "./find-difference/find-difference-game.ts";
 import { MazeGame } from "./maze/maze-game.ts";
 import { MemoryFlipGame } from "./memory-flip/memory-flip-game.ts";
+import { PetWhackGame } from "./pet-whack/pet-whack-game.ts";
 import { ReactionGame } from "./reaction/reaction-game.ts";
 import { SchulteGame } from "./schulte/schulte-game.ts";
 import { SequenceTraceGame } from "./sequence-trace/sequence-trace-game.ts";
@@ -30,5 +31,6 @@ export function registerBuiltInGames(): void {
     registerGame("G11", FindDifferenceGame);
     registerGame("G12", RotationGame);
     registerGame("G13", SevenSecondMemoryGame);
+    registerGame("G14", PetWhackGame);
     registered = true;
 }
