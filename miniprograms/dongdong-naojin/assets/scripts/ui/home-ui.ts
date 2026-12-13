@@ -108,6 +108,8 @@ export class HomeUI extends Component {
 
     private rebuild(): void {
         this.rootNode?.destroy();
+        // 从训练页返回时游戏页会清空全局展示方，这里重新接管剩余首页的生命周期。
+        setPrivacyPresenter(this.privacyPresenter);
         this.rootNode = null;
         this.fontScale = this.store.getFontScale();
         this.buildRoot();
