@@ -1084,6 +1084,12 @@ export class GamePageUI extends Component {
         }) as PetWhackGame;
         game.start();
         this.game = game;
+        // 图集加载期间可能已打开设置或隐私弹窗，新实例需保持暂停直到弹窗关闭。
+        const waitingSettings =
+            this.settingsDialog !== null && this.settingsDialog.isOpen();
+        const waitingPrivacy =
+            this.privacyDialog !== null && this.privacyDialog.isOpen();
+        if (waitingSettings || waitingPrivacy) game.pause();
         this.timeLimitMs = PET_WHACK_LIMITS[difficulty].timeLimitMs;
         this.timerWarnMs = PET_WHACK_WARN_MS;
         const boardNode = this.ensureBoardNode();
