@@ -7,6 +7,9 @@ const MAX_ROWS = 5;
 const SELF_ROW_HEIGHT = 112;
 const PREVIEW_SELF_ROW_HEIGHT = 96;
 const SELF_ROW_GAP = 28;
+// 历史榜好友超过一页时在自身行上方插入翻页条；主域把箭头点击转发为 rank-page 消息。
+const PAGE_SIZE = MAX_ROWS;
+const PAGE_STRIP_HEIGHT = 56;
 const PREVIEW_SELF_ROW_GAP = 14;
 // 好友读取失败后的重试次数与间隔：弱网或并发被拒时保留加载态再试，避免直接显示失败。
 const RANKING_RETRIES = 2;
@@ -19,10 +22,14 @@ const PRIVACY_ERRNOS = [104, 112, 1000, 1025, 1026];
 let mode = "week";
 let status = "loading";
 let privacyBlocked = false;
+// 限频失败时单独提示：继续立即重试只会延长限频窗口。
+let frequencyBlocked = false;
 // 隐私失败时把错误码带到界面上，便于区分「用户拒绝」与「后台未声明接口」。
 let privacyCode = "";
 let entries = [];
 let selfEntry = null;
+// 历史榜当前页码（1 起）；每次打开榜单重置，数据刷新后钳制到有效范围。
+let page = 1;
 let requestId = 0;
 let weeklyQueue = Promise.resolve();
 let rankingQueue = Promise.resolve();
@@ -238,7 +245,10 @@ async function settleEntries(data, history, version) {
         status = "ready";
         privacyBlocked = false;
         privacyCode = "";
+        frequencyBlocked = false;
         entries = list;
+        // 榜单数据刷新后页码可能超出范围（如好友清空后重新入榜），钳制到有效页。
+        page = Math.min(page, pageCount());
         selfEntry = nextSelfEntry;
         warn("ranking ready", data.length, list.length);
         draw();
@@ -266,6 +276,16 @@ function isPrivacyError(error) {
     if (typeof error !== "object" || error === null) return false;
     if (PRIVACY_ERRNOS.includes(error.errno)) return true;
     return typeof error.errMsg === "string" && error.errMsg.includes("privacy");
+}
+
+// getFriendCloudStorage 有调用频率限制（开发者工具上配额更紧），errCode -13000 表示被限频。
+function isFrequencyError(error) {
+    if (typeof error !== "object" || error === null) return false;
+    if (error.errCode === -13000 || error.errno === -13000) return true;
+    return (
+        typeof error.errMsg === "string" &&
+        error.errMsg.includes("frequency limit")
+    );
 }
 
 function errorCodeLabel(error) {
@@ -303,6 +323,14 @@ function fetchFriends(history, version, retries) {
                     // 隐私授权失败由主域负责再次申请，这里直接提示，不再重试。
                     privacyBlocked = true;
                     privacyCode = errorCodeLabel(error);
+                    status = "failed";
+                    draw();
+                    resolve();
+                    return;
+                }
+                if (isFrequencyError(error)) {
+                    // 限频后立即重试会被继续拒绝并延长限频窗口，快速失败并提示稍后再试。
+                    frequencyBlocked = true;
                     status = "failed";
                     draw();
                     resolve();
@@ -352,6 +380,58 @@ function roundRect(context, x, y, width, height, radius) {
     context.arcTo(x, y + height, x, y, r);
     context.arcTo(x, y, x + width, y, r);
     context.closePath();
+}
+
+function pageCount() {
+    return Math.max(1, Math.ceil(entries.length / PAGE_SIZE));
+}
+
+// 历史榜翻页：越界钳制；单页或非历史榜时忽略，主域的点击热区在无翻页条时也照常转发。
+function changePage(delta) {
+    const pages = pageCount();
+    if (mode !== "history" || pages <= 1) return;
+    const next = Math.min(Math.max(page + delta, 1), pages);
+    if (next === page) return;
+    page = next;
+    draw();
+}
+
+function drawPageArrow(context, x, y, enabled, forward) {
+    context.beginPath();
+    context.arc(x, y, 26, 0, Math.PI * 2);
+    context.fillStyle = enabled ? "#FF7A00" : "#EFE6D9";
+    context.fill();
+    context.beginPath();
+    if (forward) {
+        context.moveTo(x - 5, y - 12);
+        context.lineTo(x + 6, y);
+        context.lineTo(x - 5, y + 12);
+    } else {
+        context.moveTo(x + 5, y - 12);
+        context.lineTo(x - 6, y);
+        context.lineTo(x + 5, y + 12);
+    }
+    context.strokeStyle = enabled ? "#FFFFFF" : "#B9A992";
+    context.lineWidth = 5;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.stroke();
+}
+
+function drawPageStrip(context, width, height, pages) {
+    const stripY =
+        height - SELF_ROW_HEIGHT - SELF_ROW_GAP - PAGE_STRIP_HEIGHT / 2;
+    drawPageArrow(context, width * 0.16, stripY, page > 1, false);
+    drawPageArrow(context, width * 0.84, stripY, page < pages, true);
+    drawText(
+        `${page} / ${pages} 页`,
+        width / 2,
+        stripY,
+        28,
+        "center",
+        "#6B5E52",
+        true,
+    );
 }
 
 function loadAvatar(url, redraw) {
@@ -500,10 +580,14 @@ function draw() {
     const context = canvas.getContext("2d");
     context.clearRect(0, 0, width, height);
     const preview = mode === "preview";
+    const pages = pageCount();
+    const paginated = mode === "history" && pages > 1;
+    const strip = paginated ? PAGE_STRIP_HEIGHT : 0;
     const listHeight =
         height -
         (preview ? PREVIEW_SELF_ROW_HEIGHT : SELF_ROW_HEIGHT) -
-        (preview ? PREVIEW_SELF_ROW_GAP : SELF_ROW_GAP);
+        (preview ? PREVIEW_SELF_ROW_GAP : SELF_ROW_GAP) -
+        strip;
 
     if (status === "loading") {
         drawText(
@@ -520,9 +604,11 @@ function draw() {
     if (status === "failed") {
         const text = privacyBlocked
             ? `需要同意隐私授权后查看好友榜${privacyCode}`
-            : mode === "preview"
-              ? "排行加载失败"
-              : "加载失败，请重新打开";
+            : frequencyBlocked
+              ? "好友数据刷新太频繁，请稍后再试"
+              : mode === "preview"
+                ? "排行加载失败"
+                : "加载失败，请重新打开";
         drawText(
             text,
             width / 2,
@@ -534,7 +620,9 @@ function draw() {
         );
         return;
     }
-    const visible = entries.slice(0, mode === "preview" ? 3 : MAX_ROWS);
+    const rows = preview ? 3 : MAX_ROWS;
+    const start = mode === "history" ? (page - 1) * PAGE_SIZE : 0;
+    const visible = entries.slice(start, start + rows);
     if (visible.length === 0) {
         drawText(
             mode === "history" ? "暂无累计上榜好友" : "本周暂无上榜好友",
@@ -547,7 +635,6 @@ function draw() {
         );
     }
 
-    const rows = mode === "preview" ? 3 : MAX_ROWS;
     const rowHeight = listHeight / rows;
     const avatarSize = rowHeight * 0.62;
     const avatarX = width * 0.15;
@@ -567,7 +654,7 @@ function draw() {
         context.fill();
 
         drawText(
-            `${index + 1}`,
+            `${start + index + 1}`,
             width * 0.055,
             centerY,
             fontSize,
@@ -612,6 +699,7 @@ function draw() {
             true,
         );
     });
+    if (paginated) drawPageStrip(context, width, height, pages);
     drawFixedSelfRow(context, width, height);
 }
 
@@ -620,7 +708,9 @@ function showRanking(nextMode) {
     const version = ++requestId;
     status = "loading";
     privacyBlocked = false;
+    frequencyBlocked = false;
     selfEntry = null;
+    page = 1;
     redrawAttempts = 0;
     draw();
     // 打开榜单前等待已接收的周榜写分，避免重复进入时读回旧成绩；
@@ -644,5 +734,8 @@ wx.onMessage((message) => {
         showRanking("history");
     } else if (action === "show-preview") {
         showRanking("preview");
+    } else if (action === "rank-page") {
+        const delta = Number(message.delta);
+        if (Number.isInteger(delta) && delta !== 0) changePage(delta);
     }
 });
