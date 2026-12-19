@@ -5,6 +5,7 @@ import type { ScreenControls } from "../ui/screen-controls";
 
 interface WelcomeActions {
     settings(): void;
+    guide?(): void;
     play(): void;
     redeem?(): void;
     share(): void;
@@ -54,5 +55,15 @@ export function showWelcome(
         76,
     );
     menu.caption.fontSize = 25;
+    if (actions.guide)
+        controls.button(
+            "说明",
+            -180,
+            584,
+            100,
+            actions.guide,
+            welcome,
+            76,
+        ).caption.fontSize = 25;
     return artwork;
 }

@@ -13,6 +13,7 @@ import {
     UITransform,
     Vec3,
     screen,
+    sys,
     tween,
     view,
     type EventTouch,
@@ -84,6 +85,8 @@ import {
     HomeCollectionDialog,
     showCollectionHelp,
 } from "../home/home-collection-dialog";
+import { offerGameGuide } from "../home/guide-history";
+import { showGameGuide } from "../home/game-guide";
 import { showWelcome } from "../home/welcome-view";
 import {
     ConfirmAbandonDialog,
@@ -378,6 +381,13 @@ export class FlipZooStartScreen extends Component {
         this.gameRoot = uiNode(this.node, "Game", 750, 1334);
         this.createGame();
         this.showWelcome();
+        if (WECHAT) {
+            offerGameGuide(
+                sys.localStorage,
+                wechat.releaseVersion(),
+                (acknowledge) => this.openGuide(acknowledge),
+            );
+        }
         this.audio.startMusic();
         if (WECHAT) {
             void checkCloudConnection().catch(() => {
@@ -1236,6 +1246,17 @@ export class FlipZooStartScreen extends Component {
         this.showWelcome();
     }
 
+    private openGuide(acknowledge?: () => void): void {
+        showGameGuide(
+            this.openOverlay("GameGuide", false),
+            this.art.home.guide,
+            () => {
+                acknowledge?.();
+                this.closeOverlay();
+            },
+        );
+    }
+
     private showWelcome(): void {
         this.closeOverlay();
         if (this.welcome) {
@@ -1251,6 +1272,7 @@ export class FlipZooStartScreen extends Component {
             this.art.home.buttons,
             this.controls,
             {
+                guide: WECHAT ? () => this.openGuide() : undefined,
                 settings: () => this.showSettings(true),
                 play: () => {
                     this.welcome = undefined;
