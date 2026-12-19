@@ -45,7 +45,8 @@ export type RankMessage =
     | { action: "rank-error" }
     | { action: "refresh-rank" }
     | { action: "loading-history" }
-    | { action: "history-error" };
+    | { action: "history-error" }
+    | { action: "rank-page"; delta: 1 | -1 };
 
 function getWxRankApi(): WxRankApi | null {
     const candidate = (globalThis as { wx?: unknown }).wx;

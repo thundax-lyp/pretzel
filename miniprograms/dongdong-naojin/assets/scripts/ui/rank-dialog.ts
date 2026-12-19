@@ -63,6 +63,12 @@ const LIST_AREA_Y = -32;
 const DIVIDER_Y = -244;
 const CLOSE_Y = -442;
 
+// 开放数据域历史榜翻页条布局；与 open-data/index.js 的常量保持一致。
+// 翻页条画在画布中（箭头与页码），主域只提供点击热区并转发 rank-page 消息。
+const OPEN_DATA_SELF_ROW_HEIGHT = 112;
+const OPEN_DATA_SELF_ROW_GAP = 28;
+const OPEN_DATA_PAGE_STRIP_HEIGHT = 56;
+
 // 打开历史榜前补传本地累计的最长等待时间，超时按已存 KV 读榜。
 const HISTORY_SYNC_TIMEOUT_MS = 2000;
 
@@ -300,7 +306,41 @@ export class RankDialog extends Dialog {
             list.destroy();
             this.addUnavailable(board);
             this.renderLocalSelfRow();
+            return;
         }
+        if (this.kind === "history") this.addHistoryPageControls(list);
+    }
+
+    /** 历史榜好友超过一页时，开放数据域在列表底部绘制翻页条；主域只转发箭头点击。 */
+    private addHistoryPageControls(list: Node): void {
+        const stripCenterY =
+            LIST_AREA_HEIGHT / 2 -
+            (LIST_AREA_HEIGHT -
+                OPEN_DATA_SELF_ROW_HEIGHT -
+                OPEN_DATA_SELF_ROW_GAP -
+                OPEN_DATA_PAGE_STRIP_HEIGHT / 2);
+        const arrowX = CONTENT_WIDTH * 0.16 - HALF_CONTENT;
+        const forward = (delta: 1 | -1) => () => {
+            postRankMessage({ action: "rank-page", delta });
+        };
+        const prev = addNode(
+            list,
+            "rank-page-prev",
+            140,
+            110,
+            -Math.abs(arrowX),
+            stripCenterY,
+        );
+        addPressFeedback(prev, forward(-1));
+        const next = addNode(
+            list,
+            "rank-page-next",
+            140,
+            110,
+            Math.abs(arrowX),
+            stripCenterY,
+        );
+        addPressFeedback(next, forward(1));
     }
 
     /** 开放数据域或授权不可用时，仅由主域绘制本地分数，名次保持「—」。 */

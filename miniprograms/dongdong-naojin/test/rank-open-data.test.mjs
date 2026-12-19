@@ -153,8 +153,8 @@ function setup(weeklyScore, updatedAt = NOW) {
                 ...options,
             });
         },
-        show(action) {
-            receive({ action });
+        show(action, extra = {}) {
+            receive({ action, ...extra });
         },
         settle: () => runInContext("weeklyQueue", context),
         status: () => runInContext("status", context),
@@ -304,6 +304,27 @@ test("a privacy rejection asks for authorization instead of retrying", async () 
     rank.state.friendFailError = null;
     rank.show("show-week");
     await new Promise(setImmediate);
+    assert.equal(rank.status(), "ready");
+});
+
+test("a frequency limited friend read fails fast without retries", async () => {
+    const rank = setup(500);
+    rank.state.failFriendReads = 3;
+    rank.state.friendFailError = {
+        errCode: -13000,
+        errMsg: "getFriendCloudStorage:fail meet frequency limit, please slow down and try later",
+    };
+    rank.show("show-week");
+    await new Promise(setImmediate);
+    assert.equal(rank.state.friendReads, 1);
+    assert.equal(rank.status(), "failed");
+    assert.ok(rank.state.texts.includes("好友数据刷新太频繁，请稍后再试"));
+
+    rank.state.failFriendReads = 0;
+    rank.state.friendFailError = null;
+    rank.show("show-history");
+    await new Promise(setImmediate);
+    assert.equal(rank.state.friendReads, 2);
     assert.equal(rank.status(), "ready");
 });
 
@@ -472,4 +493,81 @@ test("an unlisted player reads their lifetime score for the history row", async 
     assert.ok(rank.state.texts.includes("我自己"));
     assert.ok(rank.state.texts.includes("—"));
     assert.ok(rank.state.texts.includes("760 分"));
+});
+
+function historyFriendEntry(name, score, extra = {}) {
+    return {
+        nickname: name,
+        KVDataList: [
+            {
+                key: "mgrank_total",
+                value: JSON.stringify({ wxgame: { score } }),
+            },
+        ],
+        ...extra,
+    };
+}
+
+function twelveHistoryFriends() {
+    return Array.from({ length: 12 }, (_, index) =>
+        historyFriendEntry(`好友${index + 1}`, 600 - index * 10),
+    );
+}
+
+test("the history board paginates friends beyond the first five rows", async () => {
+    const rank = setup(200);
+    rank.state.friendData = twelveHistoryFriends();
+    rank.show("show-history");
+    await new Promise(setImmediate);
+    assert.equal(rank.status(), "ready");
+    assert.ok(rank.state.texts.includes("1 / 3 页"));
+    assert.ok(rank.state.texts.includes("好友1"));
+    assert.ok(!rank.state.texts.includes("好友6"));
+});
+
+test("history pages clamp at both ends and redraw the visible rows", async () => {
+    const rank = setup(200);
+    rank.state.friendData = twelveHistoryFriends();
+    rank.show("show-history");
+    await new Promise(setImmediate);
+
+    let drawn = rank.state.texts.length;
+    rank.show("rank-page", { delta: 1 });
+    assert.ok(rank.state.texts.slice(drawn).includes("2 / 3 页"));
+    assert.ok(rank.state.texts.slice(drawn).includes("好友6"));
+    assert.ok(!rank.state.texts.slice(drawn).includes("好友5"));
+
+    drawn = rank.state.texts.length;
+    rank.show("rank-page", { delta: 9 });
+    assert.ok(rank.state.texts.slice(drawn).includes("3 / 3 页"));
+
+    rank.show("rank-page", { delta: -1 });
+    rank.show("rank-page", { delta: -1 });
+    rank.show("rank-page", { delta: -9 });
+    assert.ok(rank.state.texts.slice(drawn).includes("1 / 3 页"));
+});
+
+test("rank-page is ignored for boards without pagination", async () => {
+    const rank = setup(200);
+    rank.state.friendData = [friendEntry("小美", 300)];
+    rank.show("show-week");
+    await new Promise(setImmediate);
+    const drawn = rank.state.texts.length;
+    rank.show("rank-page", { delta: 1 });
+    assert.equal(rank.state.texts.length, drawn);
+});
+
+test("reopening the history board resets to the first page", async () => {
+    const rank = setup(200);
+    rank.state.friendData = twelveHistoryFriends();
+    rank.show("show-history");
+    await new Promise(setImmediate);
+    rank.show("rank-page", { delta: 1 });
+    assert.ok(rank.state.texts.includes("2 / 3 页"));
+
+    const drawn = rank.state.texts.length;
+    rank.show("show-history");
+    await new Promise(setImmediate);
+    assert.ok(rank.state.texts.slice(drawn).includes("1 / 3 页"));
+    assert.ok(!rank.state.texts.slice(drawn).includes("2 / 3 页"));
 });
