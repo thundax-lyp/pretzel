@@ -25,6 +25,7 @@ export interface ZooArtwork {
         collectionTitle: SpriteFrame;
         collectionHelp: SpriteFrame;
         collectionGiftPreview: SpriteFrame;
+        guide: Texture2D;
         collectionAnimals: readonly (readonly SpriteFrame[])[];
     };
     readonly raisedTile: SpriteFrame;
@@ -139,8 +140,8 @@ export async function loadZooArtwork(
     onProgress: (progress: number) => void = () => {},
 ): Promise<ZooArtwork> {
     let completed = 0;
-    // Ten main-package textures, one home bundle and twenty-eight home textures.
-    const advance = () => onProgress(++completed / 39);
+    // Ten main-package textures, one home bundle and twenty-nine home textures.
+    const advance = () => onProgress(++completed / 40);
     const trackedTexture = async (name: string) => {
         const texture = await loadTexture(name);
         advance();
@@ -267,6 +268,7 @@ async function loadHomeArtwork(
             "collection/title",
             "collection/help",
             "collection/gift-preview",
+            "game-guide",
         ].map(
             (name) =>
                 new Promise<Texture2D>((resolve, reject) => {
@@ -291,6 +293,7 @@ async function loadHomeArtwork(
         collectionTitle: slice(textures[23], 1, 1)[0],
         collectionHelp: slice(textures[24], 1, 1)[0],
         collectionGiftPreview: slice(textures[25], 1, 1)[0],
+        guide: textures[26],
         gardenGate: slice(textures[15], 2, 1),
         victoryTitle: slice(textures[16], 1, 1)[0],
         defeatTitle: slice(textures[17], 1, 1)[0],
