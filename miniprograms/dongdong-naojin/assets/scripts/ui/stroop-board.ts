@@ -7,7 +7,13 @@ import {
     Vec3,
     tween,
 } from "cc";
-import { addButton, addLabel, addNode, WHITE } from "./ui-builder.ts";
+import {
+    addButton,
+    addLabel,
+    addNode,
+    scaleFontSize,
+    WHITE,
+} from "./ui-builder.ts";
 import { StroopGame } from "../mini-games/stroop/stroop-game.ts";
 import { STROOP_COLORS } from "../mini-games/stroop/stroop-questions.ts";
 
@@ -112,7 +118,7 @@ export class StroopBoard {
         circleGraphics.fill();
 
         this.charLabel = addLabel(card, "红", 280, INK, 0, -20, { bold: true });
-        this.charLabel.lineHeight = 300;
+        this.charLabel.lineHeight = scaleFontSize(300);
 
         const prompt = addNode(
             parent,

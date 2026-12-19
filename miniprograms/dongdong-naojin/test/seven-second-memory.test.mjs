@@ -58,14 +58,14 @@ function customBank() {
 }
 
 test("built-in banks contain 30 unique questions per image and six per level", () => {
-    assert.equal(SEVEN_SECOND_MEMORY_BANKS.length, 2);
+    assert.equal(SEVEN_SECOND_MEMORY_BANKS.length, 4);
     const ids = [];
     for (const bank of SEVEN_SECOND_MEMORY_BANKS) {
         assert.equal(bank.questions.length, 30);
         assert.ok(
             existsSync(
                 new URL(
-                    `../assets/${SEVEN_SECOND_MEMORY_BUNDLE}/${bank.resource}.png`,
+                    `../assets/${SEVEN_SECOND_MEMORY_BUNDLE}/${bank.resource}.jpg`,
                     import.meta.url,
                 ),
             ),
@@ -84,7 +84,7 @@ test("built-in banks contain 30 unique questions per image and six per level", (
             assert.ok(question.options.includes(question.answer));
         }
     }
-    assert.equal(new Set(ids).size, 60);
+    assert.equal(new Set(ids).size, 120);
 });
 
 test("round generation draws one question per level and shuffles options", () => {

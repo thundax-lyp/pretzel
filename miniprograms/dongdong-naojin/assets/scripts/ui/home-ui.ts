@@ -11,14 +11,12 @@ import {
     FOG,
     INK,
     ORANGE,
-    PALE_SAND,
     PEACH,
     SAND,
     WHITE,
 } from "./ui-builder.ts";
 import {
     drawBugIcon,
-    drawBulbIcon,
     drawGearIcon,
     drawRankingIcon,
     drawShareIcon,
@@ -62,10 +60,8 @@ export class HomeUI extends Component {
     private gameNode: Node | null = null;
     private audio: TrainingAudio | null = null;
     private readonly rankSync = getRankSync();
-    private fontScale = 1;
 
     onLoad(): void {
-        this.fontScale = this.store.getFontScale();
         this.audio = new TrainingAudio(this.node);
         this.buildRoot();
         enableShareMenu({ title: SHARE_TITLE, imageUrl: SHARE_IMAGE_PATH });
@@ -111,7 +107,6 @@ export class HomeUI extends Component {
         // 从训练页返回时游戏页会清空全局展示方，这里重新接管剩余首页的生命周期。
         setPrivacyPresenter(this.privacyPresenter);
         this.rootNode = null;
-        this.fontScale = this.store.getFontScale();
         this.buildRoot();
     }
 
@@ -226,26 +221,12 @@ export class HomeUI extends Component {
         });
         const gear = addGraphics(pill, 44, 44, -46, 0);
         drawGearIcon(gear, 44, INK);
-        addLabel(pill, "设置", 32 * this.fontScale, INK, 24, 0);
+        addLabel(pill, "设置", 32, INK, 24, 0);
     }
 
     private paintLogo(root: Node): void {
-        const halo = addGraphics(root, 400, 400, 0, 141);
-        halo.strokeColor = PALE_SAND;
-        halo.lineWidth = 3;
-        halo.circle(0, 0, 198);
-        halo.stroke();
-
-        const plate = addGraphics(root, 148, 148, 0, 197);
-        plate.fillColor = ORANGE;
-        plate.roundRect(-74, -74, 148, 148, 40);
-        plate.fill();
-
-        const bulb = addGraphics(root, 96, 96, 0, 197);
-        drawBulbIcon(bulb, 96, WHITE);
-
-        addTitle(root, 0, 43, 88 * this.fontScale);
-        addLabel(root, "清醒活到老", 36 * this.fontScale, BROWN, 0, -33);
+        addTitle(root, 0, 195, 88);
+        addLabel(root, "清醒活到老", 36, BROWN, 0, 119);
     }
 
     private paintActions(root: Node): void {
@@ -254,7 +235,7 @@ export class HomeUI extends Component {
             fill: ORANGE,
             onPress: () => this.startTraining(),
         });
-        addLabel(train, "开始训练", 56 * this.fontScale, WHITE, 0, 0);
+        addLabel(train, "开始训练", 56, WHITE, 0, 0);
 
         const share = addButton(root, "share-button", 268, 112, -146, -539, {
             radius: 22,
@@ -265,7 +246,7 @@ export class HomeUI extends Component {
         });
         const shareIcon = addGraphics(share, 38, 38, -46, 0);
         drawShareIcon(shareIcon, 38, ORANGE);
-        addLabel(share, "分享", 40 * this.fontScale, ORANGE, 25, 0);
+        addLabel(share, "分享", 40, ORANGE, 25, 0);
 
         const ranking = addButton(root, "ranking-button", 268, 112, 146, -539, {
             radius: 22,
@@ -276,7 +257,7 @@ export class HomeUI extends Component {
         });
         const rankingIcon = addGraphics(ranking, 38, 38, -66, 0);
         drawRankingIcon(rankingIcon, 38, ORANGE);
-        addLabel(ranking, "排行榜", 40 * this.fontScale, ORANGE, 25, 0);
+        addLabel(ranking, "排行榜", 40, ORANGE, 25, 0);
     }
 
     private paintDebugButton(root: Node): void {
@@ -287,7 +268,7 @@ export class HomeUI extends Component {
         });
         const bug = addGraphics(pill, 40, 40, -58, 0);
         drawBugIcon(bug, 40, WHITE);
-        addLabel(pill, "调试模式", 30 * this.fontScale, WHITE, 28, 0);
+        addLabel(pill, "调试模式", 30, WHITE, 28, 0);
     }
 
     private openDebugDialog(): void {

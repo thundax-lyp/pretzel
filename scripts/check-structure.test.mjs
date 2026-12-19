@@ -120,33 +120,32 @@ test("accepts lowercase kebab-case Cocos asset and sidecar filenames", (t) => {
     assert.equal(result.status, 0, result.stderr);
 });
 
-test("game images use PNG or SVG, including packaged share images", (t) => {
+test("game images use PNG, JPG or SVG, including packaged share images", (t) => {
     const files = {
         "miniprograms/sample-game/assets/art/table.png": "",
+        "miniprograms/sample-game/assets/art/photo.jpg": "",
+        "miniprograms/sample-game/assets/art/photo.jpg.meta": "",
         "miniprograms/sample-game/assets/art/tile.svg": "",
         "miniprograms/sample-game/assets/art/tile.svg.meta": "",
         "miniprograms/sample-game/share/game-invite.png": "",
-        "miniprograms/sample-game/build/generated.jpg": "",
+        "miniprograms/sample-game/share/game-invite.jpeg": "",
+        "miniprograms/sample-game/build/generated.webp": "",
         "docs/00-governance/assets/screenshot.jpg": "",
     };
     assert.equal(fixture(t, files).status, 0);
 
     const result = fixture(t, {
         ...files,
-        "miniprograms/sample-game/assets/art/table.jpg": "",
-        "miniprograms/sample-game/assets/art/table.jpg.meta": "",
         "miniprograms/sample-game/assets/art/tile.webp": "",
-        "miniprograms/sample-game/share/game-invite.jpeg": "",
+        "miniprograms/sample-game/assets/art/icon.gif": "",
+        "miniprograms/sample-game/share/game-invite.webp": "",
     });
     assert.equal(result.status, 1);
-    for (const name of [
-        "table.jpg",
-        "table.jpg.meta",
-        "tile.webp",
-        "game-invite.jpeg",
-    ]) {
+    for (const name of ["tile.webp", "icon.gif", "game-invite.webp"]) {
         assert.ok(
-            result.stderr.includes(`${name}: use .png or .svg for game images`),
+            result.stderr.includes(
+                `${name}: use .png, .jpg or .svg for game images`,
+            ),
             result.stderr,
         );
     }

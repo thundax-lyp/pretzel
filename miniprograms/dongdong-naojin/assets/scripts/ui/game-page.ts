@@ -5,6 +5,9 @@ import {
     HorizontalTextAlignment,
     Label,
     Node,
+    RichText,
+    Sprite,
+    UITransform,
     _decorator,
     view,
 } from "cc";
@@ -94,7 +97,10 @@ import { RotationGame } from "../mini-games/rotation/rotation-game.ts";
 import { RotationBoard } from "./rotation-board.ts";
 import { SevenSecondMemoryGame } from "../mini-games/seven-second-memory/seven-second-memory-game.ts";
 import { buildSevenSecondMemoryRound } from "../mini-games/seven-second-memory/round.ts";
-import { SevenSecondMemoryBoard } from "./seven-second-memory-board.ts";
+import {
+    SEVEN_SECOND_MEMORY_IMAGE_TOP_Y,
+    SevenSecondMemoryBoard,
+} from "./seven-second-memory-board.ts";
 import { loadSevenSecondMemoryFrame } from "./seven-second-memory-frames.ts";
 import type { TrainingAudio } from "../core/training-audio.ts";
 import { MazeBoard } from "./maze-board.ts";
@@ -125,9 +131,10 @@ import {
     addGraphics,
     addLabel,
     addNode,
-    DIVIDER,
+    BAR_BORDER,
     INK,
     ORANGE,
+    scaleFontSize,
     WHITE,
 } from "./ui-builder.ts";
 import { drawGearIcon } from "./icons.ts";
@@ -146,17 +153,94 @@ const ROW_BORDER = new Color().fromHEX("#EFE3D2");
 const BAR_WIDTH = PAGE_CONTENT_WIDTH;
 const HALF_BAR = BAR_WIDTH / 2;
 
+// 玩法页顶部状态与底部提示按适老化要求统一放大一倍，字号与行高集中在此维护。
+const SCORE_LABEL_SIZE = 52;
+const SCORE_LABEL_LINE_HEIGHT = 65;
+const SCORE_ROW_SCREEN_Y = 559;
+const TIMER_LABEL_SIZE = 52;
+const TIMER_LABEL_LINE_HEIGHT = 62;
+const TIMER_LABEL_WIDTH = 340;
+const TIMER_SECONDS_SIZE = 72;
+const TIMER_SECONDS_LINE_HEIGHT = 86;
+const TIMER_ROW_SCREEN_Y = 462;
+const TRACK_SCREEN_Y = 420;
+const BOARD_TOP_SCREEN_Y = TRACK_SCREEN_Y - 8;
+const LEGACY_BOARD_TOP_SCREEN_Y = 337;
+const FOOTER_LEFT_EDGE = -HALF_BAR;
+const FOOTER_WIDTH = 690;
+const FOOTER_LINE_GAP = 12;
+const FOOTER_BOTTOM_MARGIN = 8;
+const BOARD_FOOTER_GAP = 8;
+
+interface BoardBounds {
+    minX: number;
+    maxX: number;
+    minY: number;
+    maxY: number;
+}
+
+function hasVisibleRenderer(node: Node): boolean {
+    return (
+        node.getComponent(Graphics) !== null ||
+        node.getComponent(Label) !== null ||
+        node.getComponent(Sprite) !== null ||
+        node.getComponent(RichText) !== null
+    );
+}
+
+function measureBoardBounds(root: Node): BoardBounds | null {
+    const bounds: BoardBounds = {
+        minX: Infinity,
+        maxX: -Infinity,
+        minY: Infinity,
+        maxY: -Infinity,
+    };
+    const visit = (
+        node: Node,
+        originX: number,
+        originY: number,
+        scaleX: number,
+        scaleY: number,
+    ): void => {
+        for (const child of node.children) {
+            const x = originX + child.position.x * scaleX;
+            const y = originY + child.position.y * scaleY;
+            const sx = scaleX * child.scale.x;
+            const sy = scaleY * child.scale.y;
+            const ui = child.getComponent(UITransform);
+            if (
+                ui !== null &&
+                ui.width > 0 &&
+                ui.height > 0 &&
+                hasVisibleRenderer(child)
+            ) {
+                const left = x - ui.anchorX * ui.width * sx;
+                const right = x + (1 - ui.anchorX) * ui.width * sx;
+                const bottom = y - ui.anchorY * ui.height * sy;
+                const top = y + (1 - ui.anchorY) * ui.height * sy;
+                bounds.minX = Math.min(bounds.minX, left);
+                bounds.maxX = Math.max(bounds.maxX, right);
+                bounds.minY = Math.min(bounds.minY, bottom);
+                bounds.maxY = Math.max(bounds.maxY, top);
+            }
+            visit(child, x, y, sx, sy);
+        }
+    };
+    visit(root, 0, 0, 1, 1);
+    if (!Number.isFinite(bounds.minX) || bounds.maxY <= bounds.minY)
+        return null;
+    return bounds;
+}
+
 interface PageFooterLine {
     text: string;
     size: number;
     color: Color;
-    y: number;
 }
 
 interface PageLayout {
     frame: boolean;
     statusPanel: boolean;
-    showDivider: boolean;
     timerLabel: string;
     timerPrefix: string;
     footerLines: PageFooterLine[];
@@ -166,258 +250,222 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
     G01: {
         frame: true,
         statusPanel: true,
-        showDivider: true,
         timerLabel: "剩余时间",
         timerPrefix: "",
         footerLines: [
             {
                 text: "训练过程中不展示任何广告",
-                size: 24,
+                size: 48,
                 color: SAFE_TEXT,
-                y: -625,
             },
         ],
     },
     G02: {
         frame: false,
         statusPanel: false,
-        showDivider: true,
         timerLabel: "剩余时间",
         timerPrefix: "",
         footerLines: [
             {
-                text: "按提示顺序点击方格，点错一次本局即结束",
-                size: 28,
+                text: "按提示顺序点击方格，\n点错一次本局即结束",
+                size: 56,
                 color: TEXT_MUTED,
-                y: -625,
             },
         ],
     },
     G03: {
         frame: false,
         statusPanel: false,
-        showDivider: true,
         timerLabel: "剩余时间",
         timerPrefix: "",
         footerLines: [
             {
-                text: "按 1 → 2 → 3 的顺序从小到大点击",
-                size: 28,
+                text: "按 1 → 2 → 3 的顺序\n从小到大点击",
+                size: 56,
                 color: TEXT_MUTED,
-                y: -493,
             },
             {
-                text: "点错不判负，只罚 1 秒，别着急",
-                size: 26,
+                text: "点错不判负，\n只罚 1 秒，别着急",
+                size: 52,
                 color: new Color().fromHEX("#B9A78F"),
-                y: -537,
             },
         ],
     },
     G04: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
         timerLabel: "本题剩余",
         timerPrefix: "",
         footerLines: [
             {
-                text: "连续答对全部题目即可过关，看清「字的颜色」再作答",
-                size: 28,
+                text: "连续答对全部题目即可过关\n看清「字的颜色」再作答",
+                size: 56,
                 color: TEXT_MUTED,
-                y: -607,
             },
             {
                 text: "每题限时，超时本局结束",
-                size: 26,
+                size: 52,
                 color: new Color().fromHEX("#A89680"),
-                y: -645,
             },
         ],
     },
     G05: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
-        timerLabel: "第 1 轮 / 共 3 轮",
+        timerLabel: "第1轮 / 共3轮",
         timerPrefix: "剩余 ",
         footerLines: [
             {
-                text: "红灯时耐心等待，变绿后立即点击",
-                size: 28,
+                text: "红灯时耐心等待，\n变绿后立即点击",
+                size: 56,
                 color: TEXT_MUTED,
-                y: -485,
             },
             {
-                text: "3 轮取平均 · 提前点击仅重测本轮，不计失败",
-                size: 26,
+                text: "3 轮取平均 · 误点扣 10 秒\n提前点击仅重测本轮",
+                size: 52,
                 color: new Color().fromHEX("#A89680"),
-                y: -529,
             },
         ],
     },
     G06: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
         timerLabel: "本局剩余",
         timerPrefix: "",
         footerLines: [
             {
-                text: "先找出数字之间的规律，再点下面的答案",
-                size: 28,
+                text: "先找出数字之间的规律，\n再点下面的答案",
+                size: 56,
                 color: TEXT_MUTED,
-                y: -509,
             },
             {
-                text: "点中选项即判定 · 限时按难度从 35 秒递减到 10 秒",
-                size: 26,
+                text: "点中选项即判定 · 限时\n按难度从 35 秒递减到 10 秒",
+                size: 52,
                 color: new Color().fromHEX("#A89680"),
-                y: -553,
             },
         ],
     },
     G07: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
         timerLabel: "本局剩余",
         timerPrefix: "",
         footerLines: [
             {
-                text: "算好了就点下面的答案，答对自动出下一题",
-                size: 28,
+                text: "算好了就点下面的答案，\n答对自动出下一题",
+                size: 56,
                 color: TEXT_MUTED,
-                y: -483,
             },
             {
-                text: "答错扣 2 秒 · 限时按难度从 120 秒递减到 70 秒",
-                size: 26,
+                text: "答错扣 2 秒 · 限时按难度\n从 120 秒递减到 70 秒",
+                size: 52,
                 color: new Color().fromHEX("#A89680"),
-                y: -527,
             },
         ],
     },
     G08: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
         timerLabel: "本题剩余",
         timerPrefix: "",
         footerLines: [
             {
-                text: "图中藏着 1 个数字，看清楚了就点下面的答案",
-                size: 27,
+                text: "图中藏着 1 个数字，\n看清楚了就点下面的答案",
+                size: 54,
                 color: TEXT_MUTED,
-                y: -640,
             },
         ],
     },
     G09: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
         timerLabel: "本局剩余",
         timerPrefix: "",
         footerLines: [
             {
-                text: "漏选或选错都算错，全部选对才过关",
-                size: 26,
+                text: "漏选或选错都算错，\n全部选对才过关",
+                size: 52,
                 color: new Color().fromHEX("#A89680"),
-                y: -585,
             },
         ],
     },
     G10: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
         timerLabel: "本局剩余",
         timerPrefix: "",
         footerLines: [
             {
-                text: "拐角会自动吸住，手抖也画不出墙",
-                size: 28,
+                text: "拐角会自动吸住，\n手抖也画不出墙",
+                size: 56,
                 color: new Color().fromHEX("#7A6A57"),
-                y: -479,
             },
             {
-                text: "手指一直按着别松开，走到小房子就过关",
-                size: 25,
+                text: "手指一直按着别松开，\n走到小房子就过关",
+                size: 50,
                 color: new Color().fromHEX("#A89680"),
-                y: -525,
             },
         ],
     },
     G11: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
         timerLabel: "本局剩余",
         timerPrefix: "",
         footerLines: [
             {
-                text: "点任意一幅图上不一样的地方，找对会用红圈标出来",
-                size: 26,
+                text: "点任意一幅图上不一样的地方\n找对会用红圈标出来",
+                size: 52,
                 color: new Color().fromHEX("#A89680"),
-                y: -636,
             },
         ],
     },
     G12: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
         timerLabel: "本题剩余",
         timerPrefix: "",
         footerLines: [
             {
-                text: "看清箭头和指令，转完后点下面的方向",
-                size: 26,
+                text: "看清箭头和指令，\n转完后点下面的方向",
+                size: 52,
                 color: new Color().fromHEX("#A89680"),
-                y: -545,
             },
         ],
     },
     G13: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
         timerLabel: "开始倒计时",
         timerPrefix: "",
         footerLines: [
             {
-                text: "看图只有 10 秒，答错会继续下一题",
-                size: 26,
+                text: "看图只有 10 秒，\n答错会继续下一题",
+                size: 52,
                 color: TEXT_MUTED,
-                y: -565,
             },
             {
-                text: "5 题共用本局倒计时，全部答对即可过关",
-                size: 26,
+                text: "5 题共用本局倒计时，\n全部答对即可过关",
+                size: 52,
                 color: new Color().fromHEX("#A89680"),
-                y: -609,
             },
         ],
     },
     G14: {
         frame: false,
         statusPanel: false,
-        showDivider: false,
         timerLabel: "本局剩余",
         timerPrefix: "",
         footerLines: [
             {
-                text: "拍中 10 只温顺的小动物就过关",
-                size: 28,
+                text: "拍中 10 只\n温顺的小动物就过关",
+                size: 56,
                 color: TEXT_MUTED,
-                y: -600,
             },
             {
-                text: "拍错会咬人的动物扣 5 秒 · 点空洞不扣时间",
-                size: 26,
+                text: "拍错会咬人的动物扣 5 秒 ·\n点空洞不扣时间",
+                size: 52,
                 color: new Color().fromHEX("#A89680"),
-                y: -644,
             },
         ],
     },
@@ -426,15 +474,13 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
 const DEFAULT_LAYOUT: PageLayout = {
     frame: true,
     statusPanel: true,
-    showDivider: true,
     timerLabel: "剩余时间",
     timerPrefix: "",
     footerLines: [
         {
             text: "训练过程中不展示任何广告",
-            size: 24,
+            size: 48,
             color: SAFE_TEXT,
-            y: -625,
         },
     ],
 };
@@ -513,6 +559,16 @@ export class GamePageUI extends Component {
     private lastRatio = -1;
     private lastSecond = -1;
     private lastUrgent = false;
+    private pageScale = 1;
+    private footerTopY = -HALF_BAR;
+    private readonly headerScreenNodes: Array<{
+        node: Node;
+        screenY: number;
+    }> = [];
+    private readonly contentShiftNodes: Array<{
+        node: Node;
+        baseY: number;
+    }> = [];
 
     open(options: GamePageOptions): void {
         this.options = options;
@@ -575,12 +631,76 @@ export class GamePageUI extends Component {
             BAR_WIDTH,
             view.getVisibleSize().width,
         );
+        this.pageScale = pageScale;
         page.setScale(pageScale, pageScale, 1);
+        this.applyResponsiveLayout();
+    }
+
+    /** 头部按屏幕坐标定位，内容区随头部底边同步上移，保持各机型比例一致。 */
+    private applyResponsiveLayout(): void {
+        const scale = this.pageScale;
+        for (const item of this.headerScreenNodes) {
+            item.node.setPosition(
+                item.node.position.x,
+                item.screenY / scale,
+                item.node.position.z,
+            );
+        }
+        const shift = BOARD_TOP_SCREEN_Y / scale - LEGACY_BOARD_TOP_SCREEN_Y;
+        for (const item of this.contentShiftNodes) {
+            item.node.setPosition(
+                item.node.position.x,
+                item.baseY + shift,
+                item.node.position.z,
+            );
+        }
+    }
+
+    /** 按页脚实际占位收缩或平移玩法内容，避免放大后的提示文字与棋盘重叠。 */
+    private fitBoardContent(): void {
+        const boardNode = this.boardNode;
+        const content = this.contentNode;
+        if (boardNode === null || content === null) return;
+        const bounds = measureBoardBounds(boardNode);
+        if (bounds === null) return;
+        const availTop = BOARD_TOP_SCREEN_Y / this.pageScale;
+        const availBottom = this.footerTopY - BOARD_FOOTER_GAP;
+        const availHeight = availTop - availBottom;
+        const boardHeight = bounds.maxY - bounds.minY;
+        if (boardHeight <= 0 || availHeight <= 0) return;
+        const baseOffsetY = content.position.y + boardNode.position.y;
+        const boundsTop = bounds.maxY + baseOffsetY;
+        const boundsBottom = bounds.minY + baseOffsetY;
+        if (boardHeight <= availHeight) {
+            let offsetY = 0;
+            if (boundsBottom < availBottom)
+                offsetY = availBottom - boundsBottom;
+            else if (boundsTop > availTop) offsetY = availTop - boundsTop;
+            if (offsetY !== 0) {
+                boardNode.setPosition(
+                    boardNode.position.x,
+                    boardNode.position.y + offsetY,
+                    boardNode.position.z,
+                );
+            }
+            return;
+        }
+        const scale = availHeight / boardHeight;
+        const targetCenter = (availTop + availBottom) / 2;
+        const currentCenter = (bounds.maxY + bounds.minY) / 2;
+        boardNode.setScale(scale, scale, 1);
+        boardNode.setPosition(
+            0,
+            targetCenter - content.position.y - currentCenter * scale,
+            0,
+        );
     }
 
     private buildUi(): void {
         const options = this.options;
         if (options === null) return;
+        this.headerScreenNodes.length = 0;
+        this.contentShiftNodes.length = 0;
         const layout = PAGE_LAYOUTS[options.gameId] ?? DEFAULT_LAYOUT;
         const root = addNode(this.node, "game-root", 0, 0, 0, 0);
         this.rootNode = root;
@@ -601,66 +721,102 @@ export class GamePageUI extends Component {
         deco.fill();
 
         const settings = addButton(
-            page,
+            root,
             "settings-button",
-            172,
-            96,
-            -245,
-            507,
+            188,
+            104,
+            -186,
+            559,
             {
-                radius: 48,
+                radius: 52,
                 fill: WHITE,
-                stroke: ROW_BORDER,
+                stroke: BAR_BORDER,
                 strokeWidth: 2,
                 onPress: () => this.openSettings(),
             },
         );
-        const gear = addGraphics(settings, 40, 40, -40, 0);
-        drawGearIcon(gear, 40, INK);
-        addLabel(settings, "设置", 34, INK, 22, 0);
+        const gear = addGraphics(settings, 44, 44, -46, 0);
+        drawGearIcon(gear, 44, INK);
+        addLabel(settings, "设置", 32, INK, 24, 0);
 
-        addLabel(page, GAME_NAMES[options.gameId], 48, INK, 0, 505, {
-            bold: true,
+        this.scoreLabel = addLabel(
+            page,
+            "0 分",
+            SCORE_LABEL_SIZE,
+            ORANGE,
+            0,
+            SCORE_ROW_SCREEN_Y / this.pageScale,
+            {
+                bold: true,
+                lineHeight: SCORE_LABEL_LINE_HEIGHT,
+            },
+        );
+        this.headerScreenNodes.push({
+            node: this.scoreLabel.node,
+            screenY: SCORE_ROW_SCREEN_Y,
         });
-        addLabel(page, "本轮累计", 24, TEXT_MUTED, 231, 535, {
-            width: 200,
-            align: HorizontalTextAlignment.RIGHT,
-        });
-        this.scoreLabel = addLabel(page, "0 分", 52, ORANGE, 221, 480, {
-            width: 220,
-            bold: true,
-            align: HorizontalTextAlignment.RIGHT,
-        });
-
-        if (layout.showDivider) {
-            const divider = addGraphics(page, BAR_WIDTH, 2, 0, 419);
-            divider.fillColor = DIVIDER;
-            divider.rect(-HALF_BAR, -1, BAR_WIDTH, 2);
-            divider.fill();
-        }
 
         this.timerLabelRef = addLabel(
             page,
             layout.timerLabel,
-            26,
+            TIMER_LABEL_SIZE,
             TEXT_MUTED,
-            -231,
-            378,
+            FOOTER_LEFT_EDGE + TIMER_LABEL_WIDTH / 2,
+            TIMER_ROW_SCREEN_Y / this.pageScale,
             {
-                width: 200,
+                width: TIMER_LABEL_WIDTH,
+                lineHeight: TIMER_LABEL_LINE_HEIGHT,
             },
         );
+        this.headerScreenNodes.push({
+            node: this.timerLabelRef.node,
+            screenY: TIMER_ROW_SCREEN_Y,
+        });
         this.timerPrefix = layout.timerPrefix;
-        this.secondsLabel = addLabel(page, "0 秒", 36, INK, 251, 378, {
-            width: 160,
-            bold: true,
+        this.secondsLabel = addLabel(
+            page,
+            "0 秒",
+            TIMER_SECONDS_SIZE,
+            INK,
+            151,
+            TIMER_ROW_SCREEN_Y / this.pageScale,
+            {
+                width: 360,
+                bold: true,
+                align: HorizontalTextAlignment.RIGHT,
+                lineHeight: TIMER_SECONDS_LINE_HEIGHT,
+            },
+        );
+        this.headerScreenNodes.push({
+            node: this.secondsLabel.node,
+            screenY: TIMER_ROW_SCREEN_Y,
         });
 
-        const track = addGraphics(page, BAR_WIDTH, 16, 0, 345);
+        const track = addGraphics(
+            page,
+            BAR_WIDTH,
+            16,
+            0,
+            TRACK_SCREEN_Y / this.pageScale,
+        );
         track.fillColor = ROW_BORDER;
         track.roundRect(-HALF_BAR, -8, BAR_WIDTH, 16, 8);
         track.fill();
-        this.timerFill = addGraphics(page, BAR_WIDTH, 16, 0, 345);
+        this.headerScreenNodes.push({
+            node: track.node,
+            screenY: TRACK_SCREEN_Y,
+        });
+        this.timerFill = addGraphics(
+            page,
+            BAR_WIDTH,
+            16,
+            0,
+            TRACK_SCREEN_Y / this.pageScale,
+        );
+        this.headerScreenNodes.push({
+            node: this.timerFill.node,
+            screenY: TRACK_SCREEN_Y,
+        });
 
         if (layout.frame) {
             const content = addGraphics(page, BAR_WIDTH, 688, 0, -33);
@@ -671,8 +827,16 @@ export class GamePageUI extends Component {
             content.fill();
             content.stroke();
             this.contentNode = content.node;
+            this.contentShiftNodes.push({
+                node: content.node,
+                baseY: -33,
+            });
         } else {
             this.contentNode = addNode(page, "content", 0, 0, 0, 0);
+            this.contentShiftNodes.push({
+                node: this.contentNode,
+                baseY: 0,
+            });
         }
 
         if (layout.statusPanel) {
@@ -683,6 +847,10 @@ export class GamePageUI extends Component {
             panel.roundRect(-HALF_BAR, -66, BAR_WIDTH, 132, 66);
             panel.fill();
             panel.stroke();
+            this.contentShiftNodes.push({
+                node: panel.node,
+                baseY: -511,
+            });
             this.statusLabel = addLabel(
                 panel.node,
                 "准备开始…",
@@ -697,12 +865,43 @@ export class GamePageUI extends Component {
         } else {
             this.statusLabel = null;
         }
+        this.applyResponsiveLayout();
 
-        layout.footerLines.forEach((line) => {
-            addLabel(page, line.text, line.size, line.color, 0, line.y, {
-                width: 660,
-            });
+        const visible = view.getVisibleSize();
+        // 刘海屏与手势条机型在底部保留安全距离，16:9 机型沿用原底边距。
+        const aspect = visible.width / visible.height;
+        const bottomMarginWorld = aspect < 0.52 ? 56 : FOOTER_BOTTOM_MARGIN;
+        const footerBottom =
+            -(visible.height / 2 - bottomMarginWorld) / this.pageScale;
+        const footerBlocks = layout.footerLines.map((line) => {
+            const lineCount = line.text.split("\n").length;
+            const lineHeight = Math.round(line.size * 1.2);
+            return {
+                line,
+                lineCount,
+                lineHeight,
+                height: lineCount * scaleFontSize(lineHeight),
+            };
         });
+        let cursor = footerBottom;
+        for (let index = footerBlocks.length - 1; index >= 0; index -= 1) {
+            const block = footerBlocks[index];
+            addLabel(
+                page,
+                block.line.text,
+                block.line.size,
+                block.line.color,
+                FOOTER_LEFT_EDGE + FOOTER_WIDTH / 2,
+                cursor + block.height / 2,
+                {
+                    width: FOOTER_WIDTH,
+                    height: block.lineHeight * block.lineCount,
+                    lineHeight: block.lineHeight,
+                },
+            );
+            cursor += block.height + FOOTER_LINE_GAP;
+        }
+        this.footerTopY = cursor - FOOTER_LINE_GAP;
 
         this.updateScoreLabel();
     }
@@ -856,6 +1055,7 @@ export class GamePageUI extends Component {
             },
         );
         game.start();
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("翻牌配对，找到相同的动物头像");
     }
@@ -876,6 +1076,7 @@ export class GamePageUI extends Component {
             onSolved: () => this.finish(),
             onFailed: () => this.finish(),
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("2 秒后自动演示点亮顺序");
     }
@@ -902,6 +1103,7 @@ export class GamePageUI extends Component {
         this.board = new SchulteBoard(boardNode, game, {
             onSolved: () => this.finish(),
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("按顺序点击数字");
     }
@@ -921,6 +1123,7 @@ export class GamePageUI extends Component {
             onSolved: () => this.finish(),
             onFailed: () => this.finish(),
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("看清字的颜色再作答");
     }
@@ -937,7 +1140,13 @@ export class GamePageUI extends Component {
         this.board = new ReactionBoard(boardNode, game, {
             onSolved: () => this.finish(),
             onRoundLabel: (text) => this.setTimerLabel(text),
+            onTimePenalty: (remainingMs) => {
+                if (this.ended) return;
+                this.renderTimer(remainingMs);
+                if (remainingMs <= 0) this.finish();
+            },
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("红灯等待，变绿立即点击");
     }
@@ -957,6 +1166,7 @@ export class GamePageUI extends Component {
             onSolved: () => this.finish(),
             onFailed: () => this.finish(),
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("找出规律，填入缺少的数字");
     }
@@ -975,6 +1185,7 @@ export class GamePageUI extends Component {
         this.board = new ArithmeticBoard(boardNode, game, {
             onSolved: () => this.finish(),
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("算好了就点下面的答案");
     }
@@ -995,6 +1206,7 @@ export class GamePageUI extends Component {
             onSolved: () => this.finish(),
             onFailed: () => this.finish(),
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("图中藏着 1 个数字");
     }
@@ -1018,6 +1230,7 @@ export class GamePageUI extends Component {
             onSolved: () => this.finish(),
             onFailed: () => this.finish(),
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("记住动物，再选出刚才出现过的名称");
     }
@@ -1037,6 +1250,7 @@ export class GamePageUI extends Component {
             onSolved: () => this.finish(),
             onFailed: () => this.finish(),
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("看清箭头，按指令转动后选出方向");
     }
@@ -1057,18 +1271,29 @@ export class GamePageUI extends Component {
         game.start();
         this.timeLimitMs = game.getPhaseLimitMs();
         const boardNode = this.ensureBoardNode();
-        this.board = new SevenSecondMemoryBoard(boardNode, game, frame, {
-            onPhaseChange: (phase, limitMs) => {
-                this.timeLimitMs = limitMs;
-                if (phase === "countdown") {
-                    this.setTimerLabel("开始倒计时");
-                } else if (phase === "preview") {
-                    this.setTimerLabel("看图剩余");
-                } else if (phase === "question" || phase === "feedback") {
-                    this.setTimerLabel("本局剩余");
-                }
+        const maxImageHeight =
+            SEVEN_SECOND_MEMORY_IMAGE_TOP_Y +
+            (this.contentNode?.position.y ?? 0) -
+            (this.footerTopY - BOARD_FOOTER_GAP);
+        this.board = new SevenSecondMemoryBoard(
+            boardNode,
+            game,
+            frame,
+            {
+                onPhaseChange: (phase, limitMs) => {
+                    this.timeLimitMs = limitMs;
+                    if (phase === "countdown") {
+                        this.setTimerLabel("开始倒计时");
+                    } else if (phase === "preview") {
+                        this.setTimerLabel("看图剩余");
+                    } else if (phase === "question" || phase === "feedback") {
+                        this.setTimerLabel("本局剩余");
+                    }
+                },
             },
-        });
+            maxImageHeight,
+        );
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
     }
 
@@ -1097,6 +1322,7 @@ export class GamePageUI extends Component {
             onSolved: () => this.finish(),
             onPenalty: () => this.flashTimerPenalty(),
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("只拍温顺的小动物");
     }
@@ -1115,6 +1341,7 @@ export class GamePageUI extends Component {
         this.board = new MazeBoard(boardNode, game, {
             onSolved: () => this.finish(),
         });
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("按住左上角小老头，滑到右下角");
     }
@@ -1152,6 +1379,7 @@ export class GamePageUI extends Component {
                 onSolved: () => this.finish(),
             },
         );
+        this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus(`找一找「${built.entry.name}」两幅图哪里不一样`);
     }

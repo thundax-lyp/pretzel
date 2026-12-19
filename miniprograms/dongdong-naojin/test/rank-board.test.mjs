@@ -93,7 +93,7 @@ test("rank view degrades to local score without platform data", () => {
 test("self row reads weekly and lifetime scores separately", async () => {
     const storage = createStorage();
     const rank = new RankSync(storage, null);
-    await rank.recordLevelWin(120, Date.parse("2026-12-09T04:00:00Z"));
+    await rank.recordLevelWin(120, Date.now());
     assert.equal(loadRankView("week", rank).selfRow.scoreText, "120 分");
     assert.equal(loadRankView("history", rank).selfRow.scoreText, "120 分");
 });

@@ -16,10 +16,14 @@ export const DEFAULT_SETTINGS: SettingsSnapshot = {
 };
 
 export const FONT_SCALES: Record<FontSizeLevel, number> = {
-    small: 0.9,
-    medium: 0.95,
+    small: 1 / 2,
+    medium: 2 / 3,
     large: 1,
 };
+
+export function scaleFontSize(baseSize: number, scale: number): number {
+    return Math.max(1, Math.round(baseSize * scale));
+}
 
 const SETTINGS_KEY = "dongdong-naojin/settings";
 

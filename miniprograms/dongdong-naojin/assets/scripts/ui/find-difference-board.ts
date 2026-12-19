@@ -31,6 +31,7 @@ const PANEL_B_Y = -392;
 const PROGRESS_Y = 300;
 const DOT_START_X = 219;
 const DOT_STEP = 24;
+const SOLVED_DIALOG_DELAY_MS = 650;
 
 const BORDER = new Color().fromHEX("#E0C9A8");
 const RED = new Color().fromHEX("#E23A2E");
@@ -139,6 +140,7 @@ export class FindDifferenceBoard {
     private readonly dots: Graphics[] = [];
     private foundLabel: Label | null = null;
     private disposed = false;
+    private solvedTimer: ReturnType<typeof setTimeout> | null = null;
 
     constructor(
         parent: Node,
@@ -162,6 +164,10 @@ export class FindDifferenceBoard {
 
     dispose(): void {
         this.disposed = true;
+        if (this.solvedTimer !== null) {
+            clearTimeout(this.solvedTimer);
+            this.solvedTimer = null;
+        }
     }
 
     private buildProgress(parent: Node): void {
@@ -268,7 +274,14 @@ export class FindDifferenceBoard {
         const hit = this.game.tap(local.x, local.y);
         if (hit) {
             this.refresh();
-            if (this.game.isSolved()) this.callbacks.onSolved();
+            if (this.game.isSolved()) {
+                // 先让最后一处红圈完成渲染，再暂停计时并延迟弹出胜利对话框。
+                this.game.pause();
+                this.solvedTimer = setTimeout(() => {
+                    this.solvedTimer = null;
+                    if (!this.disposed) this.callbacks.onSolved();
+                }, SOLVED_DIALOG_DELAY_MS);
+            }
             return;
         }
         const baseX = node.position.x;

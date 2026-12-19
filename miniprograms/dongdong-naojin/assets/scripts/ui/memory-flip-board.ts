@@ -15,6 +15,7 @@ import {
     addPressFeedback,
     BAR_BORDER,
     GREEN,
+    scaleFontSize,
     WHITE,
 } from "./ui-builder.ts";
 import {
@@ -214,7 +215,9 @@ export class MemoryFlipBoard {
         card.graphics.stroke();
         card.icon.active = faceUp;
         card.backLabel.node.active = !faceUp;
-        card.backLabel.fontSize = side * 0.38;
+        const fontSize = scaleFontSize(side * 0.38);
+        card.backLabel.fontSize = fontSize;
+        card.backLabel.lineHeight = Math.round(fontSize * 1.4);
         card.check.active = isMatched;
     }
 

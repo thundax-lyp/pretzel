@@ -144,7 +144,7 @@ for (const retired of ["admin-web", "frontend", "miniprogram"]) {
 }
 const all = files(root);
 const unsupportedGameImage =
-    /\.(?:apng|avif|bmp|cur|dds|exr|gif|hdr|heic|heif|ico|jpe?g|jxl|ktx2?|pvr|psd|tga|tiff?|webp)(?:\.meta)?$/i;
+    /\.(?:apng|avif|bmp|cur|dds|exr|gif|hdr|heic|heif|ico|jxl|ktx2?|pvr|psd|tga|tiff?|webp)(?:\.meta)?$/i;
 for (const file of all) {
     const parts = path.relative(root, file).split(path.sep);
     const name = path.basename(file);
@@ -153,7 +153,7 @@ for (const file of all) {
         cocosProjects.has(parts[1]) &&
         unsupportedGameImage.test(name)
     ) {
-        fail(file, "use .png or .svg for game images");
+        fail(file, "use .png, .jpg or .svg for game images");
     }
     if (
         parts[0] === "miniprograms" &&

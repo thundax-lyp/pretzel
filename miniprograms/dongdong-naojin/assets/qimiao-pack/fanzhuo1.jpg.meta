@@ -2,27 +2,27 @@
     "ver": "1.0.27",
     "importer": "image",
     "imported": true,
-    "uuid": "d3d8fded-7634-4598-a45f-deebc8d12261",
+    "uuid": "c641ef9b-c6e1-40f8-9501-4ab1a95d8935",
     "files": [
-        ".json",
-        ".png"
+        ".jpg",
+        ".json"
     ],
     "subMetas": {
         "6c48a": {
             "importer": "texture",
-            "uuid": "d3d8fded-7634-4598-a45f-deebc8d12261@6c48a",
+            "uuid": "c641ef9b-c6e1-40f8-9501-4ab1a95d8935@6c48a",
             "displayName": "fanzhuo1",
             "id": "6c48a",
             "name": "texture",
             "userData": {
-                "wrapModeS": "clamp-to-edge",
-                "wrapModeT": "clamp-to-edge",
+                "wrapModeS": "repeat",
+                "wrapModeT": "repeat",
                 "minfilter": "linear",
                 "magfilter": "linear",
                 "mipfilter": "none",
                 "anisotropy": 0,
                 "isUuid": true,
-                "imageUuidOrDatabaseUri": "d3d8fded-7634-4598-a45f-deebc8d12261",
+                "imageUuidOrDatabaseUri": "c641ef9b-c6e1-40f8-9501-4ab1a95d8935",
                 "visible": false
             },
             "ver": "1.0.22",
@@ -37,6 +37,6 @@
         "type": "texture",
         "fixAlphaTransparencyArtifacts": false,
         "hasAlpha": false,
-        "redirect": "d3d8fded-7634-4598-a45f-deebc8d12261@6c48a"
+        "redirect": "c641ef9b-c6e1-40f8-9501-4ab1a95d8935@6c48a"
     }
 }

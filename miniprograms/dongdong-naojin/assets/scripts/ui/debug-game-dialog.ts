@@ -139,7 +139,7 @@ export class DebugGameDialog extends Dialog {
         addLabel(
             panel,
             "选择游戏类型与难度，直接进入对应玩法（仅开发环境可见）",
-            24,
+            20,
             MUTED,
             0,
             HINT_Y,

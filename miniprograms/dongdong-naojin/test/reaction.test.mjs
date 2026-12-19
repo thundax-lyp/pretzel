@@ -4,6 +4,7 @@ import {
     REACTION_ROUNDS,
     REACTION_THRESHOLDS,
     REACTION_TIME_LIMIT_MS,
+    REACTION_TIME_PENALTY_MS,
     ReactionGame,
 } from "../assets/scripts/mini-games/reaction/reaction-game.ts";
 
@@ -87,4 +88,69 @@ test("only level 5 adds fake moves", () => {
         assert.equal(game.hasFakeMove(), false);
     });
     assert.equal(createGame(5, clock).hasFakeMove(), true);
+});
+
+test("non-green tap penalty deducts ten seconds and stacks", () => {
+    const clock = { value: 1000 };
+    const game = createGame(1, clock);
+    game.start();
+    assert.equal(REACTION_TIME_PENALTY_MS, 10000);
+    assert.equal(
+        game.applyTimePenalty(),
+        REACTION_TIME_LIMIT_MS - REACTION_TIME_PENALTY_MS,
+    );
+    clock.value = 2000;
+    assert.equal(
+        game.getRemainingMs(),
+        REACTION_TIME_LIMIT_MS - 1000 - REACTION_TIME_PENALTY_MS,
+    );
+    assert.equal(
+        game.applyTimePenalty(),
+        REACTION_TIME_LIMIT_MS - 1000 - REACTION_TIME_PENALTY_MS * 2,
+    );
+});
+
+test("penalty reaching zero ends the game immediately", () => {
+    const clock = { value: 1000 };
+    const game = createGame(1, clock);
+    game.start();
+    for (let index = 0; index < 5; index += 1) {
+        game.applyTimePenalty();
+    }
+    assert.equal(game.getRemainingMs(), 10000);
+    assert.equal(game.isTimeout(), false);
+    assert.equal(game.applyTimePenalty(), 0);
+    assert.equal(game.getRemainingMs(), 0);
+    assert.equal(game.isTimeout(), true);
+    assert.equal(game.applyTimePenalty(), null);
+    const result = game.finish();
+    assert.equal(result.success, false);
+    assert.equal(result.score, 0);
+});
+
+test("penalty is ignored before start and after solving", () => {
+    const clock = { value: 1000 };
+    const game = createGame(1, clock);
+    assert.equal(game.applyTimePenalty(), null);
+    game.start();
+    game.recordReaction(500);
+    game.recordReaction(500);
+    game.recordReaction(500);
+    assert.equal(game.isSolved(), true);
+    assert.equal(game.applyTimePenalty(), null);
+    assert.equal(game.getRemainingMs(), REACTION_TIME_LIMIT_MS);
+});
+
+test("green signal reaction still records after a penalty", () => {
+    const clock = { value: 1000 };
+    const game = createGame(1, clock);
+    game.start();
+    game.applyTimePenalty();
+    assert.equal(game.recordReaction(700), "round");
+    assert.deepEqual(game.getReactions(), [700]);
+    assert.equal(game.getRoundIndex(), 2);
+    assert.equal(
+        game.getRemainingMs(),
+        REACTION_TIME_LIMIT_MS - REACTION_TIME_PENALTY_MS,
+    );
 });
