@@ -88,6 +88,7 @@ export class SettingsDialog extends Dialog {
             this.feedbackTimer = null;
         }
         this.disposeNativeFeedback();
+        this.feedbackSlot = null;
         const container = this.container;
         this.container = null;
         if (container === null || !container.isValid) {
@@ -255,7 +256,6 @@ export class SettingsDialog extends Dialog {
             this.nativeFeedback = null;
         }
         const node = this.feedbackSlot;
-        this.feedbackSlot = null;
         if (node !== null && node.isValid) node.active = true;
     }
 
