@@ -8,7 +8,7 @@ import {
     Vec3,
     tween,
 } from "cc";
-import { addLabel, addNode, WHITE } from "./ui-builder.ts";
+import { addLabel, addNode, scaleFontSize, WHITE } from "./ui-builder.ts";
 import { ArithmeticGame } from "../mini-games/arithmetic/arithmetic-game.ts";
 
 // 卡片顶边需留在页面计时行（进度条 y=345）下方，否则会盖住倒计时。
@@ -132,8 +132,8 @@ export class ArithmeticBoard {
         const equation = addNode(card, "equation", 0, 0, 0, -61);
         this.equation = equation.addComponent(RichText);
         this.equation.horizontalAlign = HorizontalTextAlignment.CENTER;
-        this.equation.fontSize = 132;
-        this.equation.lineHeight = 160;
+        this.equation.fontSize = scaleFontSize(132);
+        this.equation.lineHeight = Math.round(this.equation.fontSize * 1.22);
 
         for (let index = 0; index < 4; index += 1) {
             const x = OPTION_X[index % 2];
@@ -196,7 +196,7 @@ export class ArithmeticBoard {
                     : `<color=#B26B00>${token}</color>`,
             )
             .join(" ");
-        equation.fontSize = tokens.length > 3 ? 96 : 132;
+        equation.fontSize = scaleFontSize(tokens.length > 3 ? 96 : 132);
         equation.lineHeight = Math.round(equation.fontSize * 1.22);
         equation.string = `${body} <color=#B26B00>=</color> <color=#FF7A00>?</color>`;
     }

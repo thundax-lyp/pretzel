@@ -6,6 +6,7 @@ export type ReactionRecordOutcome = "round" | "done" | "ignored";
 
 export const REACTION_ROUNDS = 3;
 export const REACTION_TIME_LIMIT_MS = 60000;
+export const REACTION_TIME_PENALTY_MS = 10000;
 
 export const REACTION_THRESHOLDS: Record<DifficultyLevel, number> = {
     1: 1200,
@@ -18,10 +19,12 @@ export const REACTION_THRESHOLDS: Record<DifficultyLevel, number> = {
 export class ReactionGame extends BaseGame {
     private reactions: number[] = [];
     private retries = 0;
+    private timePenaltyMs = 0;
 
     start(): void {
         this.reactions = [];
         this.retries = 0;
+        this.timePenaltyMs = 0;
         this.correctCount = 0;
         this.totalCount = 0;
         this.errorCount = 0;
@@ -47,6 +50,16 @@ export class ReactionGame extends BaseGame {
     earlyTap(): void {
         if (!this.running) return;
         this.retries += 1;
+    }
+
+    /** 非绿色可点击状态下的点击惩罚：直接扣除倒计时，返回扣减后的剩余毫秒数。 */
+    applyTimePenalty(
+        penaltyMs: number = REACTION_TIME_PENALTY_MS,
+    ): number | null {
+        if (!this.running || this.isSolved() || this.isTimeout()) return null;
+        if (!Number.isFinite(penaltyMs) || penaltyMs <= 0) return null;
+        this.timePenaltyMs += penaltyMs;
+        return this.getRemainingMs();
     }
 
     getRetries(): number {
@@ -80,7 +93,12 @@ export class ReactionGame extends BaseGame {
     }
 
     getRemainingMs(): number {
-        return Math.max(0, REACTION_TIME_LIMIT_MS - this.currentElapsedMs());
+        return Math.max(
+            0,
+            REACTION_TIME_LIMIT_MS -
+                this.currentElapsedMs() -
+                this.timePenaltyMs,
+        );
     }
 
     isTimeout(): boolean {

@@ -325,7 +325,7 @@ export class RankDialog extends Dialog {
             INK,
             0,
             60,
-            { width: 600 },
+            { width: 620 },
         );
         const authorize = addButton(
             parent,

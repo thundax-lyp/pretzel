@@ -156,6 +156,7 @@ export class SettingsDialog extends Dialog {
             onChange: (level) => {
                 this.store.setFontSize(level);
                 this.callbacks.onFontScaleChanged?.();
+                this.refreshNativeFeedback();
             },
         });
 
@@ -231,14 +232,21 @@ export class SettingsDialog extends Dialog {
             metrics.height;
         const width = (designWidth / visible.width) * metrics.width;
         const height = (designHeight / visible.height) * metrics.height;
+        const scale = this.store.getFontScale();
         const handle = createFeedbackButton(
             { left, top, width, height },
-            Math.max(12, Math.round((height * 38) / 100)),
+            Math.max(1, Math.round((height * 38 * scale) / 100)),
         );
         if (handle === null) return;
         this.nativeFeedback = handle;
         // 原生按钮覆盖在原按钮上，隐藏 Cocos 侧的视觉避免重影。
         node.active = false;
+    }
+
+    private refreshNativeFeedback(): void {
+        if (this.nativeFeedback === null) return;
+        this.disposeNativeFeedback();
+        this.attachNativeFeedback();
     }
 
     private disposeNativeFeedback(): void {

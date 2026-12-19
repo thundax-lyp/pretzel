@@ -6,17 +6,17 @@ import {
     Node,
     Sprite,
     SpriteFrame,
+    view,
 } from "cc";
 import {
     SevenSecondMemoryGame,
     type SevenSecondMemoryPhase,
 } from "../mini-games/seven-second-memory/seven-second-memory-game.ts";
+import { computePageScale, PAGE_CONTENT_WIDTH } from "./dialog-fit.ts";
 import { addButton, addLabel, addNode, WHITE } from "./ui-builder.ts";
 
 const TITLE_Y = 280;
-const IMAGE_Y = 15;
-const IMAGE_MAX_WIDTH = 620;
-const IMAGE_MAX_HEIGHT = 410;
+export const SEVEN_SECOND_MEMORY_IMAGE_TOP_Y = 220;
 const COUNTDOWN_Y = 45;
 const QUESTION_Y = 180;
 const OPTION_WIDTH = 306;
@@ -74,6 +74,7 @@ export class SevenSecondMemoryBoard {
         game: SevenSecondMemoryGame,
         frame: SpriteFrame,
         callbacks: SevenSecondMemoryBoardCallbacks,
+        maxImageHeight?: number,
     ) {
         this.game = game;
         this.callbacks = callbacks;
@@ -96,28 +97,38 @@ export class SevenSecondMemoryBoard {
         addLabel(
             this.countdownLayer,
             "秒后仔细看图\n记住细节画面",
-            200,
+            64,
             INK,
             0,
             -150,
             {
                 width: 400,
+                height: 180,
                 align: HorizontalTextAlignment.CENTER,
             },
         );
 
         this.previewLayer = addNode(parent, "memory-preview", 0, 0, 0, 0);
-        const scale = Math.min(
-            IMAGE_MAX_WIDTH / frame.width,
-            IMAGE_MAX_HEIGHT / frame.height,
-        );
+        const visible = view.getVisibleSize();
+        const pageScale = computePageScale(PAGE_CONTENT_WIDTH, visible.width);
+        const fullWidth = visible.width / pageScale;
+        let imageWidth = fullWidth;
+        let imageHeight = (fullWidth * frame.height) / frame.width;
+        if (
+            maxImageHeight !== undefined &&
+            maxImageHeight > 0 &&
+            imageHeight > maxImageHeight
+        ) {
+            imageHeight = maxImageHeight;
+            imageWidth = (imageHeight * frame.width) / frame.height;
+        }
         const image = addNode(
             this.previewLayer,
             "memory-image",
-            frame.width * scale,
-            frame.height * scale,
+            imageWidth,
+            imageHeight,
             0,
-            IMAGE_Y,
+            SEVEN_SECOND_MEMORY_IMAGE_TOP_Y - imageHeight / 2,
         );
         const sprite = image.addComponent(Sprite);
         sprite.sizeMode = Sprite.SizeMode.CUSTOM;

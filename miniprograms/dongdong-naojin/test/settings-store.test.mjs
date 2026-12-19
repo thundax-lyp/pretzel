@@ -4,6 +4,7 @@ import { StorageManager } from "../assets/scripts/core/storage-manager.ts";
 import {
     DEFAULT_SETTINGS,
     FONT_SCALES,
+    scaleFontSize,
     SettingsStore,
 } from "../assets/scripts/ui/settings-store.ts";
 
@@ -98,4 +99,15 @@ test("font scale shrinks from large to small", () => {
         FONT_SCALES.large >= FONT_SCALES.medium &&
             FONT_SCALES.medium > FONT_SCALES.small,
     );
+});
+
+test("font scales keep the 1 / 2/3 / 1/2 ratio to the largest level", () => {
+    assert.equal(FONT_SCALES.large, 1);
+    assert.ok(
+        Math.abs(FONT_SCALES.medium - (2 / 3) * FONT_SCALES.large) < 1e-9,
+    );
+    assert.ok(Math.abs(FONT_SCALES.small - (1 / 2) * FONT_SCALES.large) < 1e-9);
+    assert.equal(scaleFontSize(48, FONT_SCALES.large), 48);
+    assert.equal(scaleFontSize(48, FONT_SCALES.medium), 32);
+    assert.equal(scaleFontSize(48, FONT_SCALES.small), 24);
 });

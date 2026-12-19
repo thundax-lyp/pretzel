@@ -18,6 +18,7 @@ import {
     CREAM,
     INK,
     ORANGE,
+    scaleFontSize,
     WHITE,
 } from "./ui-builder.ts";
 import type { FontSizeLevel } from "./settings-store.ts";
@@ -248,9 +249,9 @@ export function addFontSegmented(
             label.color = active
                 ? options.activeTextColor
                 : options.inactiveTextColor;
-            const fontSize = active
-                ? options.activeFontSize
-                : options.inactiveFontSize;
+            const fontSize = scaleFontSize(
+                active ? options.activeFontSize : options.inactiveFontSize,
+            );
             label.fontSize = fontSize;
             label.lineHeight = Math.round(fontSize * 1.4);
             label.isBold = active;

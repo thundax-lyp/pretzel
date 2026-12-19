@@ -78,7 +78,7 @@ export class PrivacyDialog extends Dialog {
             MUTED,
             0,
             170,
-            { width: 520 },
+            { width: 520, height: 132 },
         );
 
         const link = addNode(panel, "privacy-link", CONTENT_WIDTH, 60, 0, 60);

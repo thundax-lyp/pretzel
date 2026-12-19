@@ -186,7 +186,7 @@ export class ResultDialog extends Dialog {
             );
             addLabel(
                 panel,
-                `本轮累计 ${this.config.totalScore} 分 · 已计入本周排行`,
+                `${this.config.totalScore} 分 · 已计入本周排行`,
                 30,
                 MUTED,
                 0,

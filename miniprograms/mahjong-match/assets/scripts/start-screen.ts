@@ -1607,7 +1607,7 @@ export class MahjongStartScreen extends Component {
     private showResultRank(box: Node, dialog: Dialog, won: boolean): void {
         const context = rankContext();
         if (!context) {
-            this.text(box, "请在微信小游戏内查看好友榜", 26, CREAM, 0, -58);
+            this.text(box, "请在微信小游戏内", 26, CREAM, 0, -58);
             const own = this.child(box, "OwnRankPlaceholder", 0, -208);
             this.panel(own, 526, 50, 14, TRAY_FELT);
             this.text(own, "我的排名    —", 26, CREAM, 0, 0);

@@ -12,7 +12,13 @@ import {
     Vec3,
     view,
 } from "cc";
-import { addButton, addLabel, addNode, WHITE } from "./ui-builder.ts";
+import {
+    addButton,
+    addLabel,
+    addNode,
+    scaleFontSize,
+    WHITE,
+} from "./ui-builder.ts";
 import { WordRecallGame } from "../mini-games/words/word-recall-game.ts";
 import { ANIMAL_PORTRAITS } from "../data/animal-portraits.ts";
 import { computePageScale, PAGE_CONTENT_WIDTH } from "./dialog-fit.ts";
@@ -129,18 +135,20 @@ export class WordRecallBoard {
         stripGraphics.fill();
         stripGraphics.stroke();
         // RichText 按节点顶部排版，行高与字号一致时才与节点中心对齐。
+        const stripFontSize = scaleFontSize(STRIP_FONT_SIZE);
+        const stripTextHeight = scaleFontSize(STRIP_TEXT_HEIGHT);
         const stripText = addNode(
             strip,
             "word-strip-text",
             this.boardWidth,
-            STRIP_TEXT_HEIGHT,
+            stripTextHeight,
             0,
             0,
         );
         this.strip = stripText.addComponent(RichText);
         this.strip.horizontalAlign = HorizontalTextAlignment.CENTER;
-        this.strip.fontSize = STRIP_FONT_SIZE;
-        this.strip.lineHeight = STRIP_TEXT_HEIGHT;
+        this.strip.fontSize = stripFontSize;
+        this.strip.lineHeight = stripTextHeight;
 
         this.memoryLayer = addNode(parent, "animal-memory-layer", 0, 0, 0, 0);
         this.optionLayer = addNode(parent, "word-option-layer", 0, 0, 0, 0);
@@ -196,8 +204,8 @@ export class WordRecallBoard {
         );
         this.counter = counterNode.addComponent(RichText);
         this.counter.horizontalAlign = HorizontalTextAlignment.CENTER;
-        this.counter.fontSize = 30;
-        this.counter.lineHeight = 38;
+        this.counter.fontSize = scaleFontSize(30);
+        this.counter.lineHeight = scaleFontSize(38);
 
         this.submitButton = addButton(
             this.optionLayer,
@@ -330,10 +338,11 @@ export class WordRecallBoard {
                 const option = options[index];
                 card.node.active = true;
                 card.label.string = option;
-                card.label.fontSize = Math.min(
-                    48,
-                    (this.cardWidth - 24) / option.length,
+                const fontSize = scaleFontSize(
+                    Math.min(48, (this.cardWidth - 24) / option.length),
                 );
+                card.label.fontSize = fontSize;
+                card.label.lineHeight = Math.round(fontSize * 1.4);
                 card.badge.active = false;
                 this.paintCard(card, false);
             } else {

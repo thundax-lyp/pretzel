@@ -1,5 +1,11 @@
 import { Color, Graphics, HorizontalTextAlignment, Label, Node } from "cc";
-import { addGraphics, addLabel, addNode, WHITE } from "./ui-builder.ts";
+import {
+    addGraphics,
+    addLabel,
+    addNode,
+    scaleFontSize,
+    WHITE,
+} from "./ui-builder.ts";
 import {
     REACTION_ROUNDS,
     ReactionGame,
@@ -39,6 +45,7 @@ interface ChipRef {
 export interface ReactionBoardCallbacks {
     onSolved: () => void;
     onRoundLabel: (text: string) => void;
+    onTimePenalty: (remainingMs: number) => void;
 }
 
 type Phase = "waiting" | "signal" | "result";
@@ -115,7 +122,7 @@ export class ReactionBoard {
             0,
             CENTER_Y - 40,
             {
-                width: 520,
+                width: 560,
                 align: HorizontalTextAlignment.CENTER,
             },
         );
@@ -137,13 +144,14 @@ export class ReactionBoard {
             const title = addLabel(
                 node,
                 `第 ${index + 1} 轮`,
-                22,
+                44,
                 DONE_TEXT,
                 2,
                 28,
                 {
                     width: 170,
                     align: HorizontalTextAlignment.LEFT,
+                    lineHeight: 53,
                 },
             );
             const value = addLabel(node, "待测", 34, PENDING_TEXT, 2, -28, {
@@ -151,7 +159,7 @@ export class ReactionBoard {
                 align: HorizontalTextAlignment.LEFT,
                 bold: true,
             });
-            const badge = addNode(node, "chip-badge", 30, 30, 61, 34);
+            const badge = addNode(node, "chip-badge", 30, 30, 86, 44);
             const badgeGraphics = badge.addComponent(Graphics);
             badgeGraphics.fillColor = GREEN;
             badgeGraphics.circle(0, 0, 15);
@@ -194,7 +202,7 @@ export class ReactionBoard {
         if (this.headline !== null) this.headline.string = "等待…";
         if (this.subtitle !== null) this.subtitle.string = "后立即点击";
         this.callbacks.onRoundLabel(
-            `第 ${this.game.getRoundIndex()} 轮 / 共 ${REACTION_ROUNDS} 轮`,
+            `第${this.game.getRoundIndex()}轮 / 共${REACTION_ROUNDS}轮`,
         );
         const waitMs = 1200 + Math.random() * 2300;
         this.waitTimer = setTimeout(() => {
@@ -234,10 +242,16 @@ export class ReactionBoard {
             this.phase = "result";
             if (this.headline !== null) this.headline.string = "太早了";
             if (this.subtitle !== null) this.subtitle.string = "重新开始本轮";
+            const remaining = this.applyTimePenalty();
+            if (remaining !== null && remaining <= 0) return;
             this.nextTimer = setTimeout(() => {
                 this.nextTimer = null;
                 if (!this.disposed) this.startWaiting();
             }, 800);
+            return;
+        }
+        if (this.phase === "result") {
+            this.applyTimePenalty();
             return;
         }
         if (this.phase !== "signal") return;
@@ -260,6 +274,12 @@ export class ReactionBoard {
             this.nextTimer = null;
             if (!this.disposed) this.startWaiting();
         }, 800);
+    }
+
+    private applyTimePenalty(): number | null {
+        const remaining = this.game.applyTimePenalty();
+        if (remaining !== null) this.callbacks.onTimePenalty(remaining);
+        return remaining;
     }
 
     private clearRoundTimers(): void {
@@ -309,7 +329,7 @@ export class ReactionBoard {
                 : active
                   ? new Color().fromHEX("#FF7A00")
                   : PENDING_TEXT;
-            chip.value.fontSize = done ? 40 : 34;
+            chip.value.fontSize = scaleFontSize(done ? 40 : 34);
             chip.value.lineHeight = Math.round(chip.value.fontSize * 1.4);
             chip.value.isBold = true;
             chip.value.string = done
