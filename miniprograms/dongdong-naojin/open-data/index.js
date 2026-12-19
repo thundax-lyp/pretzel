@@ -654,7 +654,7 @@ function draw() {
         context.fill();
 
         drawText(
-            `${index + 1}`,
+            `${start + index + 1}`,
             width * 0.055,
             centerY,
             fontSize,

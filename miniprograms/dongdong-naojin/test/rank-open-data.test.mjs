@@ -533,13 +533,21 @@ test("history pages clamp at both ends and redraw the visible rows", async () =>
 
     let drawn = rank.state.texts.length;
     rank.show("rank-page", { delta: 1 });
-    assert.ok(rank.state.texts.slice(drawn).includes("2 / 3 页"));
-    assert.ok(rank.state.texts.slice(drawn).includes("好友6"));
-    assert.ok(!rank.state.texts.slice(drawn).includes("好友5"));
+    const secondPage = rank.state.texts.slice(drawn);
+    assert.ok(secondPage.includes("2 / 3 页"));
+    assert.ok(secondPage.includes("好友6"));
+    assert.ok(!secondPage.includes("好友5"));
+    for (const rankText of ["6", "7", "8", "9", "10"]) {
+        assert.ok(secondPage.includes(rankText), `missing rank ${rankText}`);
+    }
 
     drawn = rank.state.texts.length;
     rank.show("rank-page", { delta: 9 });
-    assert.ok(rank.state.texts.slice(drawn).includes("3 / 3 页"));
+    const thirdPage = rank.state.texts.slice(drawn);
+    assert.ok(thirdPage.includes("3 / 3 页"));
+    for (const rankText of ["11", "12"]) {
+        assert.ok(thirdPage.includes(rankText), `missing rank ${rankText}`);
+    }
 
     rank.show("rank-page", { delta: -1 });
     rank.show("rank-page", { delta: -1 });
