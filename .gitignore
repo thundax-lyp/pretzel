@@ -7,6 +7,7 @@ node_modules/
 dist/
 target/
 .idea/
+.trae/
 *.iml
 project.private.config.json
 logs/
