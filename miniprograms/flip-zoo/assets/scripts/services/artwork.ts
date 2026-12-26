@@ -41,6 +41,7 @@ export interface ZooArtwork {
         SpriteFrame
     >;
     readonly animals: readonly SpriteFrame[];
+    readonly videoBadge: SpriteFrame;
     readonly paw: SpriteFrame;
     readonly undo: SpriteFrame;
 }
@@ -140,8 +141,8 @@ export async function loadZooArtwork(
     onProgress: (progress: number) => void = () => {},
 ): Promise<ZooArtwork> {
     let completed = 0;
-    // Ten main-package textures, one home bundle and twenty-nine home textures.
-    const advance = () => onProgress(++completed / 40);
+    // Eleven main-package textures, one home bundle and twenty-nine home textures.
+    const advance = () => onProgress(++completed / 41);
     const trackedTexture = async (name: string) => {
         const texture = await loadTexture(name);
         advance();
@@ -153,6 +154,7 @@ export async function loadZooArtwork(
         sadPanda,
         winPanda,
         animals,
+        videoBadge,
         symbols,
         props,
         paper,
@@ -165,6 +167,7 @@ export async function loadZooArtwork(
         trackedTexture("result/failure-illustration"),
         trackedTexture("result/victory-illustration"),
         trackedTexture("gameplay/cards/animal-portraits"),
+        trackedTexture("shared/icons/rewarded-video-badge"),
         trackedTexture("shared/icons/paw-symbols"),
         trackedTexture("gameplay/props/icons"),
         trackedTexture("shared/panels/paper-texture"),
@@ -203,6 +206,7 @@ export async function loadZooArtwork(
         victoryTitle,
         defeatTitle,
         animals: centeredAnimals(animals),
+        videoBadge: slice(videoBadge, 1, 1)[0],
         paw: symbolsFrames[0],
         undo,
     };
