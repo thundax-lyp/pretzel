@@ -1748,7 +1748,9 @@ export class FlipZooStartScreen extends Component {
                 this.closeOverlay();
                 this.restartRound();
             },
-            revive: () => this.requestRevive(result),
+            revive: this.round.canRevive
+                ? () => this.requestRevive(result)
+                : undefined,
             leaderboard: () =>
                 this.showLeaderboard(false, () =>
                     this.showResult(won, feedback),
@@ -1760,7 +1762,7 @@ export class FlipZooStartScreen extends Component {
             this.controls,
             won,
             actions,
-            !won && WECHAT ? "完整观看视频即可复活" : feedback,
+            actions.revive && WECHAT ? "完整观看视频即可复活" : feedback,
         );
         if (won) this.celebrate(dialog.panel, dialog.panda, true);
     }
