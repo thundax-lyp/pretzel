@@ -74,6 +74,7 @@ import {
     color,
     label,
     picture,
+    videoBadge,
     titleLine,
     uiNode,
 } from "../ui/nodes";
@@ -191,10 +192,10 @@ export class FlipZooStartScreen extends Component {
     private readonly groupButtons = new Map<Group, Control>();
     private readonly propButtons = new Map<
         Prop,
-        { button: Control; count: Label }
+        { button: Control; count: Label; badge?: Node }
     >();
     private overlay?: Node;
-    private cancelRevivalShare?: () => void;
+    private cancelReward?: () => void;
     private welcome?: Node;
     private feedbackControl?: Node;
     private feedbackButton?: { destroy(): void };
@@ -399,7 +400,7 @@ export class FlipZooStartScreen extends Component {
     }
 
     onDestroy(): void {
-        this.cancelRevivalShare?.();
+        this.cancelReward?.();
         this.feedbackButton?.destroy();
         wechat.disableShareMenu(this.shareFromMenu);
         view.off("canvas-resize", this.resizeLayout, this);
@@ -560,7 +561,15 @@ export class FlipZooStartScreen extends Component {
                 propWidth / 2 - 6,
                 WECHAT ? 52 : 44,
             );
-            this.propButtons.set(prop, { button, count });
+            const badge = WECHAT
+                ? videoBadge(
+                      button.graphic.node,
+                      this.art.videoBadge,
+                      propWidth,
+                      button.height,
+                  )
+                : undefined;
+            this.propButtons.set(prop, { button, count, badge });
         });
         this.openRound(1, "C");
     }
@@ -631,22 +640,14 @@ export class FlipZooStartScreen extends Component {
                         slot.node,
                         width,
                     );
-                    button.node.name = "ShareUnlockButton";
-                    button.caption.node.active = false;
-                    drawButtonIcon(
-                        button.graphic.node,
-                        "share",
-                        0,
-                        0,
-                        40,
-                        "#FFFFFF",
-                    );
+                    button.node.name = "AdUnlockButton";
                     this.paintButton(button, false, true, "blue", 22);
-                    this.addButtonBadge(
-                        button,
-                        width / 2 - 6,
-                        width / 2 - 4,
-                    ).string = "+";
+                    videoBadge(
+                        button.graphic.node,
+                        this.art.videoBadge,
+                        width,
+                        width,
+                    );
                     const press = button.node.getComponent(ButtonPress)!;
                     press.available = () => this.canTapSlot(index);
                 } else {
@@ -945,6 +946,7 @@ export class FlipZooStartScreen extends Component {
             touchId === null ||
             !this.board ||
             this.boardPress ||
+            this.cancelReward ||
             this.overlay ||
             this.loadingBoard ||
             this.animatingCards
@@ -1216,9 +1218,11 @@ export class FlipZooStartScreen extends Component {
             this.message.string = `请先解锁第 ${this.round.slotCapacity + 1} 格`;
             return;
         }
-        if ((WECHAT && !this.share()) || !this.round.unlockNextSlot()) return;
-        this.fragmentRound?.actions.push(SHARE_SLOT_ACTION);
-        this.refresh();
+        this.requestReward(() => {
+            if (!this.canTapSlot(index) || !this.round.unlockNextSlot()) return;
+            this.fragmentRound?.actions.push(SHARE_SLOT_ACTION);
+            this.refresh();
+        });
     }
 
     private openOverlay(name: string, dimBackground = true): Node {
@@ -1231,8 +1235,8 @@ export class FlipZooStartScreen extends Component {
     }
 
     private closeOverlay(): void {
-        this.cancelRevivalShare?.();
-        this.cancelRevivalShare = undefined;
+        this.cancelReward?.();
+        this.cancelReward = undefined;
         this.feedbackButton?.destroy();
         this.feedbackButton = undefined;
         this.feedbackControl = undefined;
@@ -1756,7 +1760,7 @@ export class FlipZooStartScreen extends Component {
             this.controls,
             won,
             actions,
-            feedback,
+            !won && WECHAT ? "完整观看视频即可复活" : feedback,
         );
         if (won) this.celebrate(dialog.panel, dialog.panda, true);
     }
@@ -1766,23 +1770,39 @@ export class FlipZooStartScreen extends Component {
         if (
             this.overlay !== result ||
             this.animatingCards ||
-            this.cancelRevivalShare ||
+            this.cancelReward ||
             !round.canRevive
         )
             return;
-        if (!WECHAT) {
-            this.completeRevive(result, round);
-            return;
-        }
-        const cancel = wechat.openRevivalShare(() =>
-            this.completeRevive(result, round),
-        );
-        if (!cancel) {
-            this.platformNotice("暂时无法打开分享，请重试");
-            return;
-        }
-        if (this.overlay === result) this.cancelRevivalShare = cancel;
-        else cancel();
+        this.requestReward(() => this.completeRevive(result, round));
+    }
+
+    private requestReward(grant: () => void): void {
+        if (!WECHAT) return grant();
+        if (this.cancelReward) return;
+        this.cancelBoardPress();
+        const round = this.round;
+        const overlay = this.overlay;
+        const pending = () => cancel();
+        this.cancelReward = pending;
+        const cancel = wechat.watchRewardedVideo((status) => {
+            if (this.cancelReward !== pending) return;
+            this.cancelReward = undefined;
+            if (
+                this.round !== round ||
+                this.overlay !== overlay ||
+                this.loadingBoard ||
+                this.animatingCards
+            )
+                return;
+            if (status === "completed") grant();
+            else
+                this.platformNotice(
+                    status === "skipped"
+                        ? "完整观看视频才能获得奖励"
+                        : "广告暂时不可用，请重试",
+                );
+        });
     }
 
     private completeRevive(dialog: Node, round: Round): void {
@@ -1876,6 +1896,7 @@ export class FlipZooStartScreen extends Component {
     }
 
     private onPropTouch(prop: Prop): void {
+        if (this.cancelReward) return;
         if (
             this.overlay ||
             this.loadingBoard ||
@@ -1884,11 +1905,12 @@ export class FlipZooStartScreen extends Component {
         )
             return;
         if (this.round.canClaimProp(prop)) {
-            if ((WECHAT && !this.share()) || !this.round.claimProp(prop))
-                return;
-            this.fragmentRound?.actions.push("claim:" + prop);
-            this.message.string = "已获得" + PROP_LABELS[prop] + "道具";
-            this.refresh();
+            this.requestReward(() => {
+                if (!this.round.claimProp(prop)) return;
+                this.fragmentRound?.actions.push("claim:" + prop);
+                this.message.string = "已获得" + PROP_LABELS[prop] + "道具";
+                this.refresh();
+            });
             return;
         }
         if (!this.round.propUsesLeft(prop)) {
@@ -2032,9 +2054,9 @@ export class FlipZooStartScreen extends Component {
                 index >= this.round.slotCapacity && kind === undefined;
             const adBadge = slot.node.getChildByName("RewardedAdBadge");
             if (adBadge) adBadge.active = locked;
-            const shareButton = slot.node.getChildByName("ShareUnlockButton");
-            if (shareButton) shareButton.active = locked;
-            slot.setArtworkVisible(!(locked && shareButton));
+            const adButton = slot.node.getChildByName("AdUnlockButton");
+            if (adButton) adButton.active = locked;
+            slot.setArtworkVisible(!(locked && adButton));
             if (kind !== undefined) slot.show(kind, FULL_EXPOSURE, true);
             else slot.showEmpty(locked ? "锁定" : undefined);
         });
@@ -2149,13 +2171,14 @@ export class FlipZooStartScreen extends Component {
         const { round } = this;
         this.refreshBoard();
         this.refreshSlots(round.slots.map((card) => card.kind));
-        for (const [prop, { button, count }] of this.propButtons) {
+        for (const [prop, { button, count, badge }] of this.propButtons) {
             button.node.active = round.level === 2;
             const remaining = round.propUsesLeft(prop);
             const available = round.canUse(prop);
             const claimable = round.canClaimProp(prop);
+            if (badge) badge.active = claimable;
             count.string = claimable ? "+" : String(remaining);
-            count.node.parent!.active = claimable || remaining > 0;
+            count.node.parent!.active = (!badge && claimable) || remaining > 0;
             count.color = color("#FFFFFF");
             this.paintButton(
                 button,
@@ -2385,7 +2408,7 @@ export class FlipZooStartScreen extends Component {
             slot.node.setScale(scale);
             slot.keepPortraitSquare(scale.x, scale.y);
             slot.node
-                .getChildByName("ShareUnlockButton")
+                .getChildByName("AdUnlockButton")
                 ?.setScale(1, scale.x / scale.y, 1);
         }
     }
