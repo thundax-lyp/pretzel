@@ -23,7 +23,17 @@ interface ShareCard {
     query?: string;
 }
 
-declare const GameGlobal: { flipZooShareCard?: ShareCard };
+interface RewardedVideo {
+    show(): Promise<void>;
+    load(): Promise<void>;
+    onClose(callback: (result?: { isEnded?: boolean }) => void): void;
+    onError(callback: () => void): void;
+    destroy(): void;
+}
+declare const GameGlobal: {
+    flipZooRewardedAdUnitId?: string;
+    flipZooShareCard?: ShareCard;
+};
 declare const wx: {
     getAccountInfoSync?: () => { miniProgram?: { version?: string } };
     shareAppMessage?: (card: ShareCard) => void;
@@ -31,8 +41,10 @@ declare const wx: {
     hideShareMenu?: (options: { menus: string[] }) => void;
     onShareAppMessage?: (handler: () => ShareCard) => void;
     offShareAppMessage?: (handler: () => ShareCard) => void;
-    onShow?: (handler: () => void) => void;
-    offShow?: (handler: () => void) => void;
+    createRewardedVideoAd?: (options: {
+        adUnitId: string;
+        multiton: boolean;
+    }) => RewardedVideo;
     showModal?: (options: {
         title: string;
         content: string;
@@ -126,29 +138,39 @@ export function openShare(): "opened" | "unsupported" | "failed" {
     }
 }
 
-// The share API has no completion result. The next foreground event is only
-// a return signal, not proof that the player sent the card. Do not require
-// onHide: a share panel can return without a background notification.
-export function openRevivalShare(
-    onReturn: () => void,
-): (() => void) | undefined {
-    if (!WECHAT || !wx.onShow || !wx.offShow) return undefined;
+export function watchRewardedVideo(
+    done: (status: "completed" | "skipped" | "failed") => void,
+): () => void {
+    let ad: RewardedVideo | undefined;
     let active = true;
-    const cancel = () => {
-        active = false;
-        wx.offShow!(show);
-    };
-    const show = () => {
+    const finish = (status?: Parameters<typeof done>[0]) => {
         if (!active) return;
-        cancel();
-        onReturn();
+        active = false;
+        try {
+            ad?.destroy();
+        } finally {
+            if (status) done(status);
+        }
     };
-    wx.onShow(show);
-    if (openShare() !== "opened") {
-        cancel();
-        return undefined;
-    }
-    return cancel;
+    const fail = () => finish("failed");
+    const play = async () => {
+        const adUnitId = WECHAT && GameGlobal.flipZooRewardedAdUnitId;
+        if (!adUnitId || !wx.createRewardedVideoAd) return fail();
+        ad = wx.createRewardedVideoAd({ adUnitId, multiton: true });
+        ad.onClose((result) =>
+            finish(result?.isEnded === true ? "completed" : "skipped"),
+        );
+        ad.onError(fail);
+        try {
+            await ad.show();
+        } catch {
+            if (!active) return;
+            await ad.load();
+            if (active) await ad.show();
+        }
+    };
+    void play().catch(fail);
+    return () => finish();
 }
 
 export function openCustomerService(onFailure: () => void): boolean {

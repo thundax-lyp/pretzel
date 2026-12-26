@@ -58,6 +58,19 @@ export function picture(
     return sprite;
 }
 
+export function videoBadge(
+    parent: Node,
+    frame: SpriteFrame,
+    width: number,
+    height: number,
+): Node {
+    const w = width * 0.32;
+    const h = (w * frame.originalSize.height) / frame.originalSize.width;
+    const badge = picture(parent, "RewardedAdBadge", frame, w, h).node;
+    badge.setPosition(width / 2 - w * 0.23, height / 2 - h * 0.18);
+    return badge;
+}
+
 export function titleLine(
     parent: Node,
     text: string,

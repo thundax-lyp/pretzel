@@ -7,7 +7,7 @@ import {
     type SpriteFrame,
 } from "cc";
 import { ButtonPress, scaleButton } from "./button-press";
-import { color, label, picture, uiNode } from "./nodes";
+import { color, label, picture, uiNode, videoBadge } from "./nodes";
 
 interface Viewport {
     width: number;
@@ -16,6 +16,7 @@ interface Viewport {
 
 interface DialogAction {
     image: SpriteFrame;
+    badge?: SpriteFrame;
     onPress: () => void;
 }
 
@@ -278,7 +279,7 @@ export class Dialog {
 
     private createAction(
         row: Node,
-        { image, onPress }: DialogAction,
+        { image, onPress, badge }: DialogAction,
         x: number,
         width: number,
         height: number,
@@ -292,6 +293,7 @@ export class Dialog {
             width,
             height,
         );
+        if (badge) videoBadge(visual.node, badge, width, height);
         const press = button.addComponent(ButtonPress);
         press.action = onPress;
         press.showPressed = scaleButton(visual.node, 0.95);

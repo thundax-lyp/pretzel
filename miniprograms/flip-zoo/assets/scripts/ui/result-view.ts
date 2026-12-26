@@ -1,3 +1,4 @@
+import { WECHAT } from "cc/env";
 import { Graphics, LabelOutline, Node, UITransform } from "cc";
 import type { ZooArtwork } from "../services/artwork";
 import { Dialog } from "./dialog";
@@ -40,6 +41,7 @@ export class RoundResultDialog extends Dialog {
                     image: won
                         ? art.resultButtons.share
                         : art.resultButtons.revive,
+                    badge: WECHAT && !won ? art.videoBadge : undefined,
                     onPress: won ? actions.share : actions.revive,
                 },
                 {

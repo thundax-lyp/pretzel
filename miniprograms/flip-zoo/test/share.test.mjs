@@ -83,7 +83,7 @@ test("in-game and menu sharing use the default card without mutating the round",
 });
 
 for (const prop of ["undo", "peek", "remove"]) {
-    test(`tapping unclaimed ${prop} shares directly, retries failure and grants once`, () => {
+    test(`tapping unclaimed ${prop} requests an ad, retries failure and grants once`, async () => {
         let calls = 0;
         const notices = [];
         const screen = loadScreen(
@@ -97,12 +97,22 @@ for (const prop of ["undo", "peek", "remove"]) {
                 "../gameplay/round": { PROP_LABELS: { [prop]: prop } },
             },
             {
-                shareAppMessage() {
+                createRewardedVideoAd() {
                     if (++calls === 1) throw Error("unavailable");
+                    return {
+                        onClose(fn) {
+                            this.close = fn;
+                        },
+                        onError() {},
+                        async show() {
+                            this.close({ isEnded: true });
+                        },
+                        destroy() {},
+                    };
                 },
                 showToast: ({ title }) => notices.push(title),
             },
-            {},
+            { flipZooRewardedAdUnitId: "test" },
         );
         let grants = 0;
         screen.round = {
@@ -112,12 +122,13 @@ for (const prop of ["undo", "peek", "remove"]) {
             propUsesLeft: () => 0,
         };
         screen.openOverlay = () =>
-            assert.fail("Sharing must not open a confirmation dialog");
+            assert.fail("Ads must not open a confirmation dialog");
         screen.refresh = () => {};
         screen.message = {};
         screen.fragmentRound = { actions: [] };
         screen.onPropTouch(prop);
-        assert.deepEqual(notices, ["暂时无法打开分享"]);
+        await Promise.resolve();
+        assert.deepEqual(notices, ["广告暂时不可用，请重试"]);
         assert.equal(grants, 0);
         screen.onPropTouch(prop);
         screen.onPropTouch(prop);
@@ -127,8 +138,10 @@ for (const prop of ["undo", "peek", "remove"]) {
     });
 }
 
-test("locked slots share directly and never unlock after a failed invocation", () => {
-    let calls = 0;
+async function rewardFixture() {
+    const rules = await import("../assets/scripts/gameplay/round.ts");
+    const ads = [];
+    const notices = [];
     const screen = loadScreen(
         {
             cc: {
@@ -137,32 +150,96 @@ test("locked slots share directly and never unlock after a failed invocation", (
             },
             "cc/env": { WECHAT: true },
             "../services/board-api": { createBoardApi() {} },
-            "../gameplay/round": { SHARE_SLOT_ACTION: "share-slot" },
+            "../gameplay/round": rules,
         },
         {
-            shareAppMessage() {
-                if (++calls === 1) throw Error("unavailable");
+            createRewardedVideoAd({ adUnitId }) {
+                assert.equal(adUnitId, "test");
+                const ad = {
+                    onClose(fn) {
+                        this.close = fn;
+                    },
+                    onError(fn) {
+                        this.fail = fn;
+                    },
+                    async show() {},
+                    destroy() {
+                        this.destroyed = true;
+                    },
+                };
+                ads.push(ad);
+                return ad;
             },
-            showToast() {},
         },
-        {},
+        { flipZooRewardedAdUnitId: "test" },
     );
-    let unlocks = 0;
-    screen.round = {
-        status: "playing",
-        slotCapacity: 6,
-        unlockNextSlot: () => (++unlocks, true),
-    };
-    screen.openOverlay = () =>
-        assert.fail("Sharing must not open a confirmation dialog");
-    screen.refresh = () => {};
-    screen.fragmentRound = { actions: [] };
+    Object.assign(screen, {
+        round: new rules.Round(
+            2,
+            "C",
+            undefined,
+            () => 0.5,
+            undefined,
+            true,
+            undefined,
+            true,
+        ),
+        refresh() {},
+        platformNotice: (text) => notices.push(text),
+        message: {},
+        fragmentRound: { actions: [] },
+    });
+    return { screen, ads, notices, rules };
+}
+
+test("only completed ads unlock a slot or grant one prop, even with repeated taps and callbacks", async () => {
+    const { screen, ads, rules, notices } = await rewardFixture();
     screen.onSlotTouch(6);
-    assert.equal(unlocks, 0);
     screen.onSlotTouch(6);
-    assert.equal(calls, 2);
-    assert.equal(unlocks, 1);
-    assert.deepEqual(screen.fragmentRound.actions, ["share-slot"]);
+    assert.equal(ads.length, 1);
+    ads[0].close({ isEnded: false });
+    assert.equal(screen.round.slotCapacity, 6);
+    screen.onSlotTouch(6);
+    ads[1].fail();
+    ads[1].close({ isEnded: true });
+    assert.equal(screen.round.slotCapacity, 6);
+    assert.equal(notices.length, 2);
+    screen.onSlotTouch(6);
+    ads[2].close({ isEnded: true });
+    assert.equal(screen.round.slotCapacity, 7);
+    for (const prop of rules.PROPS) {
+        screen.onPropTouch(prop);
+        ads.at(-1).close();
+        assert.equal(screen.round.canClaimProp(prop), true);
+        screen.onPropTouch(prop);
+        const ad = ads.at(-1);
+        ad.close({ isEnded: true });
+        ad.close({ isEnded: true });
+        assert.equal(screen.round.propUsesLeft(prop), 1);
+    }
+    assert.deepEqual(screen.fragmentRound.actions, [
+        rules.SHARE_SLOT_ACTION,
+        ...rules.PROPS.map((p) => "claim:" + p),
+    ]);
+    assert.ok(ads.every((ad) => ad.destroyed));
+});
+
+test("revival requires a completed video for the current result", async () => {
+    const { screen, ads } = await rewardFixture();
+    screen.round = { canRevive: true };
+    let grants = 0;
+    screen.completeRevive = () => grants++;
+    const dialog = (screen.overlay = {});
+    screen.requestRevive(dialog);
+    ads[0].close({ isEnded: false });
+    screen.requestRevive(dialog);
+    screen.overlay = {};
+    ads[1].close({ isEnded: true });
+    assert.equal(grants, 0);
+    screen.requestRevive(screen.overlay);
+    ads[2].close({ isEnded: true });
+    ads[2].close({ isEnded: true });
+    assert.equal(grants, 1);
 });
 
 test("revival records once, animates every triple, and finishes only after the tray clears", async () => {
@@ -237,137 +314,6 @@ test("revival records once, animates every triple, and finishes only after the t
     assert.deepEqual(finishes, ["won"]);
     assert.equal(screen.animatingCards, false);
     assert.equal(round.slots.length, 0);
-});
-
-function revivalShareFixture() {
-    const actions = new Map();
-    const lifecycle = { hide: new Set(), show: new Set() };
-    let shareCalls = 0;
-    let fail = false;
-    const wx = {
-        onHide: (callback) => lifecycle.hide.add(callback),
-        offHide: (callback) => lifecycle.hide.delete(callback),
-        onShow: (callback) => lifecycle.show.add(callback),
-        offShow: (callback) => lifecycle.show.delete(callback),
-        shareAppMessage() {
-            shareCalls += 1;
-            if (fail) throw Error("unavailable");
-        },
-    };
-    const node = () => ({
-        setPosition() {},
-        getComponent: () => ({ setContentSize() {} }),
-    });
-    const imports = {
-        cc: {
-            Component: class {},
-            _decorator: { ccclass: () => (target) => target },
-        },
-        "cc/env": { WECHAT: true },
-        "../services/board-api": { createBoardApi() {} },
-        "../ui/nodes": {
-            picture: () => ({ node: node() }),
-            label: () => ({ node: node() }),
-            titleLine() {},
-        },
-    };
-    const screen = loadScreen(imports, wx, {});
-    const result = {};
-    const round = { canRevive: true };
-    screen.art = { home: { settings: [{}, {}] } };
-    screen.overlay = result;
-    screen.round = round;
-    screen.openOverlay = () => {
-        screen.cancelRevivalShare?.();
-        screen.cancelRevivalShare = undefined;
-        return (screen.overlay = {});
-    };
-    screen.showResult = () => {
-        screen.cancelRevivalShare?.();
-        screen.cancelRevivalShare = undefined;
-        screen.overlay = result;
-    };
-    screen.paintButton = () => {};
-    screen.button = (text, _x, _y, _width, action) => {
-        actions.set(text, action);
-        return {};
-    };
-    let revivals = 0;
-    screen.completeRevive = (dialog, expectedRound) => {
-        assert.equal(screen.overlay, dialog);
-        assert.equal(screen.round, expectedRound);
-        revivals += 1;
-        screen.cancelRevivalShare?.();
-        screen.overlay = undefined;
-    };
-    return {
-        screen,
-        result,
-        actions,
-        emit: (type) => [...lifecycle[type]].forEach((callback) => callback()),
-        get shareCalls() {
-            return shareCalls;
-        },
-        get revivals() {
-            return revivals;
-        },
-        fail: () => (fail = true),
-        allow: () => (fail = false),
-        lifecycle,
-    };
-}
-
-test("revival opens native sharing directly without an intermediate dialog", () => {
-    const f = revivalShareFixture();
-    f.screen.openOverlay = () =>
-        assert.fail("must not open a confirmation dialog");
-    f.screen.requestRevive(f.result);
-    assert.equal(f.shareCalls, 1);
-    assert.equal(f.revivals, 0);
-    assert.equal(f.screen.overlay, f.result);
-});
-
-test("revival returns without a preceding hide event and completes only once", () => {
-    const f = revivalShareFixture();
-    f.screen.requestRevive(f.result);
-    f.screen.requestRevive(f.result);
-    assert.equal(f.shareCalls, 1);
-    assert.equal(f.revivals, 0);
-    f.emit("show");
-    f.emit("show");
-    assert.equal(f.revivals, 1);
-    assert.equal(f.lifecycle.hide.size, 0);
-    assert.equal(f.lifecycle.show.size, 0);
-});
-
-test("revival also completes after a hide/show return", () => {
-    const f = revivalShareFixture();
-    f.screen.requestRevive(f.result);
-    f.emit("hide");
-    assert.equal(f.revivals, 0);
-    f.emit("show");
-    assert.equal(f.revivals, 1);
-});
-
-test("failed share calls can retry and leaving the result prevents late revival", () => {
-    const f = revivalShareFixture();
-    const notices = [];
-    f.screen.platformNotice = (message) => notices.push(message);
-    f.fail();
-    f.screen.requestRevive(f.result);
-    assert.equal(f.revivals, 0);
-    assert.equal(f.lifecycle.show.size, 0);
-    assert.deepEqual(notices, ["暂时无法打开分享，请重试"]);
-    f.allow();
-    f.screen.requestRevive(f.result);
-    f.emit("hide");
-    const lateReturns = [...f.lifecycle.show];
-    f.screen.openOverlay();
-    f.emit("show");
-    lateReturns.forEach((callback) => callback());
-    assert.equal(f.shareCalls, 2);
-    assert.equal(f.revivals, 0);
-    assert.notEqual(f.screen.overlay, f.result);
 });
 
 test("menu and direct sharing each create one tracked channel, including failed picker calls", () => {
@@ -632,7 +578,6 @@ test("WeChat without a cloud environment shares and enables its menu without inv
     let tracking = 0;
     let records = 0;
     let shows = 0;
-    let returned;
     const sent = [];
     const card = { title: "邀请", query: "existing=value" };
     compilePlatform(
@@ -657,8 +602,6 @@ test("WeChat without a cloud environment shares and enables its menu without inv
             offShareAppMessage: () => (menu = undefined),
             showShareMenu: () => shows++,
             hideShareMenu() {},
-            onShow: (handler) => (returned = handler),
-            offShow: () => (returned = undefined),
         },
         { flipZooShareCard: card },
     );
@@ -667,16 +610,9 @@ test("WeChat without a cloud environment shares and enables its menu without inv
     assert.equal(shows, 1);
     assert.deepEqual(menu(), card);
     assert.equal(platform.openShare(), "opened");
-    let revivals = 0;
-    assert.equal(
-        typeof platform.openRevivalShare(() => revivals++),
-        "function",
-    );
-    returned();
-    assert.equal(revivals, 1);
     assert.equal(records, 0);
     assert.equal(tracking, 0);
-    assert.deepEqual(sent, [card, card]);
+    assert.deepEqual(sent, [card]);
     platform.disableShareMenu(handler);
     assert.equal(menu, undefined);
 });
@@ -722,4 +658,38 @@ test("configured cloud sharing never bypasses identity readiness", () => {
     assert.equal(menu().query, "share_channel=" + "a".repeat(32));
     assert.equal(platform.openShare(), "opened");
     assert.equal(nativeShares, 1);
+});
+
+test("show retries after loading and cancellation suppresses late callbacks", async () => {
+    const platform = {};
+    const calls = [];
+    let close;
+    compilePlatform(
+        platform,
+        (name) => (name === "cc/env" ? { WECHAT: true } : {}),
+        {
+            createRewardedVideoAd: () => ({
+                onClose(fn) {
+                    close = fn;
+                },
+                onError() {},
+                async show() {
+                    calls.push("show");
+                    if (calls.length === 1) throw Error("load first");
+                },
+                async load() {
+                    calls.push("load");
+                },
+                destroy() {
+                    calls.push("destroy");
+                },
+            }),
+        },
+        { flipZooRewardedAdUnitId: "test" },
+    );
+    const cancel = platform.watchRewardedVideo((status) => calls.push(status));
+    await new Promise((resolve) => setImmediate(resolve));
+    cancel();
+    close({ isEnded: true });
+    assert.deepEqual(calls, ["show", "load", "show", "destroy"]);
 });
