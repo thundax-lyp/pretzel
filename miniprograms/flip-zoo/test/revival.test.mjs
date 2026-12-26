@@ -51,6 +51,46 @@ test("cloud replay accepts a real loss followed by revival and a cleared board",
     );
 });
 
+test("a second loss in the same round cannot be revived locally or in cloud replay", () => {
+    const deal = {
+        kinds: Array.from({ length: 36 }, (_, id) => Math.floor(id / 3)),
+        layout: [[[0, 0, 36, 1]]],
+        bindings: [],
+    };
+    const first = [0, 3, 6, 9, 12, 15];
+    const second = first.map((id) => id + 18);
+    const start = () =>
+        new rules.Round(
+            2,
+            "C",
+            deal.kinds,
+            undefined,
+            deal.layout,
+            true,
+            [],
+            true,
+        );
+    const round = start();
+    for (const id of first) round.take(id);
+    assert.ok(round.revive());
+    for (const id of second) round.take(id);
+    assert.equal(round.status, "lost");
+    assert.equal(round.canRevive, false);
+    assert.equal(round.revive(), undefined);
+    assert.equal(round.status, "lost");
+    assert.equal(
+        exports.verifyWin(
+            deal,
+            [...first, rules.REVIVE_ACTION, ...second, rules.REVIVE_ACTION],
+            true,
+        ),
+        false,
+    );
+    const retry = start();
+    for (const id of first) retry.take(id);
+    assert.equal(retry.canRevive, true);
+});
+
 test("cloud replay preserves complete bindings when revival needs two matching triples", () => {
     const deal = {
         kinds: [0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2],

@@ -28,6 +28,61 @@ const compilePlatform = compileModule(
     "../assets/scripts/services/wechat-platform.ts",
 );
 
+test("rewarded ads use relative weights once per request, including show retries", async (t) => {
+    const ads = {
+        shortId: "short",
+        longId: "long",
+        shortWeight: 9,
+        longWeight: 1,
+    };
+    const ids = [];
+    const platform = {};
+    compilePlatform(
+        platform,
+        () => ({ WECHAT: true }),
+        {
+            createRewardedVideoAd({ adUnitId }) {
+                ids.push(adUnitId);
+                let loaded = false;
+                return {
+                    onClose(fn) {
+                        this.close = fn;
+                    },
+                    onError() {},
+                    destroy() {},
+                    async load() {
+                        loaded = true;
+                    },
+                    async show() {
+                        if (!loaded) throw new Error("load first");
+                        this.close({ isEnded: true });
+                    },
+                };
+            },
+        },
+        { flipZooRewardedAds: ads },
+    );
+    let draw = 0.899;
+    const random = t.mock.method(Math, "random", () => draw);
+    const watch = () =>
+        new Promise((resolve) => platform.watchRewardedVideo(resolve));
+    assert.equal(await watch(), "completed");
+    draw = 0.9;
+    assert.equal(await watch(), "completed");
+    assert.equal(random.mock.callCount(), 2);
+    ads.longWeight = 0;
+    assert.equal(await watch(), "completed");
+    ads.shortWeight = 0;
+    assert.equal(await watch(), "failed");
+    ads.longWeight = 1;
+    draw = 0;
+    assert.equal(await watch(), "completed");
+    ads.shortWeight = 9;
+    delete ads.shortId;
+    assert.equal(await watch(), "completed");
+    assert.deepEqual(ids, ["short", "long", "short", "long", "long"]);
+});
+
 function loadScreen(imports, wx, gameGlobal) {
     const platform = {};
     const exports = {};
@@ -112,7 +167,13 @@ for (const prop of ["undo", "peek", "remove"]) {
                 },
                 showToast: ({ title }) => notices.push(title),
             },
-            { flipZooRewardedAdUnitId: "test" },
+            {
+                flipZooRewardedAds: {
+                    longId: "test",
+                    shortWeight: 90,
+                    longWeight: 10,
+                },
+            },
         );
         let grants = 0;
         screen.round = {
@@ -171,7 +232,13 @@ async function rewardFixture() {
                 return ad;
             },
         },
-        { flipZooRewardedAdUnitId: "test" },
+        {
+            flipZooRewardedAds: {
+                longId: "test",
+                shortWeight: 90,
+                longWeight: 10,
+            },
+        },
     );
     Object.assign(screen, {
         round: new rules.Round(
@@ -685,7 +752,13 @@ test("show retries after loading and cancellation suppresses late callbacks", as
                 },
             }),
         },
-        { flipZooRewardedAdUnitId: "test" },
+        {
+            flipZooRewardedAds: {
+                longId: "test",
+                shortWeight: 90,
+                longWeight: 10,
+            },
+        },
     );
     const cancel = platform.watchRewardedVideo((status) => calls.push(status));
     await new Promise((resolve) => setImmediate(resolve));
