@@ -31,7 +31,12 @@ interface RewardedVideo {
     destroy(): void;
 }
 declare const GameGlobal: {
-    flipZooRewardedAdUnitId?: string;
+    flipZooRewardedAds?: {
+        shortId?: string;
+        longId?: string;
+        shortWeight: number;
+        longWeight: number;
+    };
     flipZooShareCard?: ShareCard;
 };
 declare const wx: {
@@ -138,6 +143,16 @@ export function openShare(): "opened" | "unsupported" | "failed" {
     }
 }
 
+function selectRewardedAd(): string | undefined {
+    const ads = GameGlobal.flipZooRewardedAds;
+    if (!ads) return undefined;
+    const short = ads.shortId ? ads.shortWeight : 0;
+    const long = ads.longId ? ads.longWeight : 0;
+    if (!short) return long ? ads.longId : undefined;
+    if (!long) return ads.shortId;
+    return Math.random() < short / (short + long) ? ads.shortId : ads.longId;
+}
+
 export function watchRewardedVideo(
     done: (status: "completed" | "skipped" | "failed") => void,
 ): () => void {
@@ -154,7 +169,7 @@ export function watchRewardedVideo(
     };
     const fail = () => finish("failed");
     const play = async () => {
-        const adUnitId = WECHAT && GameGlobal.flipZooRewardedAdUnitId;
+        const adUnitId = WECHAT && selectRewardedAd();
         if (!adUnitId || !wx.createRewardedVideoAd) return fail();
         ad = wx.createRewardedVideoAd({ adUnitId, multiton: true });
         ad.onClose((result) =>

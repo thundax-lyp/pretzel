@@ -10,7 +10,7 @@ Flip Zoo 使用一个 Cocos Creator 工程，用同一份场景、资源和 Type
 
 未配置云环境时，`wechat-platform.ts` 直接使用原始卡片并开放菜单，不启动身份跟踪或生成虚构渠道；配置云环境后，菜单仍在身份就绪后开放，分享记录规则保持不变。
 
-首页、胜利结算及微信菜单直接调起微信分享。第七格、撤回、翻牌、清槽和失败复活共用激励视频广告位。微信构建从私有环境变量 `FLIP_ZOO_WECHAT_REWARDED_AD_UNIT_ID` 注入配置。缺少配置或广告不可用时提示重试，不发奖励。Web Demo 直接模拟奖励。
+首页、胜利结算及微信菜单直接调起微信分享。第七格、撤回、翻牌、清槽和失败复活共用两个激励视频广告位。微信构建读取 `FLIP_ZOO_WECHAT_REWARDED_AD_UNIT_ID_15S`（15 秒）和 `FLIP_ZOO_WECHAT_REWARDED_AD_UNIT_ID`（30 秒）。`FLIP_ZOO_WECHAT_REWARDED_AD_15S_WEIGHT` 和 `FLIP_ZOO_WECHAT_REWARDED_AD_30S_WEIGHT` 默认为 90 和 10，须为非负有限数。每次请求按各自权重占有效总权重的比例随机选一次，加载重试沿用原广告位。未配置 ID 或权重为零的广告位不参与选择。无可用广告位或播放失败时提示重试，不发奖励。Web Demo 直接模拟奖励。
 
 `wechat-platform.ts` 统一生成带渠道参数的分享卡片，`share-tracking.ts` 先写本地待上传队列，再上传到独立云函数 `flipZooShares`。菜单分享必须同步返回参数，因此先获取当前调用者身份，再开放右上角转发入口。每次点击产生一个独立 `eventId`，渠道值为 `MD5(openid + ":" + shareTime + ":" + eventId)`；即使同一毫秒点击也不会复用渠道。云端使用 `getWXContext()` 的 openid 重新计算并校验，忽略客户端提交的用户身份。
 
