@@ -573,7 +573,9 @@ export class GamePageUI extends Component {
     open(options: GamePageOptions): void {
         this.options = options;
         this.lastFindDifferenceId = null;
-        this.manager.restoreSessionScore();
+        if (options.trackProgress !== false) {
+            this.manager.restoreSessionScore();
+        }
         this.buildUi();
         this.beginRound();
     }
@@ -603,7 +605,9 @@ export class GamePageUI extends Component {
         this.board = null;
         this.game?.destroy();
         this.game = null;
-        this.manager.commitSessionScore();
+        if (this.options?.trackProgress !== false) {
+            this.manager.commitSessionScore();
+        }
     }
 
     private presentPrivacy(requester: PrivacyRequester): void {
@@ -1434,10 +1438,12 @@ export class GamePageUI extends Component {
         this.ended = true;
         const result = this.game.finish();
         if (result.success) {
-            this.manager.addSessionScore(result.score);
+            if (this.options?.trackProgress !== false) {
+                this.manager.addSessionScore(result.score);
+            }
             this.updateScoreLabel();
             if (this.options?.trackProgress !== false) {
-                // 每完成一关立即把本局得分累加到周榜并提交；调试选局不计入排行榜。
+                // 每完成一关立即把本局得分累加到周榜并提交；自由挑战选局不计入排行榜。
                 this.rankSync.recordLevelWin(result.score);
                 this.daily.markCleared(result.gameId);
             }
@@ -1570,7 +1576,9 @@ export class GamePageUI extends Component {
             },
             onHome: () => {
                 this.settingsDialog = null;
-                this.manager.commitSessionScore();
+                if (this.options?.trackProgress !== false) {
+                    this.manager.commitSessionScore();
+                }
                 if (this.options?.onHome !== undefined) {
                     this.options.onHome();
                 } else {
