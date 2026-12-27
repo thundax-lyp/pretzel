@@ -199,7 +199,7 @@ export class LoadingUI extends Component {
         drawBulbIcon(bulb, 112, WHITE);
 
         addTitle(root, 0, 316, 86);
-        addLabel(root, "清醒活到老", 34, BROWN, 0, 220);
+        addLabel(root, "开心快乐每一天", 34, BROWN, 0, 220);
     }
 
     private paintProgress(root: Node): void {

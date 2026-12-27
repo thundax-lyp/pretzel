@@ -15,14 +15,8 @@ import {
     SAND,
     WHITE,
 } from "./ui-builder.ts";
-import {
-    drawBugIcon,
-    drawGearIcon,
-    drawRankingIcon,
-    drawShareIcon,
-} from "./icons.ts";
+import { drawGearIcon, drawRankingIcon, drawShareIcon } from "./icons.ts";
 import { DebugGameDialog } from "./debug-game-dialog.ts";
-import { isDevEnvironment } from "../platform/dev-env.ts";
 import type { DifficultyLevel, GameId } from "../data/game-config.ts";
 import { SettingsStore } from "./settings-store.ts";
 import { SettingsDialog } from "./settings-dialog.ts";
@@ -55,7 +49,7 @@ export class HomeUI extends Component {
     private readonly privacyPresenter = (requester: PrivacyRequester): void => {
         this.presentPrivacy(requester);
     };
-    private debugDialog: DebugGameDialog | null = null;
+    private freeChallengeDialog: DebugGameDialog | null = null;
     private rootNode: Node | null = null;
     private gameNode: Node | null = null;
     private audio: TrainingAudio | null = null;
@@ -185,7 +179,6 @@ export class HomeUI extends Component {
         this.paintSettingsPill(root);
         this.paintLogo(root);
         this.paintActions(root);
-        if (isDevEnvironment()) this.paintDebugButton(root);
     }
 
     private paintBackground(root: Node): void {
@@ -226,16 +219,34 @@ export class HomeUI extends Component {
 
     private paintLogo(root: Node): void {
         addTitle(root, 0, 195, 88);
-        addLabel(root, "清醒活到老", 36, BROWN, 0, 119);
+        addLabel(root, "开心快乐每一天", 36, BROWN, 0, 119);
     }
 
     private paintActions(root: Node): void {
-        const train = addButton(root, "start-button", 560, 132, 0, -385, {
-            radius: 26,
+        // 训练与自由挑战沿用下方分享、排行榜的列宽与列位，形成两行两列对称布局。
+        const train = addButton(root, "start-button", 268, 112, -146, -385, {
+            radius: 22,
             fill: ORANGE,
             onPress: () => this.startTraining(),
         });
-        addLabel(train, "开始训练", 56, WHITE, 0, 0);
+        addLabel(train, "开始训练", 44, WHITE, 0, 0, { bold: true });
+
+        const free = addButton(
+            root,
+            "free-challenge-button",
+            268,
+            112,
+            146,
+            -385,
+            {
+                radius: 22,
+                fill: WHITE,
+                stroke: ORANGE,
+                strokeWidth: 2,
+                onPress: () => this.openFreeChallenge(),
+            },
+        );
+        addLabel(free, "自由挑战", 44, ORANGE, 0, 0, { bold: true });
 
         const share = addButton(root, "share-button", 268, 112, -146, -539, {
             radius: 22,
@@ -260,30 +271,26 @@ export class HomeUI extends Component {
         addLabel(ranking, "排行榜", 40, ORANGE, 25, 0);
     }
 
-    private paintDebugButton(root: Node): void {
-        const pill = addButton(root, "debug-button", 216, 104, 186, 559, {
-            radius: 52,
-            fill: INK,
-            onPress: () => this.openDebugDialog(),
-        });
-        const bug = addGraphics(pill, 40, 40, -58, 0);
-        drawBugIcon(bug, 40, WHITE);
-        addLabel(pill, "调试模式", 30, WHITE, 28, 0);
-    }
-
-    private openDebugDialog(): void {
-        if (this.debugDialog !== null && this.debugDialog.isOpen()) return;
-        this.debugDialog = new DebugGameDialog(this.node, {
+    private openFreeChallenge(): void {
+        if (
+            this.freeChallengeDialog !== null &&
+            this.freeChallengeDialog.isOpen()
+        )
+            return;
+        this.freeChallengeDialog = new DebugGameDialog(this.node, {
             onSelect: (selection) =>
-                this.startDebugGame(selection.gameId, selection.difficulty),
+                this.startFreeChallenge(selection.gameId, selection.difficulty),
             onClosed: () => {
-                this.debugDialog = null;
+                this.freeChallengeDialog = null;
             },
         });
-        this.debugDialog.open();
+        this.freeChallengeDialog.open();
     }
 
-    private startDebugGame(gameId: GameId, difficulty: DifficultyLevel): void {
+    private startFreeChallenge(
+        gameId: GameId,
+        difficulty: DifficultyLevel,
+    ): void {
         if (this.gameNode !== null) return;
         this.audio?.startMusic();
         this.rootNode?.destroy();

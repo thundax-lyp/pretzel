@@ -135,10 +135,10 @@ export class DebugGameDialog extends Dialog {
     }
 
     private paintContent(panel: Node): void {
-        addLabel(panel, "调试模式", 46, INK, 0, TITLE_Y, { bold: true });
+        addLabel(panel, "自由挑战", 46, INK, 0, TITLE_Y, { bold: true });
         addLabel(
             panel,
-            "选择游戏类型与难度，直接进入对应玩法（仅开发环境可见）",
+            "选择游戏类型与难度，直接进入对应玩法",
             20,
             MUTED,
             0,

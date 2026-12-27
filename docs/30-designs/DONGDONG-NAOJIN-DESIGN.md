@@ -106,7 +106,7 @@ class DifficultyManager {
 3. **通关登记** `markCleared(gameId)`：仅在 `GameResult.success === true` 时由游戏页调用，去重加入 `cleared` 并持久化；失败不调用、不推进。
 4. **难度上限**：`cycleLevel` 达到 5 后继续通关不再提升。
 
-**接入点**：首页 `startTraining()` 取首局挑战；`GamePageUI` 在 `finish()` 成功分支登记通关、在结算对话框与 `restart()` 中取下一局挑战。debug 手动选局（`trackProgress: false`）绕过该状态机，保持原随机行为，不污染正式进度。损坏的存储值（非法 `cycleLevel`、非法 / 重复 `cleared` 项、缺失 `date`）在读取时自动规范化，不会崩溃。
+**接入点**：首页 `startTraining()` 取首局挑战；`GamePageUI` 在 `finish()` 成功分支登记通关、在结算对话框与 `restart()` 中取下一局挑战。首页「自由挑战」的手动选局（`trackProgress: false`，对话框实现为 `DebugGameDialog`）绕过该状态机，保持原随机行为，不污染正式进度。损坏的存储值（非法 `cycleLevel`、非法 / 重复 `cleared` 项、缺失 `date`）在读取时自动规范化，不会崩溃。
 
 ## 玩法规格与难度递进
 
