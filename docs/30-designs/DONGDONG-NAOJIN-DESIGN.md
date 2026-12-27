@@ -20,8 +20,8 @@ assets/
 │   ├── ui/          dialog 基类、设置、排行榜、结算对话框
 │   ├── platform/    wx-manager、wx-share-manager、banner-ad-manager、rank-manager、cloud-manager、image-cache-manager
 │   └── data/        game-config、local-defaults、question-factory、local-question-data
-├── fd-pack-a/       G11 找不同 p/q 图片（微信小游戏分包）
-├── fd-pack-b/       G11 找不同 r/s 图片（微信小游戏分包）
+├── fd-pack-a/       G11 找不同 g01～g10 图片（微信小游戏分包）
+├── fd-pack-b/       G11 找不同 g11～g20 图片（微信小游戏分包）
 └── resources/       本地题目、图片与音效（小写 kebab-case）
 ```
 
@@ -237,16 +237,14 @@ A/T/P 为 0～1 的比率。失败不扣分、不惩罚，失败结算展示鼓�
 
 ### 找不同（G11）素材
 
-找不同素材按 4 批交付。导入脚本从 `docs/99-newgame/assets/` 读取原始素材，当前仓库含导入后的资源。原始素材每批一个目录（`find-difference`、`find-difference-2`、`find-difference-3`、`find-difference-4`），各含 `manifest.json`、`pairs/` 成对底图、`diff/` 差异图与一张 `contact_sheet.png` 总览图。
+找不同素材共两批交付，题目数据源为 `docs/99-newgame/assets/find-difference{,-2}/manifest.json`，图片（成对底图与差异叠加图）直接存放在对应 Asset Bundle 内。执行 `node scripts/import-find-difference-assets.mjs` 会依据 manifest 登记题目、刷新图片 `.meta` 并生成 `find-difference-questions.ts`。
 
-导入工程后按题源拆成两个 Asset Bundle：`assets/fd-pack-a/`（p、q 两批）与 `assets/fd-pack-b/`（r、s 两批），每题记录所属 `bundle`，图片路径相对 Bundle 根目录。运行时用 `assetManager.loadBundle` 按需下载；微信小游戏构建后执行 `npm run pack:wechat`，`fd-pack-a`、`fd-pack-b` 与七秒回忆的 `qimiao-pack` 会被移入 `subpackages/` 并注册为微信分包，避免主包超过 4 MB。
+导入工程后按批次拆成两个 Asset Bundle：`assets/fd-pack-a/`（`find-difference`，g01～g10）与 `assets/fd-pack-b/`（`find-difference-2`，g11～g20），每题记录所属 `bundle`，图片路径相对 Bundle 根目录。成对底图使用 JPG，差异叠加图使用带透明通道的 PNG。运行时用 `assetManager.loadBundle` 按需下载；微信小游戏构建后执行 `npm run pack:wechat`，`fd-pack-a`、`fd-pack-b` 与七秒回忆的 `qimiao-pack` 会被移入 `subpackages/` 并注册为微信分包，避免主包超过 4 MB。
 
-| 批次    | 关卡 ID  | 已确认场景                                                           |
-| ------- | -------- | -------------------------------------------------------------------- |
-| batch 1 | p01～p10 | 客厅、公园、菜市场、厨房、阳台、公交车站、棋牌室、书房、花房、早餐店 |
-| batch 2 | q01～q10 | 中药铺、理发店、广场舞角等                                           |
-| batch 3 | r01～r10 | 场景名称以 `manifest.json` 的 `pairs[].name` 为准                    |
-| batch 4 | s01～s10 | 场景名称以 `manifest.json` 的 `pairs[].name` 为准                    |
+| 批次    | 关卡 ID  | 已确认场景                                                                                                   |
+| ------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| batch 1 | g01～g10 | 电影院售票处、照相馆、新华书店、缝纫机角落、老院子水井、自行车修理摊、冰棍冷饮摊、街头修鞋摊、老茶馆、粮油店 |
+| batch 2 | g11～g20 | 中药铺、街头报刊亭、火车站候车室、供销社柜台、露天电影、爆米花摊、花鸟市场、街头面摊、豆腐摊、家属院门口     |
 
 统一规格：画布 1324×856，游戏区 `gameW` 662 / `gameH` 428，`scale` 2（逻辑坐标 ×2 为像素坐标）。每对图提供 `a.png` 与 `b.png`，每对固定 3 处差异，差异类型为 `color`（颜色变化）、`add`（新增元素）、`remove`（移除元素）、`move`（位置移动）四种。
 
@@ -272,7 +270,7 @@ V1.0 需要制作的图片资源：
 | 动物头像图集  | 1 张精灵图 / 20 种头像 | G01 卡面、G09 记忆动画与 G14 九宫格；使用 Cocos `assets/resources/memory-flip/animal-portraits.png`（512×640），按 5 行 4 列的 128×128 等比单元裁切、等比显示；G01 单局按难度使用 2～10 对，G09 单局使用 3～5 个目标头像 |
 | 色觉图片      | 10                     | G08 本地必需                                                                                                                                                                                                             |
 | 找不同        | 40 对已入库            | 首发目标 20 组，当前构建包含两个完整 Bundle                                                                                                                                                                              |
-| 七秒回忆图片  | 4                      | `assets/qimiao-pack/` Asset Bundle，构建后由 `pack:wechat` 转微信分包                                                                                                                                                    |
+| 七秒回忆图片  | 10                     | `assets/qimiao-pack/` Asset Bundle，构建后由 `pack:wechat` 转微信分包                                                                                                                                                    |
 | 玩法图标      | 14                     | 每款玩法一枚；G12 方向反转无专属图片，箭头由代码绘制；G14 打宠物直接复用动物头像图集                                                                                                                                     |
 | 胜利/失败插画 | 4～6                   | 结算对话框                                                                                                                                                                                                               |
 | 8+ 图标       | 1                      | 微信平台要求                                                                                                                                                                                                             |

@@ -1,5 +1,7 @@
 import { registerGame } from "../game/game-factory.ts";
 import { ArithmeticGame } from "./arithmetic/arithmetic-game.ts";
+import { CodebreakerGame } from "./codebreaker/codebreaker-game.ts";
+import { ColorHuntGame } from "./color-hunt/color-hunt-game.ts";
 import { ColorPlateGame } from "./color-plate/color-plate-game.ts";
 import { FindDifferenceGame } from "./find-difference/find-difference-game.ts";
 import { MazeGame } from "./maze/maze-game.ts";
@@ -32,5 +34,7 @@ export function registerBuiltInGames(): void {
     registerGame("G12", RotationGame);
     registerGame("G13", SevenSecondMemoryGame);
     registerGame("G14", PetWhackGame);
+    registerGame("G15", CodebreakerGame);
+    registerGame("G16", ColorHuntGame);
     registered = true;
 }

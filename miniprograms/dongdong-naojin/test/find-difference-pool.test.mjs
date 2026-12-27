@@ -19,10 +19,10 @@ function mulberry32(seed) {
     };
 }
 
-test("question pool contains 40 questions across the four asset packs", () => {
-    assert.equal(FIND_DIFFERENCE_QUESTIONS.length, 40);
+test("question pool contains 20 questions across the two asset packs", () => {
+    assert.equal(FIND_DIFFERENCE_QUESTIONS.length, 20);
     const ids = FIND_DIFFERENCE_QUESTIONS.map((entry) => entry.id);
-    assert.equal(new Set(ids).size, 40, "question ids must be unique");
+    assert.equal(new Set(ids).size, 20, "question ids must be unique");
     const packs = new Map();
     for (const entry of FIND_DIFFERENCE_QUESTIONS) {
         packs.set(entry.pack, (packs.get(entry.pack) ?? 0) + 1);
@@ -31,18 +31,13 @@ test("question pool contains 40 questions across the four asset packs", () => {
     assert.deepEqual(Object.fromEntries(packs), {
         "find-difference": 10,
         "find-difference-2": 10,
-        "find-difference-3": 10,
-        "find-difference-4": 10,
     });
 });
 
 test("every question references loadable image paths and in-panel centers", () => {
     for (const entry of FIND_DIFFERENCE_QUESTIONS) {
         const expectedBundle =
-            entry.pack === "find-difference" ||
-            entry.pack === "find-difference-2"
-                ? "fd-pack-a"
-                : "fd-pack-b";
+            entry.pack === "find-difference" ? "fd-pack-a" : "fd-pack-b";
         assert.equal(entry.bundle, expectedBundle, entry.id);
         assert.ok(entry.imageA.startsWith("pairs/"), entry.imageA);
         assert.ok(entry.imageB.startsWith("pairs/"), entry.imageB);
@@ -96,14 +91,14 @@ test("the whole pool is reachable over many rounds (full asset coverage)", () =>
         previous = built.entry.id;
         seen.add(built.entry.id);
     }
-    assert.equal(seen.size, 40, "all 40 questions should be reachable");
+    assert.equal(seen.size, 20, "all 20 questions should be reachable");
     const packs = new Set();
     for (const id of seen) {
         const entry = FIND_DIFFERENCE_QUESTIONS.find((item) => item.id === id);
         assert.ok(entry, `missing entry for ${id}`);
         packs.add(entry.pack);
     }
-    assert.equal(packs.size, 4, "all four packs should appear");
+    assert.equal(packs.size, 2, "both packs should appear");
 });
 
 test("swap is a boolean and the question keeps the entry identity", () => {

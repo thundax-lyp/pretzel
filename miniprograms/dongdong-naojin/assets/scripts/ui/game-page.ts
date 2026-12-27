@@ -120,6 +120,16 @@ import {
 } from "../mini-games/pet-whack/pet-whack-setup.ts";
 import { PetWhackGame } from "../mini-games/pet-whack/pet-whack-game.ts";
 import { PetWhackBoard } from "./pet-whack-board.ts";
+import {
+    CODEBREAKER_LIMITS,
+    CodebreakerGame,
+} from "../mini-games/codebreaker/codebreaker-game.ts";
+import { CodebreakerBoard } from "./codebreaker-board.ts";
+import {
+    COLOR_HUNT_LIMITS,
+    ColorHuntGame,
+} from "../mini-games/color-hunt/color-hunt-game.ts";
+import { ColorHuntBoard } from "./color-hunt-board.ts";
 import { ResultDialog } from "./result-dialog.ts";
 import { RankDialog } from "./rank-dialog.ts";
 import { SettingsStore } from "./settings-store.ts";
@@ -469,6 +479,42 @@ const PAGE_LAYOUTS: Partial<Record<GameId, PageLayout>> = {
             },
         ],
     },
+    G15: {
+        frame: false,
+        statusPanel: false,
+        timerLabel: "本局剩余",
+        timerPrefix: "",
+        footerLines: [
+            {
+                text: "根据上方提示推理出 4 位密码\n输满 4 位数字点【开锁】",
+                size: 52,
+                color: TEXT_MUTED,
+            },
+            {
+                text: "猜中即过关 · 答错扣 10 秒\n倒计时结束前完成",
+                size: 50,
+                color: new Color().fromHEX("#A89680"),
+            },
+        ],
+    },
+    G16: {
+        frame: false,
+        statusPanel: false,
+        timerLabel: "本局剩余",
+        timerPrefix: "",
+        footerLines: [
+            {
+                text: "找出颜色不一样的色块\n全部点出就过关",
+                size: 52,
+                color: TEXT_MUTED,
+            },
+            {
+                text: "点错普通块会扣 10 秒\n多看几眼再点",
+                size: 50,
+                color: new Color().fromHEX("#A89680"),
+            },
+        ],
+    },
 };
 
 const DEFAULT_LAYOUT: PageLayout = {
@@ -500,6 +546,8 @@ export const PLAYABLE_GAMES: GameId[] = [
     "G12",
     "G13",
     "G14",
+    "G15",
+    "G16",
 ];
 
 interface PlayableGame {
@@ -1016,6 +1064,10 @@ export class GamePageUI extends Component {
                         );
                     },
                 );
+            } else if (options.gameId === "G15") {
+                this.startCodebreaker(options.difficulty);
+            } else if (options.gameId === "G16") {
+                this.startColorHunt(options.difficulty);
             } else {
                 throw new Error(`game not playable yet: ${options.gameId}`);
             }
@@ -1329,6 +1381,50 @@ export class GamePageUI extends Component {
         this.fitBoardContent();
         this.renderTimer(this.timeLimitMs);
         this.setStatus("只拍温顺的小动物");
+    }
+
+    private startCodebreaker(difficulty: DifficultyLevel): void {
+        const game = createBrainGame({
+            gameId: "G15",
+            difficulty,
+        }) as CodebreakerGame;
+        game.startNewRound();
+        this.game = game;
+        this.timeLimitMs = CODEBREAKER_LIMITS[difficulty].timeLimitMs;
+        game.start();
+        const boardNode = this.ensureBoardNode();
+        this.board = new CodebreakerBoard(boardNode, game, {
+            onSolved: () => this.finish(),
+            onPenalty: () => {
+                this.flashTimerPenalty();
+                if (game.getRemainingMs() <= 0) this.finish();
+            },
+        });
+        this.fitBoardContent();
+        this.renderTimer(this.timeLimitMs);
+        this.setStatus("根据提示推理出 4 位密码");
+    }
+
+    private startColorHunt(difficulty: DifficultyLevel): void {
+        const game = createBrainGame({
+            gameId: "G16",
+            difficulty,
+        }) as ColorHuntGame;
+        game.startNewRound();
+        this.game = game;
+        this.timeLimitMs = COLOR_HUNT_LIMITS[difficulty].timeLimitMs;
+        game.start();
+        const boardNode = this.ensureBoardNode();
+        this.board = new ColorHuntBoard(boardNode, game, {
+            onSolved: () => this.finish(),
+            onPenalty: () => {
+                this.flashTimerPenalty();
+                if (game.getRemainingMs() <= 0) this.finish();
+            },
+        });
+        this.fitBoardContent();
+        this.renderTimer(this.timeLimitMs);
+        this.setStatus("找出颜色不一样的色块");
     }
 
     private startMaze(difficulty: DifficultyLevel): void {

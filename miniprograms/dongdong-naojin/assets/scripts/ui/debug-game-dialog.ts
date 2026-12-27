@@ -26,6 +26,14 @@ import {
     ORANGE,
     WHITE,
 } from "./ui-builder.ts";
+import {
+    freeChallengeGridRowY,
+    FREE_CHALLENGE_CANCEL_H,
+    FREE_CHALLENGE_CANCEL_Y,
+    FREE_CHALLENGE_GRID_BTN_H,
+    FREE_CHALLENGE_PANEL_CENTER_Y,
+    FREE_CHALLENGE_PANEL_HEIGHT,
+} from "./dialog-fit.ts";
 import { GAME_IDS, GAME_NAMES } from "../data/game-config.ts";
 import type { DifficultyLevel, GameId } from "../data/game-config.ts";
 
@@ -33,19 +41,17 @@ const MUTED = new Color().fromHEX("#8A7560");
 const SEGMENT_BG = new Color().fromHEX("#F2ECE3");
 
 const PANEL_WIDTH = 640;
-const PANEL_HEIGHT = 1100;
-const PANEL_CENTER_Y = 20;
+const PANEL_HEIGHT = FREE_CHALLENGE_PANEL_HEIGHT;
+const PANEL_CENTER_Y = FREE_CHALLENGE_PANEL_CENTER_Y;
 const CONTENT_HALF = 300;
 
-const TITLE_Y = 470;
-const HINT_Y = 414;
-const DIFF_LABEL_Y = 360;
-const DIFF_Y = 304;
+const TITLE_Y = 540;
+const HINT_Y = 490;
+const DIFF_LABEL_Y = 440;
+const DIFF_Y = 392;
 
-const GRID_TOP_Y = 224;
-const GRID_ROW_STEP = 96;
 const GRID_BTN_W = 280;
-const GRID_BTN_H = 80;
+const GRID_BTN_H = FREE_CHALLENGE_GRID_BTN_H;
 const GRID_COL_X = [-150, 150];
 
 const DIFF_BG_W = 528;
@@ -54,8 +60,8 @@ const DIFF_ITEM_W = 96;
 const DIFF_ITEM_H = 56;
 const DIFF_GAP = 12;
 
-const CANCEL_Y = -440;
-const CANCEL_H = 100;
+const CANCEL_Y = FREE_CHALLENGE_CANCEL_Y;
+const CANCEL_H = FREE_CHALLENGE_CANCEL_H;
 
 const DIFFICULTIES: DifficultyLevel[] = [1, 2, 3, 4, 5];
 
@@ -226,7 +232,7 @@ export class DebugGameDialog extends Dialog {
             const lastSingle =
                 GAME_IDS.length % 2 === 1 && index === GAME_IDS.length - 1;
             const x = lastSingle ? 0 : GRID_COL_X[col];
-            const y = GRID_TOP_Y - row * GRID_ROW_STEP;
+            const y = freeChallengeGridRowY(row);
             const button = addButton(
                 panel,
                 `game-${gameId}`,
@@ -242,10 +248,10 @@ export class DebugGameDialog extends Dialog {
                     onPress: () => this.selectGame(gameId),
                 },
             );
-            addLabel(button, GAME_NAMES[gameId], 32, INK, 0, 10, {
+            addLabel(button, GAME_NAMES[gameId], 30, INK, 0, 8, {
                 bold: true,
             });
-            addLabel(button, gameId, 22, MUTED, 0, -24);
+            addLabel(button, gameId, 20, MUTED, 0, -18);
         });
     }
 
