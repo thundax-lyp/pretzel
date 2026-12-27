@@ -55,7 +55,8 @@ export function freeChallengeGridRowY(row: number): number {
  * 3) 取消按钮不越出面板底部。
  */
 export function validateFreeChallengeLayout(gameCount: number): boolean {
-    const panelTop = FREE_CHALLENGE_PANEL_CENTER_Y + FREE_CHALLENGE_PANEL_HEIGHT / 2;
+    const panelTop =
+        FREE_CHALLENGE_PANEL_CENTER_Y + FREE_CHALLENGE_PANEL_HEIGHT / 2;
     const panelBottom =
         FREE_CHALLENGE_PANEL_CENTER_Y - FREE_CHALLENGE_PANEL_HEIGHT / 2;
     const rows = Math.max(1, Math.ceil(gameCount / 2));
@@ -66,8 +67,7 @@ export function validateFreeChallengeLayout(gameCount: number): boolean {
     const cancelTop = FREE_CHALLENGE_CANCEL_Y + FREE_CHALLENGE_CANCEL_H / 2;
     // Y 轴向上：末行按钮底高于取消按钮顶才不重叠（lastRowBottom > cancelTop）。
     if (lastRowBottom <= cancelTop) return false;
-    const cancelBottom =
-        FREE_CHALLENGE_CANCEL_Y - FREE_CHALLENGE_CANCEL_H / 2;
+    const cancelBottom = FREE_CHALLENGE_CANCEL_Y - FREE_CHALLENGE_CANCEL_H / 2;
     if (cancelBottom < panelBottom) return false;
     return true;
 }

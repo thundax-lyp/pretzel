@@ -65,7 +65,6 @@ const CANCEL_H = FREE_CHALLENGE_CANCEL_H;
 
 const DIFFICULTIES: DifficultyLevel[] = [1, 2, 3, 4, 5];
 
-
 export interface DebugGameSelection {
     gameId: GameId;
     difficulty: DifficultyLevel;

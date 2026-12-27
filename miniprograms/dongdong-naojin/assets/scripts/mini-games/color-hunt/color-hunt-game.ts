@@ -1,10 +1,7 @@
 import type { DifficultyLevel } from "../../data/game-config.ts";
 import { BaseGame } from "../base-game.ts";
 import type { ScoreInput } from "../../game/score-manager.ts";
-import {
-    buildColorHuntLayout,
-    type ColorHuntLayout,
-} from "./color-hunt.ts";
+import { buildColorHuntLayout, type ColorHuntLayout } from "./color-hunt.ts";
 
 export interface ColorHuntLimits {
     /** 网格边长 N。 */
@@ -134,8 +131,7 @@ export class ColorHuntGame extends BaseGame {
     /** 找齐全部 K 个目标即胜利。 */
     isSolved(): boolean {
         return (
-            this.layout !== null &&
-            this.found.size >= this.layout.targetCount
+            this.layout !== null && this.found.size >= this.layout.targetCount
         );
     }
 
@@ -154,7 +150,10 @@ export class ColorHuntGame extends BaseGame {
             this.layout === null
                 ? 1
                 : COLOR_HUNT_LIMITS[this.config.difficulty].timeLimitMs;
-        const remaining = Math.max(0, limit - this.currentElapsedMs() - this.penaltyMs);
+        const remaining = Math.max(
+            0,
+            limit - this.currentElapsedMs() - this.penaltyMs,
+        );
         return {
             success: this.isSolved(),
             correctCount: this.correctCount,

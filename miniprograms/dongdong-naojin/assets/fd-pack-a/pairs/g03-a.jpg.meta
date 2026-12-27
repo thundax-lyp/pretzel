@@ -1,42 +1,42 @@
 {
-  "ver": "1.0.27",
-  "importer": "image",
-  "imported": true,
-  "uuid": "b2244191-a5bb-4fa8-bf96-4cb831393a8f",
-  "files": [
-    ".jpg",
-    ".json"
-  ],
-  "subMetas": {
-    "6c48a": {
-      "importer": "texture",
-      "uuid": "b2244191-a5bb-4fa8-bf96-4cb831393a8f@6c48a",
-      "displayName": "g03-a",
-      "id": "6c48a",
-      "name": "texture",
-      "userData": {
-        "wrapModeS": "repeat",
-        "wrapModeT": "repeat",
-        "minfilter": "linear",
-        "magfilter": "linear",
-        "mipfilter": "none",
-        "anisotropy": 0,
-        "isUuid": true,
-        "imageUuidOrDatabaseUri": "b2244191-a5bb-4fa8-bf96-4cb831393a8f",
-        "visible": false
-      },
-      "ver": "1.0.22",
-      "imported": true,
-      "files": [
+    "ver": "1.0.27",
+    "importer": "image",
+    "imported": true,
+    "uuid": "b2244191-a5bb-4fa8-bf96-4cb831393a8f",
+    "files": [
+        ".jpg",
         ".json"
-      ],
-      "subMetas": {}
+    ],
+    "subMetas": {
+        "6c48a": {
+            "importer": "texture",
+            "uuid": "b2244191-a5bb-4fa8-bf96-4cb831393a8f@6c48a",
+            "displayName": "g03-a",
+            "id": "6c48a",
+            "name": "texture",
+            "userData": {
+                "wrapModeS": "repeat",
+                "wrapModeT": "repeat",
+                "minfilter": "linear",
+                "magfilter": "linear",
+                "mipfilter": "none",
+                "anisotropy": 0,
+                "isUuid": true,
+                "imageUuidOrDatabaseUri": "b2244191-a5bb-4fa8-bf96-4cb831393a8f",
+                "visible": false
+            },
+            "ver": "1.0.22",
+            "imported": true,
+            "files": [
+                ".json"
+            ],
+            "subMetas": {}
+        }
+    },
+    "userData": {
+        "type": "texture",
+        "fixAlphaTransparencyArtifacts": false,
+        "hasAlpha": false,
+        "redirect": "b2244191-a5bb-4fa8-bf96-4cb831393a8f@6c48a"
     }
-  },
-  "userData": {
-    "type": "texture",
-    "fixAlphaTransparencyArtifacts": false,
-    "hasAlpha": false,
-    "redirect": "b2244191-a5bb-4fa8-bf96-4cb831393a8f@6c48a"
-  }
 }

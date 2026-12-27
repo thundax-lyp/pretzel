@@ -50,10 +50,7 @@ export function generateCode(
  * exact：同一位置数字完全相同的位数；
  * misplaced：密码中存在、但位置不对的数字位数（按多重集合配对，重复数字不重复计数）。
  */
-export function evaluateGuess(
-    guess: number[],
-    code: number[],
-): GuessFeedback {
+export function evaluateGuess(guess: number[], code: number[]): GuessFeedback {
     const length = Math.min(guess.length, code.length);
     const codeCounts = new Array<number>(10).fill(0);
     const guessCounts = new Array<number>(10).fill(0);
@@ -81,7 +78,18 @@ export function isGuessSolved(guess: number[], code: number[]): boolean {
     return evaluateGuess(guess, code).exact === code.length;
 }
 
-const CHINESE_COUNT = ["零", "一", "两", "三", "四", "五", "六", "七", "八", "九"];
+const CHINESE_COUNT = [
+    "零",
+    "一",
+    "两",
+    "三",
+    "四",
+    "五",
+    "六",
+    "七",
+    "八",
+    "九",
+];
 
 function countWord(count: number): string {
     return CHINESE_COUNT[count] ?? `${count}`;
@@ -185,7 +193,10 @@ function randomDistinctGuess(random: () => number): number[] {
     const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
     const guess: number[] = [];
     for (let index = 0; index < CODEBREAKER_CODE_LENGTH; index += 1) {
-        const pick = Math.min(pool.length - 1, Math.floor(random() * pool.length));
+        const pick = Math.min(
+            pool.length - 1,
+            Math.floor(random() * pool.length),
+        );
         guess.push(pool[pick]);
         pool.splice(pick, 1);
     }

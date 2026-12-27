@@ -70,8 +70,14 @@ test("generateCode produces digits within 0-9 and allows repeats", () => {
     for (const digit of code) {
         assert.ok(digit >= 0 && digit <= 9);
     }
-    assert.deepEqual(generateCode(4, () => 0), [0, 0, 0, 0]);
-    assert.deepEqual(generateCode(4, () => 0.5), [5, 5, 5, 5]);
+    assert.deepEqual(
+        generateCode(4, () => 0),
+        [0, 0, 0, 0],
+    );
+    assert.deepEqual(
+        generateCode(4, () => 0.5),
+        [5, 5, 5, 5],
+    );
 });
 
 test("evaluateGuess counts exact and misplaced without revealing positions", () => {

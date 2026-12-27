@@ -264,7 +264,14 @@ export class CodebreakerBoard {
 
     /** 左侧金色挂锁图标（银色锁梁 + 金色锁体 + 钥匙孔）。 */
     private buildLock(parent: Node): void {
-        const lock = addNode(parent, "lock-icon", 90, 124, LOCK_X, ACTION_CENTER_Y);
+        const lock = addNode(
+            parent,
+            "lock-icon",
+            90,
+            124,
+            LOCK_X,
+            ACTION_CENTER_Y,
+        );
         const g = lock.addComponent(Graphics);
         g.strokeColor = LOCK_SHACKLE;
         g.lineWidth = 10;
@@ -439,7 +446,11 @@ export class CodebreakerBoard {
             // 右侧中文反馈句：字号加大，放不下时从右向左滚动播放。
             const hit = hasAnyHit(clue);
             const message = feedbackMessage(clue, this.game.getCodeLength());
-            this.addClueText(row, message, hit ? FEEDBACK_GREEN : FEEDBACK_DARK);
+            this.addClueText(
+                row,
+                message,
+                hit ? FEEDBACK_GREEN : FEEDBACK_DARK,
+            );
             // 命中行最右端绿色小圆圈。
             if (hit) {
                 const ring = addNode(
@@ -490,7 +501,9 @@ export class CodebreakerBoard {
         transform.setAnchorPoint(0, 0.5);
         const measured = transform.width;
         const textWidth =
-            measured > 0 ? measured : estimateTextWidth(message, label.fontSize);
+            measured > 0
+                ? measured
+                : estimateTextWidth(message, label.fontSize);
         if (textWidth <= CLUE_TEXT_VIEW_WIDTH) {
             // 在显示范围内：左对齐静态显示，不滚动。
             label.node.setPosition(-CLUE_TEXT_VIEW_WIDTH / 2, 0);
@@ -524,7 +537,9 @@ export class CodebreakerBoard {
             const filled = value !== undefined && value !== -1;
             slot.graphics.clear();
             slot.graphics.fillColor = SLOT_BG;
-            slot.graphics.strokeColor = active ? SLOT_ACTIVE_BORDER : SLOT_BORDER;
+            slot.graphics.strokeColor = active
+                ? SLOT_ACTIVE_BORDER
+                : SLOT_BORDER;
             slot.graphics.lineWidth = active ? 5 : 2;
             slot.graphics.roundRect(-halfW, -halfH, SLOT_W, SLOT_H, 12);
             slot.graphics.fill();
@@ -550,9 +565,15 @@ export class CodebreakerBoard {
         for (const slot of this.slots) {
             const baseX = slot.node.position.x;
             tween(slot.node)
-                .to(0.05, { position: new Vec3(baseX + 6, slot.node.position.y, 0) })
-                .to(0.05, { position: new Vec3(baseX - 6, slot.node.position.y, 0) })
-                .to(0.05, { position: new Vec3(baseX, slot.node.position.y, 0) })
+                .to(0.05, {
+                    position: new Vec3(baseX + 6, slot.node.position.y, 0),
+                })
+                .to(0.05, {
+                    position: new Vec3(baseX - 6, slot.node.position.y, 0),
+                })
+                .to(0.05, {
+                    position: new Vec3(baseX, slot.node.position.y, 0),
+                })
                 .start();
         }
     }

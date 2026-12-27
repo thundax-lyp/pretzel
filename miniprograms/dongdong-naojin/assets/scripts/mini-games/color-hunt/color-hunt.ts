@@ -37,14 +37,16 @@ const BASE_HUES: Array<{ h: number; s: number; l: number }> = [
  * 不同块相对基准色的偏移强度（ΔE 粗分级）：难度越高偏移越小。
  * 以 HSL 的明度/饱和度/色相偏移幅度表示，L1 最明显、L5 最细微。
  */
-const ODD_SHIFT_BY_LEVEL: Record<number, { dh: number; ds: number; dl: number }> =
-    {
-        1: { dh: 18, ds: 0.2, dl: 0.14 },
-        2: { dh: 14, ds: 0.15, dl: 0.11 },
-        3: { dh: 10, ds: 0.11, dl: 0.085 },
-        4: { dh: 7, ds: 0.08, dl: 0.06 },
-        5: { dh: 5, ds: 0.055, dl: 0.04 },
-    };
+const ODD_SHIFT_BY_LEVEL: Record<
+    number,
+    { dh: number; ds: number; dl: number }
+> = {
+    1: { dh: 18, ds: 0.2, dl: 0.14 },
+    2: { dh: 14, ds: 0.15, dl: 0.11 },
+    3: { dh: 10, ds: 0.11, dl: 0.085 },
+    4: { dh: 7, ds: 0.08, dl: 0.06 },
+    5: { dh: 5, ds: 0.055, dl: 0.04 },
+};
 
 /** HSL 转 RGB（返回 0～255 整数）。h:0~360, s/l:0~1。 */
 export function hslToRgb(

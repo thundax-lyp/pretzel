@@ -33,10 +33,7 @@ export const CODEBREAKER_LIMITS: Record<DifficultyLevel, CodebreakerLimits> = {
 };
 
 export type CodebreakerSubmitOutcome =
-    | "solved"
-    | "wrong"
-    | "incomplete"
-    | "ignored";
+    "solved" | "wrong" | "incomplete" | "ignored";
 
 export class CodebreakerGame extends BaseGame {
     private puzzle: CodebreakerPuzzle | null = null;
@@ -183,10 +180,7 @@ export class CodebreakerGame extends BaseGame {
 
     getRemainingMs(): number {
         const limit = CODEBREAKER_LIMITS[this.config.difficulty].timeLimitMs;
-        return Math.max(
-            0,
-            limit - this.currentElapsedMs() - this.penaltyMs,
-        );
+        return Math.max(0, limit - this.currentElapsedMs() - this.penaltyMs);
     }
 
     isTimeout(): boolean {

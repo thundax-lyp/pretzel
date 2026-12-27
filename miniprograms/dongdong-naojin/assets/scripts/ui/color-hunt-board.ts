@@ -1,11 +1,4 @@
-import {
-    Color,
-    Graphics,
-    Label,
-    Node,
-    Vec3,
-    tween,
-} from "cc";
+import { Color, Graphics, Label, Node, Vec3, tween } from "cc";
 import { addLabel, addNode, addPressFeedback, WHITE } from "./ui-builder.ts";
 import { ColorHuntGame } from "../mini-games/color-hunt/color-hunt-game.ts";
 
@@ -127,8 +120,8 @@ export class ColorHuntBoard {
         cell.graphics.strokeColor = found
             ? FOUND_BORDER
             : this.game.isWrongMarked(index)
-                ? WRONG_BORDER
-                : new Color(fill.r, fill.g, fill.b, 0);
+              ? WRONG_BORDER
+              : new Color(fill.r, fill.g, fill.b, 0);
         cell.graphics.lineWidth = found ? 5 : 4;
         cell.graphics.roundRect(-half, -half, cell.size, cell.size, 18);
         cell.graphics.fill();
@@ -167,8 +160,7 @@ export class ColorHuntBoard {
 
     private updateStatus(): void {
         if (this.foundLabel !== null) {
-            this.foundLabel.string =
-                `已找出 ${this.game.getFoundCount()} / ${this.game.getLayout().targetCount}`;
+            this.foundLabel.string = `已找出 ${this.game.getFoundCount()} / ${this.game.getLayout().targetCount}`;
         }
     }
 
