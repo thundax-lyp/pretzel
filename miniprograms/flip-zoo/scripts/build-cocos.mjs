@@ -26,6 +26,22 @@ if (wechat && !/^wx[0-9a-f]{16}$/.test(appid ?? "")) {
 const cloudEnv = wechat
     ? process.env.FLIP_ZOO_WECHAT_CLOUD_ENV?.trim()
     : undefined;
+function adWeight(seconds, fallback) {
+    const key = `FLIP_ZOO_WECHAT_REWARDED_AD_${seconds}S_WEIGHT`;
+    const value = Number(process.env[key]?.trim() || fallback);
+    if (!Number.isFinite(value) || value < 0) {
+        throw new Error(`${key} must be a non-negative number`);
+    }
+    return value;
+}
+const rewardedAds = wechat
+    ? {
+          shortId: process.env.FLIP_ZOO_WECHAT_REWARDED_AD_UNIT_ID_15S?.trim(),
+          longId: process.env.FLIP_ZOO_WECHAT_REWARDED_AD_UNIT_ID?.trim(),
+          shortWeight: adWeight(15, 90),
+          longWeight: adWeight(30, 10),
+      }
+    : undefined;
 const outputName = platform;
 const creator =
     process.env.COCOS_CREATOR_PATH ??
@@ -128,9 +144,12 @@ try {
         };
         fs.writeFileSync(
             entry,
-            (cloudEnv
-                ? `GameGlobal.flipZooCloudEnv = ${JSON.stringify(cloudEnv)};\n`
+            (rewardedAds
+                ? `GameGlobal.flipZooRewardedAds = ${JSON.stringify(rewardedAds)};\n`
                 : "") +
+                (cloudEnv
+                    ? `GameGlobal.flipZooCloudEnv = ${JSON.stringify(cloudEnv)};\n`
+                    : "") +
                 `GameGlobal.flipZooShareCard = ${JSON.stringify(shareCard)};\n` +
                 fs.readFileSync(entry, "utf8"),
         );

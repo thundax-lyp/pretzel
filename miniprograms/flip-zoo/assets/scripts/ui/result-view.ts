@@ -1,3 +1,4 @@
+import { WECHAT } from "cc/env";
 import { Graphics, LabelOutline, Node, UITransform } from "cc";
 import type { ZooArtwork } from "../services/artwork";
 import { Dialog } from "./dialog";
@@ -9,7 +10,7 @@ interface ResultActions {
     home: () => void;
     share: () => void;
     retry: () => void;
-    revive: () => void;
+    revive?: () => void;
     leaderboard: () => void;
 }
 
@@ -22,6 +23,15 @@ export class RoundResultDialog extends Dialog {
         actions: ResultActions,
         feedback?: string,
     ) {
+        const middle = won
+            ? { image: art.resultButtons.share, onPress: actions.share }
+            : actions.revive
+              ? {
+                    image: art.resultButtons.revive,
+                    badge: WECHAT ? art.videoBadge : undefined,
+                    onPress: actions.revive,
+                }
+              : undefined;
         super(overlay, {
             frame: art.home.settings[0],
             titleBoard: art.home.settings[1],
@@ -36,12 +46,7 @@ export class RoundResultDialog extends Dialog {
                     image: art.resultButtons["home-compact"],
                     onPress: actions.home,
                 },
-                {
-                    image: won
-                        ? art.resultButtons.share
-                        : art.resultButtons.revive,
-                    onPress: won ? actions.share : actions.revive,
-                },
+                ...(middle ? [middle] : []),
                 {
                     image: won
                         ? art.resultButtons.challenge

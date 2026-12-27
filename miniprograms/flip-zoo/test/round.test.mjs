@@ -562,6 +562,7 @@ test("a failed revival is atomic and does not consume cards or props", () => {
     assert.equal(round.status, "lost");
     const slots = [...round.slots];
     assert.equal(round.revive(), undefined);
+    assert.equal(round.canRevive, true);
     assert.equal(round.status, "lost");
     assert.deepEqual(round.slots, slots);
     assert.equal(round.propUsesLeft("remove"), 1);

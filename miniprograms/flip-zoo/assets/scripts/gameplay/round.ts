@@ -355,6 +355,7 @@ export class Round {
     readonly initialCapacity: number;
     private readonly partners = new Map<number, number>();
     status: "playing" | "won" | "lost" = "playing";
+    private revived = false;
     moves = 0;
     firstMatchAt: number | "prop" | null = null;
     private readonly onBoard: Set<number>;
@@ -519,6 +520,7 @@ export class Round {
         return (
             this.level === 2 &&
             this.status === "lost" &&
+            !this.revived &&
             this.slotted.length > 0
         );
     }
@@ -529,6 +531,7 @@ export class Round {
         if (!groups) return undefined;
         this.status = "playing";
         this.applySlotClear(groups);
+        this.revived = true;
         return groups;
     }
 
