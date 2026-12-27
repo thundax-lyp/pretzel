@@ -1554,7 +1554,7 @@ export class GamePageUI extends Component {
     }
 
     private share(): void {
-        shareGame("都来动动脑，潇洒活到老！", (message) =>
+        shareGame("都来动动脑，开心快乐每一天！", (message) =>
             showToast(this.node, message),
         );
     }
