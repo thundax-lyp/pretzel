@@ -180,8 +180,8 @@ export const SEVEN_SECOND_MEMORY_BANKS: readonly SevenSecondMemoryImageBank[] =
                     "绿色",
                 ]),
                 q("ZD1-026", 5, "油条在篮子里是怎么放的？", [
-                    "横向码放",
                     "竖着插放",
+                    "横向码放",
                     "堆成一团",
                     "用绳捆着",
                 ]),
@@ -1302,8 +1302,8 @@ export const SEVEN_SECOND_MEMORY_BANKS: readonly SevenSecondMemoryImageBank[] =
                     "黄色",
                 ]),
                 q("JS1-027", 5, "墨水瓶的瓶盖是什么颜色？", [
-                    "白色",
                     "黑色",
+                    "白色",
                     "红色",
                     "绿色",
                 ]),
