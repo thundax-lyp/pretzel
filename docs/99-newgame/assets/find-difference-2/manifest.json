@@ -1,0 +1,416 @@
+{
+    "pack": "find-difference-2",
+    "bundle": "fd-pack-b",
+    "pairs": [
+        {
+            "id": "g11",
+            "name": "中药铺",
+            "a": "pairs/g11-a.jpg",
+            "b": "pairs/g11-b.jpg",
+            "diffs": [
+                {
+                    "id": "d01",
+                    "kind": "color",
+                    "label": "柜台上的算盘由红色变成橄榄绿",
+                    "center": {
+                        "x": 296,
+                        "y": 300
+                    },
+                    "hitRadius": 34,
+                    "file": "diff/g11-d01.png"
+                },
+                {
+                    "id": "d02",
+                    "kind": "add",
+                    "label": "墙前右边多了一盏纸灯笼",
+                    "center": {
+                        "x": 575,
+                        "y": 99
+                    },
+                    "hitRadius": 53,
+                    "file": "diff/g11-d02.png"
+                },
+                {
+                    "id": "d03",
+                    "kind": "remove",
+                    "label": "墙前左边原来的纸灯笼不见了",
+                    "center": {
+                        "x": 385,
+                        "y": 99
+                    },
+                    "hitRadius": 55,
+                    "file": "diff/g11-d03.png"
+                }
+            ]
+        },
+        {
+            "id": "g12",
+            "name": "街头报刊亭",
+            "a": "pairs/g12-a.jpg",
+            "b": "pairs/g12-b.jpg",
+            "diffs": [
+                {
+                    "id": "d01",
+                    "kind": "color",
+                    "label": "地上的塑料筐由红色变成橄榄绿",
+                    "center": {
+                        "x": 240,
+                        "y": 342
+                    },
+                    "hitRadius": 42,
+                    "file": "diff/g12-d01.png"
+                },
+                {
+                    "id": "d02",
+                    "kind": "remove",
+                    "label": "柜台上少了一个铜铃",
+                    "center": {
+                        "x": 403,
+                        "y": 234
+                    },
+                    "hitRadius": 18,
+                    "file": "diff/g12-d02.png"
+                },
+                {
+                    "id": "d03",
+                    "kind": "color",
+                    "label": "柜台上的铁皮盒由棕色变成深蓝色",
+                    "center": {
+                        "x": 468,
+                        "y": 232
+                    },
+                    "hitRadius": 28,
+                    "file": "diff/g12-d03.png"
+                }
+            ]
+        },
+        {
+            "id": "g13",
+            "name": "火车站候车室",
+            "a": "pairs/g13-a.jpg",
+            "b": "pairs/g13-b.jpg",
+            "diffs": [
+                {
+                    "id": "d01",
+                    "kind": "add",
+                    "label": "长椅左边多了一个红色行李袋",
+                    "center": {
+                        "x": 175,
+                        "y": 285
+                    },
+                    "hitRadius": 38,
+                    "file": "diff/g13-d01.png"
+                },
+                {
+                    "id": "d02",
+                    "kind": "color",
+                    "label": "右边的行李袋由红色变成深蓝色",
+                    "center": {
+                        "x": 312,
+                        "y": 293
+                    },
+                    "hitRadius": 37,
+                    "file": "diff/g13-d02.png"
+                },
+                {
+                    "id": "d03",
+                    "kind": "remove",
+                    "label": "墙上少了一个圆形挂钟",
+                    "center": {
+                        "x": 202,
+                        "y": 111
+                    },
+                    "hitRadius": 33,
+                    "file": "diff/g13-d03.png"
+                }
+            ]
+        },
+        {
+            "id": "g14",
+            "name": "供销社柜台",
+            "a": "pairs/g14-a.jpg",
+            "b": "pairs/g14-b.jpg",
+            "diffs": [
+                {
+                    "id": "d01",
+                    "kind": "color",
+                    "label": "挂着的纸灯笼由红色变成橄榄绿",
+                    "center": {
+                        "x": 282,
+                        "y": 57
+                    },
+                    "hitRadius": 39,
+                    "file": "diff/g14-d01.png"
+                },
+                {
+                    "id": "d02",
+                    "kind": "color",
+                    "label": "柜台上的搪瓷盆由绿色变成砖红色",
+                    "center": {
+                        "x": 403,
+                        "y": 293
+                    },
+                    "hitRadius": 41,
+                    "file": "diff/g14-d02.png"
+                },
+                {
+                    "id": "d03",
+                    "kind": "color",
+                    "label": "柜台上的一摞毛巾由米色变成浅蓝色",
+                    "center": {
+                        "x": 218,
+                        "y": 308
+                    },
+                    "hitRadius": 38,
+                    "file": "diff/g14-d03.png"
+                }
+            ]
+        },
+        {
+            "id": "g15",
+            "name": "露天电影",
+            "a": "pairs/g15-a.jpg",
+            "b": "pairs/g15-b.jpg",
+            "diffs": [
+                {
+                    "id": "d01",
+                    "kind": "color",
+                    "label": "放映机由棕色变成橄榄绿",
+                    "center": {
+                        "x": 544,
+                        "y": 222
+                    },
+                    "hitRadius": 40,
+                    "file": "diff/g15-d01.png"
+                },
+                {
+                    "id": "d02",
+                    "kind": "remove",
+                    "label": "草地上少了一个小木凳",
+                    "center": {
+                        "x": 361,
+                        "y": 330
+                    },
+                    "hitRadius": 30,
+                    "file": "diff/g15-d02.png"
+                },
+                {
+                    "id": "d03",
+                    "kind": "color",
+                    "label": "左边的大树由绿色变成橙红色",
+                    "center": {
+                        "x": 38,
+                        "y": 168
+                    },
+                    "hitRadius": 43,
+                    "file": "diff/g15-d03.png"
+                }
+            ]
+        },
+        {
+            "id": "g16",
+            "name": "爆米花摊",
+            "a": "pairs/g16-a.jpg",
+            "b": "pairs/g16-b.jpg",
+            "diffs": [
+                {
+                    "id": "d01",
+                    "kind": "color",
+                    "label": "地上的塑料盆由红色变成橄榄绿",
+                    "center": {
+                        "x": 196,
+                        "y": 361
+                    },
+                    "hitRadius": 53,
+                    "file": "diff/g16-d01.png"
+                },
+                {
+                    "id": "d02",
+                    "kind": "color",
+                    "label": "右边的大树由绿色变成橙黄色",
+                    "center": {
+                        "x": 600,
+                        "y": 180
+                    },
+                    "hitRadius": 125,
+                    "file": "diff/g16-d02.png"
+                },
+                {
+                    "id": "d03",
+                    "kind": "color",
+                    "label": "小木凳由木色变成橄榄绿",
+                    "center": {
+                        "x": 153,
+                        "y": 308
+                    },
+                    "hitRadius": 60,
+                    "file": "diff/g16-d03.png"
+                }
+            ]
+        },
+        {
+            "id": "g17",
+            "name": "花鸟市场",
+            "a": "pairs/g17-a.jpg",
+            "b": "pairs/g17-b.jpg",
+            "diffs": [
+                {
+                    "id": "d01",
+                    "kind": "color",
+                    "label": "桌上洒水壶由红色变成橄榄绿",
+                    "center": {
+                        "x": 271,
+                        "y": 230
+                    },
+                    "hitRadius": 36,
+                    "file": "diff/g17-d01.png"
+                },
+                {
+                    "id": "d02",
+                    "kind": "cover",
+                    "label": "墙前少了一个鸟笼",
+                    "center": {
+                        "x": 146,
+                        "y": 102
+                    },
+                    "hitRadius": 41,
+                    "file": "diff/g17-d02.png"
+                },
+                {
+                    "id": "d03",
+                    "kind": "add",
+                    "label": "地上多了一个陶盆",
+                    "center": {
+                        "x": 500,
+                        "y": 345
+                    },
+                    "hitRadius": 24,
+                    "file": "diff/g17-d03.png"
+                }
+            ]
+        },
+        {
+            "id": "g18",
+            "name": "街头面摊",
+            "a": "pairs/g18-a.jpg",
+            "b": "pairs/g18-b.jpg",
+            "diffs": [
+                {
+                    "id": "d01",
+                    "kind": "color",
+                    "label": "桌上的辣椒油罐由红色变成橄榄绿",
+                    "center": {
+                        "x": 155,
+                        "y": 277
+                    },
+                    "hitRadius": 18,
+                    "file": "diff/g18-d01.png"
+                },
+                {
+                    "id": "d02",
+                    "kind": "remove",
+                    "label": "灶台上少了一个蒸笼",
+                    "center": {
+                        "x": 106,
+                        "y": 217
+                    },
+                    "hitRadius": 28,
+                    "file": "diff/g18-d02.png"
+                },
+                {
+                    "id": "d03",
+                    "kind": "add",
+                    "label": "桌上多了一个白碗",
+                    "center": {
+                        "x": 215,
+                        "y": 293
+                    },
+                    "hitRadius": 13,
+                    "file": "diff/g18-d03.png"
+                }
+            ]
+        },
+        {
+            "id": "g19",
+            "name": "豆腐摊",
+            "a": "pairs/g19-a.jpg",
+            "b": "pairs/g19-b.jpg",
+            "diffs": [
+                {
+                    "id": "d01",
+                    "kind": "color",
+                    "label": "地上的塑料桶由红色变成橄榄绿",
+                    "center": {
+                        "x": 278,
+                        "y": 316
+                    },
+                    "hitRadius": 37,
+                    "file": "diff/g19-d01.png"
+                },
+                {
+                    "id": "d02",
+                    "kind": "remove",
+                    "label": "砧板上少了一把菜刀",
+                    "center": {
+                        "x": 503,
+                        "y": 218
+                    },
+                    "hitRadius": 47,
+                    "file": "diff/g19-d02.png"
+                },
+                {
+                    "id": "d03",
+                    "kind": "add",
+                    "label": "砧板上多了一块豆腐",
+                    "center": {
+                        "x": 575,
+                        "y": 212
+                    },
+                    "hitRadius": 17,
+                    "file": "diff/g19-d03.png"
+                }
+            ]
+        },
+        {
+            "id": "g20",
+            "name": "家属院门口",
+            "a": "pairs/g20-a.jpg",
+            "b": "pairs/g20-b.jpg",
+            "diffs": [
+                {
+                    "id": "d01",
+                    "kind": "color",
+                    "label": "门柱上的信箱由绿色变成蓝色",
+                    "center": {
+                        "x": 96,
+                        "y": 219
+                    },
+                    "hitRadius": 26,
+                    "file": "diff/g20-d01.png"
+                },
+                {
+                    "id": "d02",
+                    "kind": "color",
+                    "label": "墙边的消防栓由红色变成橄榄绿",
+                    "center": {
+                        "x": 592,
+                        "y": 313
+                    },
+                    "hitRadius": 34,
+                    "file": "diff/g20-d02.png"
+                },
+                {
+                    "id": "d03",
+                    "kind": "color",
+                    "label": "墙边的自行车由深棕色变成深蓝色",
+                    "center": {
+                        "x": 509,
+                        "y": 285
+                    },
+                    "hitRadius": 69,
+                    "file": "diff/g20-d03.png"
+                }
+            ]
+        }
+    ]
+}

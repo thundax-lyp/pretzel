@@ -96,6 +96,8 @@ test("all playable games have a time rule", () => {
         "G12",
         "G13",
         "G14",
+        "G15",
+        "G16",
     ];
     assert.equal(Object.keys(GAME_TIME_RULES).length, ids.length);
     for (const id of ids) {

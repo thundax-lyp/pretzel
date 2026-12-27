@@ -301,7 +301,7 @@ G13 使用本地生活场景图片训练观察与短时视觉记忆。每局先�
 | `SevenSecondMemoryRound`     | 一张图片及其按内部层级 1～5 抽出的 5 题；选项顺序已随机化                                                                    |
 | `SevenSecondMemoryLimit`     | `difficulty` 1～5 对应 `questions` 固定 5 与 `timeLimitMs` 120000 / 110000 / 100000 / 90000 / 70000                          |
 
-`question-bank.ts` 同时登记图片资源和对应题库，核心状态机不包含 `fanzhuo1`、`majiang1`、`shaokao1`、`shicai1` 等图片分支。新增图片时只新增 JPG、一个图片题库登记项及其 30 道题；加载器根据当前局的 `resource` 从 `qimiao-pack` Bundle 读取图片。
+`question-bank.ts` 同时登记图片资源和对应题库，核心状态机不包含 `zaodian1`、`shichang1`、`keting1` 等具体图片分支。新增图片时只新增 JPG、一个图片题库登记项及其 30 道题；加载器根据当前局的 `resource` 从 `qimiao-pack` Bundle 读取图片。
 
 图片体积较大，统一放在 `assets/qimiao-pack/` Asset Bundle；首次进入玩法时按需下载，构建后由 `npm run pack:wechat` 转为微信分包，避免主包超过 4 MB。Bundle 加载失败时游戏页按既有失败路径提示“玩法加载失败”。
 
@@ -346,7 +346,7 @@ countdown / preview / question / feedback ⇄ paused
 
 | 文件                                                         | 职责                                               |
 | ------------------------------------------------------------ | -------------------------------------------------- |
-| `mini-games/seven-second-memory/question-bank.ts`            | 四张图片注册表、120 道标准题及每题 3 个干扰项      |
+| `mini-games/seven-second-memory/question-bank.ts`            | 十张图片注册表、300 道标准题及每题 3 个干扰项      |
 | `mini-games/seven-second-memory/round.ts`                    | 数据校验、随机抽图抽题、选项洗牌与局次载荷         |
 | `mini-games/seven-second-memory/seven-second-memory-game.ts` | 倒计时、看图、本局总时长、反馈、暂停恢复与计分输入 |
 | `ui/seven-second-memory-frames.ts`                           | 按需加载 `qimiao-pack` Bundle，并创建 SpriteFrame  |
@@ -355,12 +355,12 @@ countdown / preview / question / feedback ⇄ paused
 
 ### 验证
 
-1. 四张内置图片各 30 题、ID 唯一、每级 6 题，每题 4 个唯一选项且答案包含其中；自定义图片注册表无需修改核心即可抽局。
+1. 十张内置图片各 30 题、ID 唯一、每级 6 题，每题 4 个唯一选项且答案包含其中；自定义图片注册表无需修改核心即可抽局。
 2. 覆盖 3 秒倒计时、严格 3 秒看图、五题顺序、五档答题总时长（120/110/100/90/70 秒）与跨题连续计时、大帧间隔和边界时刻。
 3. 覆盖答对、答错后续答、总时长耗尽结束、最后一题结束、重复点击、未开始/暂停/销毁时忽略作答。
 4. 覆盖倒计时、看图、答题和反馈阶段的暂停恢复，确认暂停时间不消耗任何阶段预算。
 5. 验证工厂注册、全部玩法每日进度和计分倍率；构建后执行 `npm run pack:wechat`，确认 `qimiao-pack` 进入微信分包且主包不超过 4 MB。
-6. 在 Cocos/微信开发者工具检查四张图片完整显示、3 秒切换、长题干与选项、窄屏布局、连续重开和设置暂停；静态测试不替代端侧视觉与触摸验收。
+6. 在 Cocos/微信开发者工具检查十张图片完整显示、3 秒切换、长题干与选项、窄屏布局、连续重开和设置暂停；静态测试不替代端侧视觉与触摸验收。
 
 ## G14 打宠物
 
